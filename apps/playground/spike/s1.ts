@@ -263,7 +263,7 @@ function finishStill() {
   stillResult = { raw: median(still.raw), smooth: median(still.smooth), lighting };
   $("still").textContent = "Measure steadiness (3 s)";
   (window as any).BL?.say?.(`Steadiness: ${fmt(stillResult.raw, 1)} px raw, ${fmt(stillResult.smooth, 1)} px smoothed.`);
-  renderStats();
+  renderStats(true);
 }
 
 /* ---------------- drawing and numbers ---------------- */
@@ -279,9 +279,9 @@ function drawMarks(lm: Pt[] | null) {
 }
 
 let lastStats = 0;
-function renderStats() {
+function renderStats(force = false) {
   const now = performance.now();
-  if (now - lastStats < 250) return;
+  if (!force && now - lastStats < 250) return;
   lastStats = now;
   const fps = frameTimes.length > 1 ? ((frameTimes.length - 1) * 1000) / (frameTimes[frameTimes.length - 1]! - frameTimes[0]!) : NaN;
   const rows: [string, string][] = [
@@ -317,7 +317,15 @@ function results() {
 
 /* ---------------- wiring ---------------- */
 const filterSettings = { mc: 1.0, beta: 0.02 };
-function applyFilter() { filter.set(filterSettings.mc, filterSettings.beta); $("mc-o").textContent = filterSettings.mc.toFixed(1); $("beta-o").textContent = filterSettings.beta.toFixed(3); }
+function applyFilter() {
+  filter.set(filterSettings.mc, filterSettings.beta);
+  $("mc-o").textContent = filterSettings.mc.toFixed(1); $("beta-o").textContent = filterSettings.beta.toFixed(3);
+  // the range's filled side and grip follow --v
+  // never narrower than the value label, so the grip does not sit on the number
+  const v = (pct: number) => `max(72px, ${pct}%)`;
+  $("mc-r").style.setProperty("--v", v(((filterSettings.mc - 0.1) / 3.9) * 100));
+  $("beta-r").style.setProperty("--v", v((filterSettings.beta / 0.1) * 100));
+}
 
 $("toggle").addEventListener("click", () => (phase === "off" || phase === "denied" || phase === "failed" ? void start() : stop()));
 document.addEventListener("click", e => {
@@ -343,5 +351,5 @@ $("copy").addEventListener("click", async () => {
 if (!navigator.mediaDevices?.getUserMedia) setPhase("nocamera");
 window.addEventListener("resize", () => { if (!held) newTrial(); });
 
-renderPanel(); applyFilter(); renderStats(); newTrial();
+renderPanel(); applyFilter(); renderStats(true); newTrial();
 (window as any).__s1 = { results, onFrame, machine };   // for scripted checks with recorded landmarks
