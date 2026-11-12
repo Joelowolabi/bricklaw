@@ -65,3 +65,17 @@ describe("S-1 gesture logic", () => {
     expect(s.x).toBeGreaterThan(760);
   });
 });
+
+describe("S-1 trail (grab and drop look back in time)", () => {
+  it("returns where the cursor was at an earlier moment", async () => {
+    const { Trail } = await import("../spike/gesture-logic");
+    const tr = new Trail(500);
+    expect(tr.at(0)).toBeNull();
+    for (let i = 0; i <= 10; i++) tr.push({ x: i * 10, y: 0 }, i * 33);
+    expect(tr.at(330)).toEqual({ x: 100, y: 0 });
+    expect(tr.at(330 - 120)).toEqual({ x: 60, y: 0 });     // 198 ms → frame at 198
+    expect(tr.at(-50)).toEqual({ x: 0, y: 0 });             // earlier than everything: the oldest
+    tr.push({ x: 999, y: 0 }, 2000);                        // old points drop out after 500 ms
+    expect(tr.at(1000)).toEqual({ x: 999, y: 0 });
+  });
+});

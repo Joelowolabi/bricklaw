@@ -120,3 +120,21 @@ export class Jitter {
     return Math.sqrt(this.buf.reduce((s, p) => s + (p.x - mx) ** 2 + (p.y - my) ** 2, 0) / this.buf.length);
   }
 }
+
+/* ---------- trail: where the cursor was a moment ago ----------
+   Closing or opening the fingers moves the pinch point itself. Looking a
+   little back in time gives the position the person meant, so a grab is
+   tested where the pinch started and a drop lands where the hand was
+   before the fingers opened. */
+export class Trail {
+  private pts: { p: Pt; t: number }[] = [];
+  constructor(private keepMs = 500) {}
+  push(p: Pt, t: number) { this.pts.push({ p, t }); while (this.pts.length && t - this.pts[0]!.t > this.keepMs) this.pts.shift(); }
+  reset() { this.pts = []; }
+  /** The latest point recorded at or before time t; the oldest one if t is earlier than all of them; null if empty. */
+  at(t: number): Pt | null {
+    if (!this.pts.length) return null;
+    for (let i = this.pts.length - 1; i >= 0; i--) if (this.pts[i]!.t <= t) return this.pts[i]!.p;
+    return this.pts[0]!.p;
+  }
+}

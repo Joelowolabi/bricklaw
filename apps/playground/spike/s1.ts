@@ -12,12 +12,18 @@ import "../../../design-system/system.js";
 import { FilesetResolver, HandLandmarker } from "@mediapipe/tasks-vision";
 import wasmLoaderPath from "../../../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.js?url";
 import wasmBinaryPath from "../../../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm?url";
-import { Jitter, OneEuro2D, PinchMachine, pinchPoint, toStage, type Pt } from "./gesture-logic";
+import { Jitter, OneEuro2D, PinchMachine, Trail, pinchPoint, toStage, type Pt } from "./gesture-logic";
 
 void FilesetResolver; // the fileset is given directly, so the runtime loads from this server, not a CDN
 
 const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
 const HIT_PX = 28;
+/** Page version, so results from before and after a change can be told apart. 2: no double-counted trials, grab and drop look back in time. */
+const PAGE_VERSION = 2;
+/** Test a grab where the pinch began closing (two frames confirm a grab, about 70 ms at 30 fps). */
+const GRAB_LOOKBACK_MS = 100;
+/** Land a drop where the hand was before the fingers started opening. */
+const RELEASE_ROLLBACK_MS = 120;
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const icon = (n: string, color?: string) => `<svg class="bl-icon" aria-hidden="true"${color ? ` style="color:var(${color})"` : ""}><use href="#i-${n}"/></svg>`;
@@ -55,6 +61,9 @@ let trialStart: number | null = null;
 let wrongGrabs = 0, drops = 0, cancels = 0;
 let boxPos: Pt = { x: 0, y: 0 }, homePos: Pt = { x: 0, y: 0 }, targetPos: Pt = { x: 0, y: 0 };
 let held: { dx: number; dy: number } | null = null;
+/** True from a successful drop until the next trial: a second grab and drop cannot record the same trial again. */
+let locked = false;
+const trail = new Trail();
 
 /* steadiness */
 const still: { raw: number[]; smooth: number[]; until: number } = { raw: [], smooth: [], until: 0 };
@@ -183,6 +192,7 @@ function onFrame(lm: Pt[] | null, t: number) {
     const sm = filter.filter(rawPt, t);
     cur = smoothOn ? sm : rawPt;
     jRaw.push(rawPt); jSmooth.push(sm);
+    trail.push(cur, t);
     if (t < still.until) { still.raw.push(jRaw.rms); still.smooth.push(jSmooth.rms); }
     else if (still.until && t >= still.until) finishStill();
     raw.hidden = !smoothOn; raw.style.left = `${rawPt.x}px`; raw.style.top = `${rawPt.y}px`;
@@ -191,14 +201,14 @@ function onFrame(lm: Pt[] | null, t: number) {
     if (phase !== "tracking") setPhase("tracking");
     if (trialStart === null) trialStart = t;    // the clock starts when the hand is first found
   } else if (machine.state === "idle") {
-    cursor.hidden = true; raw.hidden = true; filter.reset(); jRaw.reset(); jSmooth.reset();
+    cursor.hidden = true; raw.hidden = true; filter.reset(); jRaw.reset(); jSmooth.reset(); trail.reset();
     if (phase === "tracking") setPhase("lost");
   } else {
     setCursor("lost");                           // inside the grace period
   }
 
-  if (ev === "grab" && cur) {
-    if (overBox(cur)) { held = { dx: boxPos.x - cur.x, dy: boxPos.y - cur.y }; box.classList.add("is-held"); box.classList.remove("is-back"); }
+  if (ev === "grab" && cur && !locked) {
+    if (overBox(trail.at(t - GRAB_LOOKBACK_MS) ?? cur) || overBox(cur)) { held = { dx: boxPos.x - cur.x, dy: boxPos.y - cur.y }; box.classList.add("is-held"); box.classList.remove("is-back"); }
     else wrongGrabs++;
   }
   if (held && cur && machine.state === "grabbing") { boxPos = { x: cur.x + held.dx, y: cur.y + held.dy }; placeBox(); }
@@ -220,8 +230,11 @@ const onTarget = () => Math.hypot(boxPos.x - targetPos.x, boxPos.y - targetPos.y
 function placeBox() { box.style.left = `${boxPos.x}px`; box.style.top = `${boxPos.y}px`; }
 
 function drop(t: number) {
+  const before = trail.at(t - RELEASE_ROLLBACK_MS);
+  if (before && held) { boxPos = { x: before.x + held.dx, y: before.y + held.dy }; placeBox(); }
   held = null; box.classList.remove("is-held");
   if (onTarget()) {
+    locked = true;
     boxPos = { ...targetPos }; placeBox();
     trials.push({ ms: Math.round(t - (trialStart ?? t)), wrongGrabs, drops, cancels, lighting, smoothing: smoothOn });
     renderTrials();
@@ -248,7 +261,7 @@ function newTrial() {
   box.classList.remove("is-back"); placeBox();
   target.style.left = `${targetPos.x}px`; target.style.top = `${targetPos.y}px`;
   trialStart = phase === "tracking" ? performance.now() : null;
-  wrongGrabs = 0; drops = 0; cancels = 0;
+  wrongGrabs = 0; drops = 0; cancels = 0; locked = false;
   $("task").textContent = `Trial ${trials.length + 1}: pinch the box and drop it on the dashed target.`;
 }
 
@@ -305,10 +318,10 @@ function renderTrials() {
 function results() {
   const fps = frameTimes.length > 1 ? ((frameTimes.length - 1) * 1000) / (frameTimes[frameTimes.length - 1]! - frameTimes[0]!) : null;
   return {
-    spike: "S-1", at: new Date().toISOString(),
+    spike: "S-1", pageVersion: PAGE_VERSION, at: new Date().toISOString(),
     device: $<HTMLInputElement>("device").value.trim() || null, lighting, userAgent: navigator.userAgent,
     runtime: { delegate, modelMB: +(modelKB / 1024).toFixed(2), loadSeconds: +(loadMs / 1000).toFixed(1), fps: fps && +fps.toFixed(1), detectMsMedian: +median(inferMs).toFixed(1) },
-    smoothing: { on: smoothOn, steadiness: filterSettings.mc, speedResponse: filterSettings.beta },
+    smoothing: { on: smoothOn, steadiness: filterSettings.mc, speedResponse: filterSettings.beta, grabLookbackMs: GRAB_LOOKBACK_MS, releaseRollbackMs: RELEASE_ROLLBACK_MS },
     steadiness: stillResult && { rawPx: +stillResult.raw.toFixed(2), smoothedPx: +stillResult.smooth.toFixed(2), lighting: stillResult.lighting },
     trials,
     summary: trials.length ? { count: trials.length, medianSeconds: +(median(trials.map(t => t.ms)) / 1000).toFixed(1), under60s: trials.filter(t => t.ms <= 60_000).length } : null,
