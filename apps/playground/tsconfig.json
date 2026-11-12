@@ -27,6 +27,7 @@
     "src",
     "test",
     "server",
+    "spike",
     "vite.config.ts"
   ]
 }
