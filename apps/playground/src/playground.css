@@ -43,3 +43,27 @@ button.bl-ref{font:var(--text-value-sm)}
 }
 
 .bl-panel h2.bl-label{margin:0}
+
+/* MS-3 canvas editing */
+#board{outline:none}
+#board:focus-visible{outline:2px solid var(--color-focus);outline-offset:8px}
+#board [data-id]{cursor:default}
+#board .bl-sel ~ *, #board [data-id]:has(> .bl-sel){cursor:grab}
+.pg-dragging{cursor:grabbing!important;box-shadow:var(--shadow-float);position:relative}
+.pg-resize{cursor:ns-resize;pointer-events:auto!important;background:var(--color-accent)!important}
+#board .bl-sel{pointer-events:none}
+.pg-hint{gap:var(--space-4);padding:0 var(--space-4);font:var(--text-small);color:var(--color-text-muted);max-width:calc(100% - var(--space-8))}
+.pg-hint b{font-weight:500;color:var(--color-text)}
+.pg-hint span{display:inline-flex;align-items:center;gap:var(--space-1);white-space:nowrap}
+.pg-hint[hidden]{display:none}
+.bl-artboard[data-state=proposed]{outline:2px dashed var(--color-ai);outline-offset:4px;opacity:1}
+.bl-msg code{font:var(--text-value-sm);background:var(--color-surface-raised);padding:1px var(--space-1);border-radius:var(--radius-xs)}
+
+/* MS-4 suggestions */
+.pg-suggest{display:grid;gap:var(--space-3)}
+.pg-suggest .bl-prompt .bl-input{min-width:0;flex:1}
+.pg-examples{display:flex;flex-wrap:wrap;gap:var(--space-1)}
+.pg-keyform{display:grid;gap:var(--space-2);padding:var(--space-3);border-radius:var(--radius-in);background:var(--color-surface-raised)}
+.pg-ai{margin-left:var(--space-1)}
+#suggest-status:empty{display:none}
+#suggest-status .bl-msg p{margin:0}

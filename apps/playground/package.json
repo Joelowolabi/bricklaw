@@ -10,7 +10,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@bricklaw/core": "*"
+    "@anthropic-ai/sdk": "^1.8.0",
+    "@bricklaw/core": "*",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

@@ -27,10 +27,22 @@
       <button class="bl-tile bl-hide-phone" type="button" id="undo" aria-label="Undo (Ctrl+Z)" disabled><svg class="bl-icon"><use href="#i-undo"/></svg></button>
       <button class="bl-tile bl-hide-phone" type="button" id="redo" aria-label="Redo (Ctrl+Shift+Z)" disabled><svg class="bl-icon"><use href="#i-redo"/></svg></button>
     </div>
+    <button class="bl-tile bl-tile--emph bl-hide-phone" type="button" id="export" aria-label="Export project file"><svg class="bl-icon"><use href="#i-export"/></svg></button>
   </header>
 
   <aside class="bl-panel bl-panel--left" aria-label="Rules">
     <div class="bl-panel__head"><h2 class="bl-label">Rules</h2><button class="bl-iconbtn" type="button" data-collapse="left" aria-expanded="true" aria-label="Collapse rules panel"><svg class="bl-icon"><use href="#i-panel"/></svg></button></div>
+    <section class="pg-suggest" aria-label="Suggest a layout">
+      <h2 class="bl-label">Suggest a layout</h2>
+      <form class="bl-prompt" id="suggest-form">
+        <label class="bl-sr" for="intent">What should this screen do?</label>
+        <input class="bl-input" id="intent" maxlength="500" autocomplete="off" placeholder="What should this screen do?">
+        <button class="bl-tile bl-tile--emph" type="submit" id="suggest-go" aria-label="Ask for a layout"><svg class="bl-icon"><use href="#i-send"/></svg></button>
+      </form>
+      <div id="suggest-status" aria-live="polite"></div>
+      <div class="pg-examples" role="group" aria-label="Prepared examples" id="examples"></div>
+      <p class="pg-help">Applied only if every rule passes. Prepared examples work offline.</p>
+    </section>
     <section aria-label="Rule list">
       <p class="pg-help">Turn a rule off, or open it to change it. Every change re-checks the layout.</p>
       <ul class="bl-rlist" id="rules"></ul>
@@ -40,6 +52,7 @@
 
   <main class="bl-canvas" aria-label="Canvas">
     <div class="pg-stage"><div class="pg-note" id="note" aria-live="polite"></div><div class="pg-board" id="stage"></div></div>
+    <div class="bl-toolbar pg-hint" id="edit-hint" hidden></div>
   </main>
 
   <button class="bl-resizer" role="separator" aria-orientation="vertical" aria-label="Resize context panel" data-side="right" type="button"></button>

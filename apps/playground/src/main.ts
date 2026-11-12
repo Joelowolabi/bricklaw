@@ -8,6 +8,11 @@ import { Session, describeCtx } from "./session";
 import { renderLayout } from "./render-layout";
 import { ruleRow, editor, readEditor } from "./editors";
 import { track, loadBucket } from "./analytics";
+import { initCanvas } from "./canvas";
+import { Suggester, errorMessage, type Outcome } from "./suggest";
+import { EXAMPLES } from "./examples";
+import { applyPatch } from "./patch";
+import type { Spec } from "@bricklaw/core";
 
 declare const BL: any;
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -21,6 +26,11 @@ let session: Session;
 let openRule: string | null = null;
 let editorIssues: Issue[] = [];
 let lastNoteKey = "";
+let canvas: ReturnType<typeof initCanvas> | null = null;
+let suggester: Suggester | null = null;
+let suggestState: "idle" | "loading" | "repairing" = "idle";
+let lastOutcome: Outcome | null = null;
+let showKeyForm = false;
 
 /* ---------------- load (PR-01) ---------------- */
 
@@ -37,6 +47,8 @@ async function load() {
     const project = parseProject(await res.text(), `${name}.json`);
     session = Session.start(project, { storage: safeStorage(), track });
     session.subscribe(render);
+    suggester = new Suggester({ session: () => session, track, onState: st => { suggestState = st; renderSuggest(); } });
+    $("examples").innerHTML = EXAMPLES.map(x => `<button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-example="${x.id}" title="${esc(x.intent)}">${esc(x.label)}</button>`).join("");
     render();
     track("playground_ready", { load_time: loadBucket(performance.now() - t0) });
   } catch (e) {
@@ -60,14 +72,16 @@ function render() {
 
   // canvas
   const stage = $("stage");
-  if (!stage.querySelector(".bl-artboard")) stage.innerHTML = `<div class="bl-artboard" id="board"></div>`;
-  const board = $("board");
-  board.dataset.state = s.layoutState === "applied" ? "applied" : "rejected";
-  board.innerHTML = renderLayout(s.applied.spec);
-  board.querySelectorAll<HTMLElement>(".bl-el").forEach(el => { if (s.flagged?.verdicts.some(v => v.status === "fail" && v.elements.includes(el.dataset.id!))) el.classList.add("pg-bad"); });
+  if (!stage.querySelector(".bl-artboard")) {
+    stage.innerHTML = `<div class="bl-artboard" id="board"></div>`;
+    canvas = initCanvas({ board: $("board"), hint: $("edit-hint"), session: () => session, draw: drawBoard });
+  }
+  if (canvas?.hasPending()) canvas.cancel();
+  drawBoard(s.applied.spec, "applied");
 
   // top bar
   setLstate(s.layoutState);
+  if (s.layoutState === "applied" && s.suggestedBy === "ai") $("lstate").insertAdjacentHTML("afterend", `<span class="bl-tag bl-tag--ai pg-ai" id="ai-tag">${icon("ai")}AI-suggested</span>`);
   const active = s.rules.filter(r => r.enabled !== false).length;
   $("rulecount").textContent = `${active} rule${active === 1 ? "" : "s"}`;
   $<HTMLButtonElement>("undo").disabled = !s.canUndo;
@@ -118,6 +132,67 @@ function render() {
     `<b>Check ${s.history.length} · ${s.layoutState === "applied" ? `all ${r.counts.pass} pass` : `${r.counts.fail} failing`}</b><small>${esc(s.history.at(-1)?.label ?? "")}</small>`);
 
   renderNote();
+  canvas?.decorate();
+  renderSuggest();
+}
+
+function renderSuggest() {
+  const host = $("suggest-status");
+  const go = $<HTMLButtonElement>("suggest-go");
+  const input = $<HTMLInputElement>("intent");
+  const busy = suggestState !== "idle";
+  go.disabled = busy; input.disabled = busy;
+  document.querySelectorAll<HTMLButtonElement>("[data-example]").forEach(b => (b.disabled = busy));
+  if (busy) {
+    host.innerHTML = `<div class="bl-suggest__foot"><span class="bl-suggest__busy"><span class="bl-spin" aria-hidden="true"></span>${suggestState === "repairing" ? "Repairing once against the failing rules" : `Asking for a layout, then checking ${session.rules.filter(r => r.enabled !== false).length} rules`}</span><button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-act="suggest-cancel">Cancel</button></div>`;
+    return;
+  }
+  const o = lastOutcome;
+  let html = "";
+  if (o?.kind === "error") {
+    const m = errorMessage(o.code, o.detail);
+    const keyBtn = o.code === "cap_reached" || o.detail === "own_key_rejected" ? `<button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-act="own-key">${icon("key")}Use my own key</button>` : "";
+    const retry = o.code === "timeout" || o.code === "provider_error" || o.code === "network" ? `<button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-act="suggest-retry">${icon("retry")}Try again</button>` : "";
+    html = `<div class="bl-msg bl-msg--${o.code === "cap_reached" ? "info" : "warn"}" role="alert">${icon(o.code === "cap_reached" ? "info" : "warn")}<div><b>${esc(m.title)}</b><p>${esc(m.body)}</p>${keyBtn || retry ? `<div class="pg-note__actions">${keyBtn}${retry}</div>` : ""}</div></div>`;
+  } else if (o?.kind === "cancelled") {
+    html = `<p class="pg-help" role="status">Cancelled. Your layout is unchanged.</p>`;
+  }
+  if (showKeyForm) {
+    html += `<form class="pg-keyform" id="key-form"><label class="bl-field"><span class="bl-field__label">Anthropic API key</span><input class="bl-input" id="own-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
+      <span class="bl-field__help">Kept in this tab only. Sent with your suggestion requests and never stored or logged.</span>
+      <div class="pg-note__actions"><button class="bl-btn bl-btn--primary bl-btn--sm" type="submit">Use this key</button><button class="bl-btn bl-btn--quiet bl-btn--sm" type="button" data-act="own-key-cancel">Cancel</button></div></form>`;
+  } else if (suggester?.usingOwnKey) {
+    html += `<p class="pg-help">Using your own key for this tab. <button class="bl-btn bl-btn--quiet bl-btn--sm" type="button" data-act="own-key-clear">Forget key</button></p>`;
+  }
+  host.innerHTML = html;
+}
+
+async function suggest(intent: string) {
+  if (!suggester || !intent.trim()) return;
+  lastOutcome = null; showKeyForm = false;
+  const out = await suggester.request(intent);
+  if (out.kind === "stale") return;
+  lastOutcome = out;
+  if (out.kind === "applied") BL.say(out.repaired ? "AI-suggested layout repaired once and applied." : "AI-suggested layout applied.");
+  else if (out.kind === "rejected") BL.say(`Suggestion rejected. It broke ${out.failing.map(v => v.ruleName).join(", ")}.`);
+  else if (out.kind === "error") BL.say(errorMessage(out.code, out.detail).title);
+  renderSuggest();
+}
+
+function runExample(id: string) {
+  const x = EXAMPLES.find(e => e.id === id);
+  if (!x || !session) return;
+  lastOutcome = null;
+  const { spec } = applyPatch(session.applied.spec, session.project.catalog, x.build(session.applied.spec));
+  const res = session.applySuggestion(spec, x.build(session.applied.spec).summary, "example", false);
+  BL.say(res.applied ? `Example applied: ${x.label}.` : `Example rejected. It broke ${res.failing.map(v => v.ruleName).join(", ")}.`);
+}
+
+function drawBoard(spec: Spec, state: "applied" | "proposed") {
+  const s = session, board = $("board");
+  board.dataset.state = state === "proposed" ? "proposed" : s.layoutState === "applied" ? "applied" : "rejected";
+  board.innerHTML = renderLayout(spec);
+  if (state === "applied") board.querySelectorAll<HTMLElement>(".bl-el").forEach(el => { if (s.flagged?.verdicts.some(v => v.status === "fail" && v.elements.includes(el.dataset.id!))) el.classList.add("pg-bad"); });
 }
 
 function renderNote() {
@@ -126,12 +201,13 @@ function renderNote() {
   if (key === lastNoteKey) return;
   lastNoteKey = key;
   if (!n) { host.innerHTML = ""; return; }
-  const kindIcon = n.kind === "flagged" || n.kind === "kept" ? "warn" : n.kind === "reset" ? "info" : "info";
-  const role = n.kind === "flagged" || n.kind === "kept" ? "alert" : "status";
+  const warn = n.kind === "flagged" || n.kind === "kept" || n.kind === "reverted";
+  const kindIcon = n.kind === "reverted" ? "fail" : warn ? "warn" : n.kind === "edited" ? "pass" : "info";
+  const role = warn ? "alert" : "status";
   const actions = n.kind === "flagged" || (n.kind === "kept" && session.canUndo)
     ? `<div class="pg-note__actions">${n.kind === "flagged" ? `<button class="bl-btn bl-btn--primary bl-btn--sm" type="button" data-act="reresolve">${icon("play")}Re-resolve</button>` : ""}<button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-act="undo">${icon("undo")}Undo</button></div>` : "";
   const refs = [...new Set(n.refs)].slice(0, 6).map(id => `<button class="bl-ref" type="button" data-el="${esc(id)}">#${esc(id)}</button>`).join("");
-  host.innerHTML = `<div class="bl-msg bl-msg--${n.kind === "flagged" || n.kind === "kept" ? "warn" : "info"} bl-note bl-toast pg-note__card" role="${role}">
+  host.innerHTML = `<div class="bl-msg bl-msg--${n.kind === "reverted" ? "error" : warn ? "warn" : n.kind === "edited" ? "success" : "info"} bl-note bl-toast pg-note__card" role="${role}">
     ${icon(kindIcon)}<div><b>${esc(n.title)}</b><p>${esc(n.body)}</p>${refs ? `<div class="bl-msg__refs">${refs}</div>` : ""}${actions}</div>
     <button class="bl-iconbtn" type="button" aria-label="Dismiss note" data-act="dismiss">${icon("x")}</button></div>`;
 }
@@ -175,6 +251,13 @@ document.addEventListener("click", e => {
   if (act === "reresolve") return void session.reResolve();
   if (act === "undo") return session.undo();
   if (act === "detect") return detectNetwork();
+  if (act === "suggest-cancel") { suggester?.cancel(); lastOutcome = { kind: "cancelled" }; renderSuggest(); BL.say("Suggestion cancelled. Your layout is unchanged."); return; }
+  if (act === "suggest-retry") return void suggest($<HTMLInputElement>("intent").value);
+  if (act === "own-key") { showKeyForm = true; renderSuggest(); $("own-key").focus(); return; }
+  if (act === "own-key-cancel") { showKeyForm = false; renderSuggest(); $("intent").focus(); return; }
+  if (act === "own-key-clear") { suggester?.setOwnKey(null); renderSuggest(); BL.say("Key forgotten."); return; }
+  const ex = t.closest<HTMLElement>("[data-example]");
+  if (ex) return runExample(ex.dataset.example!);
 
   const tog = t.closest<HTMLElement>("[data-toggle-rule]");
   if (tog) { const id = tog.dataset.toggleRule!; const r = session.rules.find(x => x.id === id)!; return session.setRuleEnabled(id, r.enabled === false); }
@@ -228,6 +311,39 @@ function detectNetwork() {
 }
 
 $("reresolve").addEventListener("click", () => session?.reResolve());
+$("suggest-form").addEventListener("submit", e => { e.preventDefault(); void suggest($<HTMLInputElement>("intent").value); });
+document.addEventListener("submit", e => {
+  if ((e.target as HTMLElement).id !== "key-form") return;
+  e.preventDefault();
+  const v = $<HTMLInputElement>("own-key").value.trim();
+  if (!v) return;
+  suggester?.setOwnKey(v); showKeyForm = false; lastOutcome = null; renderSuggest();
+  BL.say("Your key will be used for suggestions in this tab.");
+  $("intent").focus();
+});
+$("export").addEventListener("click", () => {
+  if (!session) return;
+  const btn = $<HTMLButtonElement>("export");
+  try {
+    const text = session.exportProject();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    a.download = "bricklaw-project.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("success", "Exported bricklaw-project.json", `Check it on your machine: <code class="bl-value">npx bricklaw validate bricklaw-project.json</code>`);
+    BL.say("Project exported.");
+  } catch {
+    toast("error", "Export did not finish", "Your work is still here. Try again.");
+  }
+  btn.focus();
+});
+
+function toast(kind: "success" | "error", title: string, html: string) {
+  let host = document.querySelector<HTMLElement>(".bl-toasts");
+  if (!host) { host = document.createElement("div"); host.className = "bl-toasts"; document.body.appendChild(host); }
+  host.insertAdjacentHTML("beforeend", `<div class="bl-msg bl-toast" role="${kind === "error" ? "alert" : "status"}">${icon(kind === "error" ? "fail" : "pass")}<div><b>${esc(title)}</b><p>${html}</p></div><button class="bl-iconbtn" type="button" aria-label="Dismiss" data-dismiss>${icon("x")}</button></div>`);
+}
 $("undo").addEventListener("click", () => session?.undo());
 $("redo").addEventListener("click", () => session?.redo());
 document.addEventListener("keydown", e => {
@@ -237,6 +353,7 @@ document.addEventListener("keydown", e => {
   else if ((k === "z" && e.shiftKey) || k === "y") { e.preventDefault(); session.redo(); }
 });
 document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && suggester?.busy) { suggester.cancel(); lastOutcome = { kind: "cancelled" }; renderSuggest(); return; }
   if (e.key === "Escape" && openRule) { const id = openRule; openRule = null; editorIssues = []; render(); focusRow(id); }
 });
 

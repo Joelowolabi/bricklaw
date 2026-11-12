@@ -5,8 +5,9 @@
    ========================================================================== */
 import {
   apply, checkRule, checkRules, checkSpec, resolve, validate, estimateWeight,
-  type Applied, type Context, type Project, type Report, type Rule, type Spec, type VariantChange, type Issue, type Origin,
+  type Applied, type Context, type Project, type Report, type Rule, type Spec, type VariantChange, type Issue, type Origin, type Verdict,
 } from "@bricklaw/core";
+import type { EditKind } from "./edit";
 
 export const STORE_KEY = "bricklaw:session";
 export const STORE_VERSION = 1;
@@ -14,12 +15,14 @@ export const UNDO_LIMIT = 20;
 
 export interface StorageLike { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 
-export type NoteKind = "adapted" | "kept" | "rule" | "flagged" | "restored" | "reset" | "info";
+export type NoteKind = "adapted" | "kept" | "rule" | "flagged" | "restored" | "reset" | "info" | "reverted" | "edited" | "suggested";
 export interface Note { kind: NoteKind; title: string; body: string; refs: string[] }
 
 export interface HistoryEntry { n: number; ok: boolean; origin: Origin | "rule"; label: string; at: number }
 
-export interface Snapshot { rules: Rule[]; context: Context; applied: Applied; flagged: Report | null }
+export interface Snapshot { rules: Rule[]; context: Context; applied: Applied; flagged: Report | null; base: Spec; suggestedBy: "ai" | "example" | null }
+
+export interface EditResult { applied: boolean; failing: Verdict[] }
 
 export type TrackFn = (event: string, props?: Record<string, unknown>) => void;
 
@@ -29,6 +32,8 @@ export class Session {
   project: Project;
   context: Context;
   rules: Rule[];
+  /** The layout the resolver starts from. Manual edits change it, so they survive context changes. */
+  base: Spec;
   applied: Applied;
   /** Set when the applied layout fails the current rules or context. The layout is then not "applied" in the UI. */
   flagged: Report | null = null;
@@ -50,6 +55,7 @@ export class Session {
     this.now = opts.now ?? (() => Date.now());
     this.context = { ...project.context };
     this.rules = structuredClone(project.rules);
+    this.base = structuredClone(project.spec);
     const first = resolve(this.input(), this.context);
     const res = apply(null, first.spec, first.report, "resolve");
     // The sample always resolves; a project that does not is shown flagged, never as applied.
@@ -157,11 +163,74 @@ export class Session {
   redo() { this.travel(this.redoStack, this.undoStack, "Redone"); }
   dismissNote() { this.note = null; this.emit(); }
 
+  /** PR-06: a move or resize from pointer, keyboard or gesture. Validated on commit;
+      a failing edit is never applied and the reason is reported. */
+  proposeEdit(spec: Spec, kind: EditKind, label: string, origin: "manual" | "gesture" = "manual"): EditResult {
+    const report = validate(spec, this.rules, { context: this.context, catalog: this.project.catalog });
+    const res = apply(this.applied, spec, report, origin);
+    this.validated(origin, res.applied, report, true);
+    this.track(origin === "gesture" ? "gesture_committed" : "manual_edit_committed", { kind, result: res.applied ? "applied" : "reverted" });
+    const failing = report.verdicts.filter(v => v.status === "fail");
+    if (res.applied) {
+      this.checkpoint();
+      this.applied = res.state; this.flagged = null; this.suggestedBy = null;
+      this.base = structuredClone(spec);
+      this.note = { kind: "edited", title: `${label}`, body: `All ${report.counts.pass} active rules pass.`, refs: [] };
+      this.log(origin, label);
+      this.commit();
+    } else {
+      this.note = { kind: "reverted", title: `${kind === "move" ? "Move" : "Resize"} reverted`,
+        body: `It broke ${failing.map(v => v.ruleName).join(", ")}: ${failing[0]?.reason ?? report.structure[0] ?? ""} The layout is unchanged.`, refs: failing.flatMap(v => v.elements) };
+      this.log(origin, `${label}: reverted`, false);
+      this.emit();
+    }
+    return { applied: res.applied, failing };
+  }
+
+  /** Where the applied layout came from when it was a suggestion: the model, or a prepared example. */
+  suggestedBy: "ai" | "example" | null = null;
+
+  /** Check a candidate layout against the current rules and context without applying it. */
+  check(spec: Spec): Report { return validate(spec, this.rules, { context: this.context, catalog: this.project.catalog }); }
+
+  /** PR-05: apply a suggestion only if it passes. The caller has already done the single repair, if any. */
+  applySuggestion(spec: Spec, summary: string, by: "ai" | "example", repaired: boolean): EditResult {
+    const report = this.check(spec);
+    const res = apply(this.applied, spec, report, "suggest");
+    this.validated("suggest", res.applied, report, true);
+    const failing = report.verdicts.filter(v => v.status === "fail");
+    if (res.applied) {
+      this.checkpoint();
+      this.applied = res.state; this.flagged = null; this.base = structuredClone(spec); this.suggestedBy = by;
+      this.note = { kind: "suggested", title: by === "ai" ? (repaired ? "AI-suggested layout, repaired once, applied" : "AI-suggested layout applied") : "Prepared example applied",
+        body: `${summary.trim()} All ${report.counts.pass} active rules pass.`, refs: [] };
+      this.log("suggest", by === "ai" ? "AI suggestion applied" : "Prepared example applied");
+      this.commit();
+    } else {
+      this.note = { kind: "reverted", title: by === "ai" ? "Suggestion rejected" : "Example rejected",
+        body: `It broke ${failing.map(v => v.ruleName).join(", ")}: ${failing[0]?.reason ?? report.structure[0] ?? ""} Your layout is unchanged.`, refs: failing.flatMap(v => v.elements) };
+      this.log("suggest", by === "ai" ? "AI suggestion rejected" : "Example rejected", false);
+      this.emit();
+    }
+    return { applied: res.applied, failing };
+  }
+
+  /** Record a suggestion that ended without a layout (timeout, cap, error, cancel). Nothing changes. */
+  suggestionFailed(title: string, body: string) { this.note = { kind: "kept", title, body, refs: [] }; this.emit(); }
+
+  /** PR-08: the project in the package's file format, with the applied layout and current context. */
+  exportProject(): string {
+    const edited = this.rules.filter(r => JSON.stringify(r) !== JSON.stringify(this.project.rules.find(o => o.id === r.id))).length;
+    this.track("project_exported", { rule_count: this.rules.length, edited_rules_count: edited });
+    const out: Project = { schemaVersion: 1, name: this.project.name, context: { ...this.context }, catalog: this.project.catalog, rules: this.rules, spec: this.applied.spec };
+    return JSON.stringify(out, null, 2) + "\n";
+  }
+
   /* ---------------- persistence (PR-13) ---------------- */
 
   save() {
     if (!this.storage || !this.storageOk) return;
-    const data = { version: STORE_VERSION, project: this.project.name ?? "", rules: this.rules, context: this.context, spec: this.applied.spec, origin: this.applied.origin };
+    const data = { version: STORE_VERSION, project: this.project.name ?? "", rules: this.rules, context: this.context, spec: this.applied.spec, base: this.base, origin: this.applied.origin };
     try { this.storage.setItem(STORE_KEY, JSON.stringify(data)); }
     catch { this.storageOk = false; this.note = { kind: "info", title: "Your work will not be saved", body: "This browser is blocking storage, so changes will be lost when the tab closes.", refs: [] }; }
   }
@@ -178,6 +247,7 @@ export class Session {
     if (data.project !== (this.project.name ?? "")) return;
     if (checkRules(data.rules).length || checkSpec(data.spec).length || !data.context) return reset("The saved session was damaged, so the sample project was loaded instead.");
     this.rules = data.rules;
+    if (data.base && !checkSpec(data.base).length) this.base = data.base;
     this.context = { ...this.context, ...data.context };
     const report = validate(data.spec, this.rules, { context: this.context, catalog: this.project.catalog });
     const res = apply(null, data.spec, report, data.origin ?? "resolve");
@@ -191,7 +261,7 @@ export class Session {
 
   /* ---------------- internals ---------------- */
 
-  private input() { return { catalog: this.project.catalog, rules: this.rules, spec: this.project.spec }; }
+  private input() { return { catalog: this.project.catalog, rules: this.rules, spec: this.base }; }
 
   private recheck(label: string) {
     const report = validate(this.applied.spec, this.rules, { context: this.context, catalog: this.project.catalog });
@@ -211,7 +281,7 @@ export class Session {
     }
   }
 
-  private validated(origin: Origin, ok: boolean, report: Report, visitorCaused: boolean) {
+  validated(origin: Origin, ok: boolean, report: Report, visitorCaused: boolean) {
     this.track("layout_validated", { origin, result: ok ? "pass" : "fail", failing_rule_types: [...new Set(report.verdicts.filter(v => v.status === "fail").map(v => v.ruleType))], visitor_caused: visitorCaused });
   }
 
@@ -226,12 +296,12 @@ export class Session {
     this.redoStack = [];
   }
 
-  private snapshot(): Snapshot { return structuredClone({ rules: this.rules, context: this.context, applied: this.applied, flagged: this.flagged }); }
+  private snapshot(): Snapshot { return structuredClone({ rules: this.rules, context: this.context, applied: this.applied, flagged: this.flagged, base: this.base, suggestedBy: this.suggestedBy }); }
 
   private travel(from: Snapshot[], to: Snapshot[], label: string) {
     const s = from.pop(); if (!s) return;
     to.push(this.snapshot());
-    this.rules = s.rules; this.context = s.context; this.applied = s.applied; this.flagged = s.flagged;
+    this.rules = s.rules; this.context = s.context; this.applied = s.applied; this.flagged = s.flagged; this.base = s.base; this.suggestedBy = s.suggestedBy;
     this.note = { kind: "info", title: label, body: "Rules, context and layout are back to the previous step.", refs: [] };
     this.log(this.applied.origin, label);
     this.commit();
