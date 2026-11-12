@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bricklaw playground</title>
+<meta name="description" content="Write the rules an interface must obey, then watch every layout get checked before it is applied.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="bl-shell" id="shell">
+  <div class="bl-shell__banner" id="banner"></div>
+  <header class="bl-bar">
+    <div class="pg-brand"><span class="pg-mark" aria-hidden="true"></span><span class="bl-name">Bricklaw</span><span class="pg-tag bl-hide-phone">playground</span></div>
+    <span class="bl-bar__sp"></span>
+    <div class="bl-runpill" id="runpill">
+      <button class="bl-runpill__go" type="button" id="reresolve" title="Pick the best layout for the current rules and context">
+        <svg class="bl-icon"><use href="#i-play"/></svg>Re-resolve</button>
+      <span class="bl-name bl-name--sm bl-hide-phone" id="rulecount">Rules</span>
+      <span class="bl-lstate" id="lstate" role="status">Loading</span>
+    </div>
+    <span class="bl-bar__sp"></span>
+    <div class="bl-tilegroup">
+      <button class="bl-tile" type="button" data-theme-toggle aria-label="Switch light or dark"><svg class="bl-icon"><use href="#i-sun"/></svg></button>
+      <button class="bl-tile bl-hide-phone" type="button" id="undo" aria-label="Undo (Ctrl+Z)" disabled><svg class="bl-icon"><use href="#i-undo"/></svg></button>
+      <button class="bl-tile bl-hide-phone" type="button" id="redo" aria-label="Redo (Ctrl+Shift+Z)" disabled><svg class="bl-icon"><use href="#i-redo"/></svg></button>
+    </div>
+  </header>
+
+  <aside class="bl-panel bl-panel--left" aria-label="Rules">
+    <div class="bl-panel__head"><h2 class="bl-label">Rules</h2><button class="bl-iconbtn" type="button" data-collapse="left" aria-expanded="true" aria-label="Collapse rules panel"><svg class="bl-icon"><use href="#i-panel"/></svg></button></div>
+    <section aria-label="Rule list">
+      <p class="pg-help">Turn a rule off, or open it to change it. Every change re-checks the layout.</p>
+      <ul class="bl-rlist" id="rules"></ul>
+    </section>
+  </aside>
+  <button class="bl-resizer" role="separator" aria-orientation="vertical" aria-label="Resize rules panel" data-side="left" type="button"></button>
+
+  <main class="bl-canvas" aria-label="Canvas">
+    <div class="pg-stage"><div class="pg-note" id="note" aria-live="polite"></div><div class="pg-board" id="stage"></div></div>
+  </main>
+
+  <button class="bl-resizer" role="separator" aria-orientation="vertical" aria-label="Resize context panel" data-side="right" type="button"></button>
+  <aside class="bl-panel bl-panel--right" aria-label="Context and verdicts">
+    <div class="bl-panel__head"><h2 class="bl-label">Context</h2><button class="bl-iconbtn" type="button" data-collapse="right" aria-expanded="true" aria-label="Collapse context panel"><svg class="bl-icon"><use href="#i-panel"/></svg></button></div>
+    <section class="bl-phone-first bl-context" aria-label="Context">
+      <div class="bl-acc"><button class="bl-acc__head" type="button" aria-expanded="true"><span><b>Audience level</b><small><span id="val-audience">Regular</span> · Manual</small></span><span class="bl-acc__caret"><svg class="bl-icon"><use href="#i-up"/></svg></span></button>
+        <div class="bl-acc__body"><div class="bl-seg" role="radiogroup" aria-label="Audience level" data-ctx="audience"><button role="radio" aria-checked="false" data-value="novice" type="button">Novice</button><button role="radio" aria-checked="true" data-value="regular" type="button">Regular</button><button role="radio" aria-checked="false" data-value="expert" type="button">Expert</button></div></div></div>
+      <div class="bl-acc"><button class="bl-acc__head" type="button" aria-expanded="true"><span><b>Network tier</b><small><span id="val-network">Fast</span> · <span id="src-network">Manual</span></small></span><span class="bl-acc__caret"><svg class="bl-icon"><use href="#i-up"/></svg></span></button>
+        <div class="bl-acc__body"><div class="bl-seg" role="radiogroup" aria-label="Network tier" data-ctx="network"><button role="radio" aria-checked="true" data-value="fast" type="button">Fast</button><button role="radio" aria-checked="false" data-value="slow" type="button">Slow</button><button role="radio" aria-checked="false" data-value="offline" type="button">Offline</button></div>
+          <div class="pg-detect" id="detect"></div></div></div>
+    </section>
+    <section aria-label="Summary">
+      <div class="bl-metric pg-metric">
+        <div class="bl-metric__head"><span class="bl-metric__label" id="w-label">Page weight</span></div>
+        <div class="bl-gauge" id="gauge"></div>
+        <div class="bl-metric__big bl-gauge__val"><span id="w-val">0</span><small id="w-max">KB</small></div>
+        <span class="bl-metric__sub" style="text-align:center" id="w-sub"></span>
+      </div>
+    </section>
+    <section aria-label="Verdicts">
+      <div><div class="bl-verdicts__head"><h2 class="bl-label" style="margin:0">Verdicts</h2><span class="bl-figure" id="sum">0<small>/ 0</small></span></div><div class="bl-ruler" id="ruler" role="img" aria-label="Loading"></div></div>
+      <ul class="bl-verdicts" id="verdicts" aria-live="polite"></ul>
+    </section>
+    <section aria-label="Check history">
+      <h2 class="bl-label" style="margin:0">History</h2>
+      <div class="bl-hist bl-hist--compact" id="hist"><div class="bl-hist__track" role="list" aria-label="Check history" style="background:var(--color-surface-raised)"></div></div>
+    </section>
+    <div class="bl-msg bl-msg--info bl-only-phone" style="order:4;margin:var(--space-3)"><svg class="bl-icon"><use href="#i-info"/></svg><div><p>Rule editing is available on a larger screen.</p></div></div>
+  </aside>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

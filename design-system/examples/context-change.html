@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example 1: context change</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="../catalog.css">
+<style>
+/* Example wiring only: which catalog variant shows for which context. */
+.dc[data-net=fast] .v-light,.dc:not([data-net=fast]) .v-media{display:none}
+.dc[data-aud=novice] .v-detailed,.dc:not([data-aud=novice]) .v-simple{display:none}
+.ex-stage{display:grid;justify-items:center;align-content:start;gap:var(--space-4);padding:176px var(--space-6) var(--space-24);min-height:100%}
+.ex-note{max-width:440px}
+</style>
+</head>
+<body>
+<div class="bl-shell">
+  <header class="bl-bar">
+    <a class="bl-tile" href="../index.html" aria-label="Back to the library"><svg class="bl-icon"><use href="#i-left"/></svg></a>
+    <h1 class="bl-name bl-hide-phone" style="font-size:18px;line-height:1.25;margin-left:var(--space-2)">Mama Titi<br>menu</h1>
+    <span class="bl-bar__sp"></span>
+    <div class="bl-runpill"><button class="bl-runpill__go" type="button"><svg class="bl-icon"><use href="#i-play"/></svg>Check</button><span class="bl-name bl-name--sm">8 rules</span><span class="bl-lstate bl-lstate--applied" id="lstate"><svg class="bl-icon"><use href="#i-pass"/></svg>Applied</span></div>
+    <span class="bl-bar__sp"></span>
+    <div class="bl-tilegroup"><button class="bl-tile" type="button" data-theme-toggle aria-label="Switch light or dark"><svg class="bl-icon"><use href="#i-sun"/></svg></button><button class="bl-tile bl-hide-phone" type="button" aria-label="Undo"><svg class="bl-icon"><use href="#i-undo"/></svg></button><button class="bl-tile bl-hide-phone" type="button" aria-label="Redo" disabled><svg class="bl-icon"><use href="#i-redo"/></svg></button></div>
+    <button class="bl-tile bl-tile--emph bl-hide-phone" type="button" aria-label="Export"><svg class="bl-icon"><use href="#i-export"/></svg></button>
+  </header>
+
+  <aside class="bl-panel bl-panel--left" aria-label="Rules">
+    <div class="bl-panel__head"><span class="bl-label">Rules</span><button class="bl-iconbtn" data-collapse="left" aria-expanded="true" aria-label="Collapse rules panel"><svg class="bl-icon"><use href="#i-panel"/></svg></button></div>
+    <ul class="bl-rlist" id="rules"></ul>
+  </aside>
+  <button class="bl-resizer" role="separator" aria-orientation="vertical" aria-label="Resize rules panel" data-side="left"></button>
+
+  <main class="bl-canvas" aria-label="Canvas">
+    <div class="bl-canvas__status"><div class="ex-note" id="note" aria-live="polite"></div></div>
+    <div class="ex-stage">
+      <div class="bl-artboard" id="board" data-state="applied">
+        <div class="dc" id="dc" data-net="slow" data-aud="regular">
+          <div class="dc-head" data-id="head"><h4>Mama Titi's Kitchen</h4>
+            <div class="dc-head__meta v-detailed"><span>4.7 rating</span><span>25–35 min</span><span>₦500 delivery</span></div>
+            <span class="dc-2 v-simple">25–35 min</span></div>
+          <div class="dc-box dc-promo v-media bl-el" data-id="promo"><div class="dc-photo">64 KB</div><div><b>Free drink today</b><br><span class="dc-2">On orders above ₦5,000</span></div></div>
+          <div class="dc-box dc-promo dc-promo--light v-light bl-el" data-id="promo"><b>Free drink today</b> <span class="dc-2">above ₦5,000</span></div>
+          <div class="dc-dishes">
+            <div class="dc-box dc-dish v-media bl-el" data-id="dish-1"><div class="dc-photo">photo · 180 KB</div><b>Jollof rice, large</b><div class="dc-dish__foot"><b>₦3,200</b><span class="dc-btn dc-btn--ghost">Add</span></div></div>
+            <div class="dc-box dc-dish dc-dish--light v-light bl-el" data-id="dish-1"><div><b>Jollof rice, large</b><br><span class="dc-2">₦3,200</span></div><span class="dc-btn dc-btn--ghost">Add</span></div>
+            <div class="dc-box dc-dish v-media bl-el" data-id="dish-2"><div class="dc-photo">photo · 210 KB</div><b>Suya wrap</b><div class="dc-dish__foot"><b>₦2,700</b><span class="dc-btn dc-btn--ghost">Add</span></div></div>
+            <div class="dc-box dc-dish dc-dish--light v-light bl-el" data-id="dish-2"><div><b>Suya wrap</b><br><span class="dc-2">₦2,700</span></div><span class="dc-btn dc-btn--ghost">Add</span></div>
+            <div class="dc-box dc-dish v-media bl-el" data-id="dish-3"><div class="dc-photo">photo · 160 KB</div><b>Puff puff, 6</b><div class="dc-dish__foot"><b>₦900</b><span class="dc-btn dc-btn--ghost">Add</span></div></div>
+            <div class="dc-box dc-dish dc-dish--light v-light bl-el" data-id="dish-3"><div><b>Puff puff, 6</b><br><span class="dc-2">₦900</span></div><span class="dc-btn dc-btn--ghost">Add</span></div>
+          </div>
+          <div class="dc-box dc-sum bl-el" data-id="total">
+            <div class="dc-row v-detailed"><span>Jollof rice, large × 1</span><span>₦3,200</span></div><div class="dc-row v-detailed"><span>Suya wrap × 1</span><span>₦2,700</span></div><div class="dc-row dc-2 v-detailed"><span>Delivery</span><span>₦500</span></div><hr class="v-detailed">
+            <div class="dc-row"><b>Total</b><b>₦6,400</b></div></div>
+          <div class="dc-box dc-pay bl-el" data-id="checkout"><div class="dc-row v-detailed"><span class="dc-2">Pay with card ending 4411</span><b>₦6,400</b></div><span class="dc-btn">Place order</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="bl-toolbar"><button class="bl-iconbtn" aria-pressed="true" aria-label="Select"><svg class="bl-icon"><use href="#i-pointer"/></svg></button><button class="bl-iconbtn" aria-label="Gesture mode"><svg class="bl-icon"><use href="#i-hand"/></svg></button><i></i><button class="bl-iconbtn" aria-label="Undo"><svg class="bl-icon"><use href="#i-undo"/></svg></button><button class="bl-iconbtn" aria-label="Redo" disabled><svg class="bl-icon"><use href="#i-redo"/></svg></button><i></i><span>100%</span></div>
+  </main>
+
+  <button class="bl-resizer" role="separator" aria-orientation="vertical" aria-label="Resize verdicts panel" data-side="right"></button>
+  <aside class="bl-panel bl-panel--right" aria-label="Context and verdicts">
+    <div class="bl-panel__head"><span class="bl-label">Context</span><button class="bl-iconbtn" data-collapse="right" aria-expanded="true" aria-label="Collapse verdicts panel"><svg class="bl-icon"><use href="#i-panel"/></svg></button></div>
+    <section class="bl-phone-first bl-context" aria-label="Context">
+      <div class="bl-acc"><button class="bl-acc__head" type="button" aria-expanded="true"><span><b>Audience level</b><small><span id="val-aud">Regular</span> · <span id="src-aud">Manual</span></small></span><span class="bl-acc__caret"><svg class="bl-icon"><use href="#i-up"/></svg></span></button>
+        <div class="bl-acc__body"><div class="bl-seg" role="radiogroup" aria-label="Audience level" data-ctx="aud"><button role="radio" aria-checked="false" data-value="novice">Novice</button><button role="radio" aria-checked="true" data-value="regular">Regular</button><button role="radio" aria-checked="false" data-value="expert">Expert</button></div></div></div>
+      <div class="bl-acc"><button class="bl-acc__head" type="button" aria-expanded="true"><span><b>Network tier</b><small><span id="val-net">Slow</span> · <span id="src-net">Detected</span></small></span><span class="bl-acc__caret"><svg class="bl-icon"><use href="#i-up"/></svg></span></button>
+        <div class="bl-acc__body"><div class="bl-seg" role="radiogroup" aria-label="Network tier" data-ctx="net"><button role="radio" aria-checked="false" data-value="fast">Fast</button><button role="radio" aria-checked="true" data-value="slow">Slow</button></div></div></div>
+    </section>
+    <section aria-label="Page weight">
+      <div class="bl-metric" style="background:var(--color-surface-raised)">
+        <div class="bl-metric__head"><span class="bl-metric__label" id="w-label">Page weight on Slow</span></div>
+        <div class="bl-gauge" id="gauge"></div>
+        <div class="bl-metric__big bl-gauge__val"><span id="w-val">38</span><small id="w-max">/ 250 KB</small></div>
+        <span class="bl-metric__sub" style="text-align:center" id="w-sub">Photos removed: 552 KB saved</span>
+      </div>
+    </section>
+    <section aria-label="Verdicts">
+      <div><div class="bl-verdicts__head"><span>Rules passing</span><span class="bl-figure" id="sum"></span></div><div class="bl-ruler" id="ruler" role="img"></div></div>
+      <ul class="bl-verdicts" id="verdicts" aria-live="polite"></ul>
+    </section>
+    <div class="bl-msg bl-msg--info bl-only-phone" style="order:4;margin:var(--space-4)"><svg class="bl-icon"><use href="#i-info"/></svg><div><p>Rule editing, canvas editing and gestures are available on a larger screen.</p></div></div>
+  </aside>
+</div>
+
+<script src="../system.js"></script>
+<script src="example.js"></script>
+<script>
+const dc=document.getElementById('dc'),board=document.getElementById('board'),note=document.getElementById('note'),ls=document.getElementById('lstate');
+renderRules(document.getElementById('rules'));
+function verdicts(){
+  const slow=dc.dataset.net!=='fast';
+  return [
+    ['pass','no-heavy-media',slow?'No photos on a slow network':'Not applicable on a fast network','canvas'],
+    ['pass','one-primary-action','1 primary action in view, limit 1','#checkout'],
+    ['pass','required-part','Every dish has a price','#dish-1'],
+    ['pass','spacing-scale-only','All gaps are 16px','canvas'],
+    ['pass','order-before','Total comes before checkout','#total'],
+    ['pass','allowed-radius','All corners are 2px','canvas'],
+    ['pass','tap-target-min','Smallest target is 32px','#dish-1'],
+    ['pass','one-promo','1 promo in view, limit 1','#promo']];
+}
+const NOTES={
+  'net:slow':['Adapted for a slow network','Three dish photos and the promo image became text. Rule <code class="bl-value">no-heavy-media</code> now applies and passes.',['#dish-1','#dish-2','#dish-3','#promo']],
+  'net:fast':['Adapted for a fast network','Dish photos and the promo image are back. Rule <code class="bl-value">no-heavy-media</code> does not apply.',['#dish-1','#dish-2','#dish-3','#promo']],
+  'aud:novice':['Adapted for a novice audience','The header, order summary and checkout show only the essentials.',['#head','#total','#checkout']],
+  'aud:regular':['Adapted for a regular audience','The header, order summary and checkout show full detail.',['#head','#total','#checkout']],
+  'aud:expert':['Adapted for an expert audience','The header, order summary and checkout show full detail.',['#head','#total','#checkout']]};
+function showNote(k){const [t,p,refs]=NOTES[k];
+  note.innerHTML=`<div class="bl-msg bl-msg--info bl-note bl-toast" role="status">${icon('info')}<div><b>${t}</b><p>${p}</p><div class="bl-msg__refs">${refs.map(r=>`<span class="bl-ref" data-el="${r}">${r}</span>`).join('')}</div></div><button class="bl-iconbtn" aria-label="Dismiss note" data-dismiss>${icon('x')}</button></div>`}
+function weight(){const slow=dc.dataset.net!=='fast',$=id=>document.getElementById(id);
+  $('w-label').textContent=slow?'Page weight on Slow':'Page weight on Fast';
+  $('w-val').textContent=slow?'38':'590';$('w-max').textContent=slow?'/ 250 KB':'/ 1,000 KB';
+  $('w-sub').textContent=slow?'Photos removed: 552 KB saved':'Photos shown. No media limit on Fast.';
+  BL.gauge($('gauge'),slow?38:590,slow?250:1000)}
+function settle(){renderVerdicts(document.getElementById('verdicts'),verdicts());setSummary(8,8);weight();
+  board.dataset.state='applied';ls.className='bl-lstate bl-lstate--applied';ls.innerHTML=icon('pass')+'Applied'}
+document.addEventListener('bl-change',e=>{
+  const seg=e.target.closest('[data-ctx]');if(!seg)return;const k=seg.dataset.ctx,v=e.detail;
+  dc.dataset[k]=v;document.getElementById('src-'+k).textContent='Manual';document.getElementById('val-'+k).textContent=v[0].toUpperCase()+v.slice(1);
+  /* proposed layout is checked before it is shown as applied */
+  board.dataset.state='validating';ls.className='bl-lstate';ls.innerHTML='<span class="bl-spin"></span>Validating';
+  renderVerdicts(document.getElementById('verdicts'),verdicts().map(r=>['checking',r[1],'Checking','']));
+  setTimeout(()=>{settle();showNote(k+':'+v)},matchMedia('(prefers-reduced-motion:reduce)').matches?0:450);
+});
+settle();showNote('net:slow');
+</script>
+</body>
+</html>

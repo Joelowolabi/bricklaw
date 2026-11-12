@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bricklaw direction summary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ---------- shared, theme-independent tokens ---------- */
+:root{
+  --font-ui:"Urbanist",ui-sans-serif,system-ui,"Segoe UI",sans-serif;
+  --font-value:ui-monospace,"SF Mono","Cascadia Code",Consolas,"Liberation Mono",monospace;
+  --s-1:2px;--s-2:4px;--s-3:8px;--s-4:12px;--s-5:16px;--s-6:24px;--s-7:32px;--s-8:48px;--s-9:64px;
+  --r-xs:6px;--r-sm:10px;--r-md:16px;--r-lg:24px;--r-pill:999px;
+}
+/* ---------- Direction 1: Ember (dark) ---------- */
+.ember{
+  --bg:#0E0C0B;--panel:#171413;--raised:#221D1B;--line:#332C28;
+  --text:#F4F1EC;--text-2:#A8A29B;--display-2:#7D7670;
+  --accent:#FF8A3D;--accent-text:#FF9A57;--on-accent:#1A0F08;
+  --pass:#7FD88A;--fail:#FF7A7A;--warn:#FFC53D;--ai:#B9A6FF;
+  --pass-bg:#16261A;--fail-bg:#301817;--ai-bg:#211C36;
+  --well:#0A0908;--dot:#2A2522;--focus:#FF8A3D;
+  --glow:radial-gradient(120% 90% at 100% 100%,#5A2410 0%,#2A1210 38%,transparent 70%);
+}
+/* ---------- Direction 2: Paper (light) ---------- */
+.paper{
+  --bg:#F4F2EE;--panel:#FFFFFF;--raised:#F4F2EE;--line:#E2DED8;
+  --text:#14110F;--text-2:#6B6661;--display-2:#8A857F;
+  --accent:#FF8A3D;--accent-text:#B8470A;--on-accent:#1A0F08;
+  --pass:#1F7A3A;--fail:#C2332F;--warn:#8A5A00;--ai:#5B45C9;
+  --pass-bg:#E6F4E8;--fail-bg:#FBE9E7;--ai-bg:#ECE8FB;
+  --well:#ECE9E4;--dot:#CFCAC3;--focus:#14110F;
+  --glow:none;
+}
+/* ---------- Sample catalog (deliberately different) ---------- */
+.catalog{
+  --c-bg:#FFFFFF;--c-ink:#0F2233;--c-ink-2:#51657A;--c-line:#C5D0DB;--c-accent:#0B6E99;
+  font-family:system-ui,"Segoe UI",Roboto,sans-serif;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:#0E0C0B;color:#F4F1EC;font-family:var(--font-ui);font-size:15px;line-height:1.45}
+.page{max-width:1280px;margin:0 auto;padding:var(--s-7) var(--s-5) var(--s-9)}
+header{display:flex;flex-wrap:wrap;gap:var(--s-5);justify-content:space-between;align-items:end;margin-bottom:var(--s-7)}
+.eyebrow{display:flex;align-items:center;gap:var(--s-3);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#A8A29B}
+.eyebrow b{background:#FF8A3D;color:#1A0F08;border-radius:var(--r-pill);padding:2px 8px;font-weight:600;letter-spacing:0}
+h1{font-weight:300;font-size:clamp(32px,5vw,56px);line-height:1.02;letter-spacing:-.02em;margin:var(--s-4) 0 0}
+h1 span{color:#7D7670}
+.note{max-width:38ch;color:#A8A29B;font-size:14px;margin:0}
+.src{font-family:var(--font-value);font-size:11px;border:1px solid currentColor;border-radius:var(--r-xs);padding:1px 6px;opacity:.75;white-space:nowrap}
+.src.p{border-style:dashed}
+
+/* shared foundations block */
+.shared{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:var(--s-5);margin-bottom:var(--s-5)}
+.card{background:#171413;border-radius:var(--r-lg);padding:var(--s-6)}
+.card h2,.dir h2{font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#A8A29B;margin:0 0 var(--s-5);display:flex;gap:var(--s-3);align-items:center;flex-wrap:wrap}
+.spec-display{font-weight:300;font-size:44px;line-height:1;letter-spacing:-.02em;margin:0 0 var(--s-4)}
+.spec-display span{color:#7D7670}
+.spec-row{display:flex;justify-content:space-between;gap:var(--s-4);padding:var(--s-3) 0;border-top:1px solid #332C28;align-items:baseline}
+.spec-row small{color:#A8A29B;font-family:var(--font-value);font-size:11px;white-space:nowrap}
+.num{font-weight:300;font-size:32px;line-height:1}.num i{font-style:normal;font-size:14px;color:#A8A29B;margin-left:4px}
+.mono{font-family:var(--font-value);font-size:13px}
+.scale{display:flex;align-items:end;gap:var(--s-3);height:72px}
+.scale div{background:#FF8A3D;border-radius:2px;width:14px;position:relative}
+.scale div::after{content:attr(data-v);position:absolute;top:100%;left:50%;transform:translateX(-50%);font-family:var(--font-value);font-size:10px;color:#A8A29B;margin-top:4px}
+.radii{display:flex;gap:var(--s-4);flex-wrap:wrap;margin-top:var(--s-7)}
+.radii div{width:52px;height:52px;border:1.5px solid #F4F1EC;border-right:0;border-bottom:0;display:grid;place-items:end;font-family:var(--font-value);font-size:10px;color:#A8A29B}
+.dens{display:grid;gap:var(--s-2)}
+.dens div{background:#221D1B;border-radius:var(--r-xs);display:flex;align-items:center;padding:0 var(--s-4);font-size:13px;justify-content:space-between}
+.dens small{font-family:var(--font-value);font-size:11px;color:#A8A29B}
+
+/* directions */
+.dirs{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-5)}
+.dir{background:var(--bg);background-image:var(--glow);color:var(--text);border-radius:var(--r-lg);padding:var(--s-6);border:1px solid var(--line);min-width:0}
+.dir h2{color:var(--text-2)}
+.dir h3{font-weight:300;font-size:32px;letter-spacing:-.02em;line-height:1.05;margin:0 0 var(--s-2)}
+.dir h3 span{color:var(--display-2)}
+.dir>p{color:var(--text-2);margin:0 0 var(--s-6);font-size:14px;max-width:52ch}
+.block{background:var(--panel);border-radius:var(--r-md);padding:var(--s-5);margin-bottom:var(--s-4)}
+.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s-3)}
+.sw{min-width:0}
+.sw i{display:block;height:40px;border-radius:var(--r-sm);border:1px solid var(--line)}
+.sw b{display:block;font-size:12px;font-weight:500;margin-top:6px}
+.sw code{font-family:var(--font-value);font-size:10px;color:var(--text-2)}
+.sem{display:flex;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-5)}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:var(--r-pill);padding:4px 10px 4px 8px;font-size:13px;font-weight:500;border:1px solid currentColor}
+.tag svg{width:14px;height:14px;flex:none}
+.t-pass{color:var(--pass)}.t-fail{color:var(--fail)}.t-warn{color:var(--warn)}.t-ai{color:var(--ai)}.t-off{color:var(--text-2)}
+.btns{display:flex;flex-wrap:wrap;gap:var(--s-3);align-items:center}
+.btn{font:500 14px var(--font-ui);height:36px;padding:0 var(--s-5);border-radius:var(--r-pill);border:1px solid transparent;cursor:pointer;color:var(--text);background:transparent}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.secondary{border-color:var(--line);background:var(--raised)}
+.btn.quiet{color:var(--accent-text)}
+.btn.focus{outline:2px solid var(--focus);outline-offset:2px}
+.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* verdict list: compact density */
+.verdicts{display:grid;gap:var(--s-1)}
+.v{display:grid;grid-template-columns:20px minmax(0,auto) minmax(0,1fr) auto auto;gap:var(--s-3);align-items:center;min-height:32px;padding:0 var(--s-3);border-radius:var(--r-xs);font-size:13px}
+.v svg{width:16px;height:16px}
+.v .id{font-family:var(--font-value);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v .msg{color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v .el{font-family:var(--font-value);font-size:11px;background:var(--raised);border:1px solid var(--line);border-radius:var(--r-xs);padding:1px 6px;color:var(--text)}
+.v .st{font-size:11px;font-weight:600;letter-spacing:.08em;width:34px;text-align:right}
+.v.pass .st,.v.pass svg{color:var(--pass)}
+.v.fail{background:var(--fail-bg);box-shadow:inset 3px 0 0 var(--fail)}
+.v.fail .st,.v.fail svg{color:var(--fail)}
+.v.fail .id{font-weight:700}
+.v.off{opacity:.7}.v.off .id{text-decoration:line-through}
+.reason{margin:0 0 var(--s-2);padding:var(--s-3) var(--s-3) var(--s-4) 36px;background:var(--fail-bg);box-shadow:inset 3px 0 0 var(--fail);border-radius:0 0 var(--r-xs) var(--r-xs);font-size:13px;margin-top:-2px}
+.reason code{font-family:var(--font-value);font-size:12px}
+.reason span{color:var(--text-2)}
+
+/* canvas + hand cursor */
+.well{background-color:var(--well);background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:16px 16px;border-radius:var(--r-sm);padding:var(--s-8) var(--s-6) var(--s-6);position:relative;display:flex;justify-content:center}
+.catalog .item{background:var(--c-bg);color:var(--c-ink);border:1px solid var(--c-line);border-radius:2px;width:220px;padding:12px;font-size:13px;position:relative}
+.catalog .item b{display:block;font-size:14px;font-weight:700}
+.catalog .item span{color:var(--c-ink-2)}
+.catalog .item em{display:inline-block;margin-top:10px;background:var(--c-accent);color:#fff;font-style:normal;font-weight:600;padding:5px 10px;border-radius:2px;font-size:12px}
+.frame{position:absolute;inset:-5px;border:2px solid var(--accent);border-radius:3px;pointer-events:none}
+.frame::before,.frame::after{content:"";position:absolute;width:8px;height:8px;background:#fff;border:2px solid var(--accent);right:-6px}
+.frame::before{top:-6px}.frame::after{bottom:-6px}
+.grabbed{position:absolute;right:calc(50% - 130px);top:calc(50% - 6px)}
+.cursors{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--s-3);margin-top:var(--s-4)}
+.cur{text-align:center;font-size:11px;color:var(--text-2)}
+.cur svg,.grabbed svg{width:48px;height:48px;display:block;margin:0 auto 2px;overflow:visible}
+.halo{stroke:var(--well);stroke-width:7;fill:none}
+.ring{stroke:var(--accent);stroke-width:3;fill:none}
+.lost .ring{stroke:var(--text-2);stroke-dasharray:4 5}
+.cam{display:inline-flex;align-items:center;gap:6px;position:absolute;top:8px;left:8px;background:var(--fail);color:#1A0606;font-size:11px;font-weight:600;padding:3px 9px 3px 7px;border-radius:var(--r-pill)}
+.cam i{width:8px;height:8px;border-radius:50%;background:#1A0606}
+.legend{font-size:12px;color:var(--text-2);margin:var(--s-3) 0 0}
+
+@media (max-width:960px){.shared,.dirs{grid-template-columns:1fr}.cursors{grid-template-columns:repeat(3,1fr)}.swatches{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="g-pass" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 8.2l2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="g-fail" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="currentColor"/><path d="M5.5 5.5l5 5m0-5l-5 5" stroke="var(--panel,#fff)" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="g-warn" viewBox="0 0 16 16"><path d="M8 2l6.5 11.5h-13z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.5v3.2M8 11.6v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="g-ai" viewBox="0 0 16 16"><path d="M8 1.5c.6 3.6 2.9 5.9 6.5 6.5-3.6.6-5.9 2.9-6.5 6.5-.6-3.6-2.9-5.9-6.5-6.5C5.100 7.400 7.400 5.100 8 1.500z" fill="currentColor"/></symbol>
+  <symbol id="g-off" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 2.500"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <!-- hand cursor states -->
+  <symbol id="h-idle" viewBox="0 0 48 48"><circle class="halo" cx="24" cy="24" r="13"/><circle class="ring" cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="2.5" fill="var(--accent)"/></symbol>
+  <symbol id="h-hover" viewBox="0 0 48 48"><circle class="halo" cx="24" cy="24" r="18"/><circle class="ring" cx="24" cy="24" r="18" fill="var(--accent)" fill-opacity=".22"/><circle cx="24" cy="24" r="3" fill="var(--accent)"/></symbol>
+  <symbol id="h-grab" viewBox="0 0 48 48"><circle class="halo" cx="24" cy="24" r="11"/><circle cx="24" cy="24" r="11" fill="var(--accent)"/><circle cx="24" cy="24" r="3.5" fill="var(--on-accent)"/></symbol>
+  <symbol id="h-resize" viewBox="0 0 48 48"><path class="halo" d="M11 37L37 11"/><path class="ring" d="M11 37L37 11"/><circle cx="11" cy="37" r="6.500" fill="var(--accent)" stroke="var(--well)" stroke-width="2"/><circle cx="37" cy="11" r="6.500" fill="var(--accent)" stroke="var(--well)" stroke-width="2"/></symbol>
+  <symbol id="h-lost" viewBox="0 0 48 48"><circle class="halo" cx="24" cy="24" r="13"/><circle class="ring" cx="24" cy="24" r="13"/><path d="M19.500 19.500l9 9m0-9l-9 9" stroke="var(--text-2)" stroke-width="2.500" stroke-linecap="round"/></symbol>
+  <symbol id="h-hold" viewBox="0 0 48 48"><circle class="halo" cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="17" fill="none" stroke="var(--line)" stroke-width="4"/><circle cx="24" cy="24" r="17" fill="none" stroke="var(--ai)" stroke-width="4" stroke-linecap="round" stroke-dasharray="69 107" transform="rotate(-90 24 24)"/><use href="#g-ai" x="16" y="16" width="16" height="16" style="color:var(--ai)"/></symbol>
+</svg>
+
+<div class="page">
+  <header>
+    <div>
+      <div class="eyebrow"><b>01</b> Direction summary · awaiting confirmation</div>
+      <h1>One system, <span>two themes to choose from</span></h1>
+    </div>
+    <p class="note">Bricklaw is a working name. Source labels: A = orange canvas-tool case study, B = cream and yellow HR dashboard, C = dark wellness dashboard. Dashed labels are proposals.</p>
+  </header>
+
+  <section class="shared" aria-label="Shared foundations">
+    <div class="card">
+      <h2>Type <span class="src">A B C</span> <span class="src p">PROPOSAL: Urbanist + system mono</span></h2>
+      <p class="spec-display">Rules first, <span>layout second</span></p>
+      <div class="spec-row"><span style="font-size:20px">Verdicts refresh on every edit</span><small>title 20/26 · 400</small></div>
+      <div class="spec-row"><span>Network tier moved to slow. Two images were swapped for text rows.</span><small>body 15/22 · 400</small></div>
+      <div class="spec-row"><span style="font-size:12px;letter-spacing:.14em;text-transform:uppercase">Context</span><small>label 12 · 500 · caps</small></div>
+      <div class="spec-row"><span class="num">12<i>/ 14 pass</i></span><small>figure 32 · 300</small></div>
+      <div class="spec-row"><span class="mono">spacing-scale-only · gap: 16px</span><small>value 13 · mono</small></div>
+    </div>
+    <div class="card">
+      <h2>Spacing and shape <span class="src">A</span> <span class="src p">PROPOSAL: 4px base</span></h2>
+      <div class="scale" aria-label="Spacing scale 2 to 64 pixels">
+        <div style="height:2px" data-v="2"></div><div style="height:4px" data-v="4"></div><div style="height:8px" data-v="8"></div><div style="height:12px" data-v="12"></div><div style="height:16px" data-v="16"></div><div style="height:24px" data-v="24"></div><div style="height:32px" data-v="32"></div><div style="height:48px" data-v="48"></div><div style="height:64px" data-v="64"></div>
+      </div>
+      <div class="radii">
+        <div style="border-top-left-radius:6px">6</div><div style="border-top-left-radius:10px">10</div><div style="border-top-left-radius:16px">16</div><div style="border-top-left-radius:24px">24</div><div style="border-top-left-radius:52px">pill</div>
+      </div>
+      <p class="legend" style="color:#A8A29B">Surfaces are separated by tone, not by shadow. Borders are 1px hairlines, used only where two surfaces of the same tone meet.</p>
+    </div>
+    <div class="card">
+      <h2>Density and targets <span class="src p">PROPOSAL</span></h2>
+      <div class="dens">
+        <div style="height:32px"><span>Compact row</span><small>32 · verdicts, rules</small></div>
+        <div style="height:40px"><span>Standard control</span><small>40 · context, inputs</small></div>
+        <div style="height:64px"><span>Gesture target</span><small>64 · gesture mode</small></div>
+      </div>
+      <p class="legend" style="color:#A8A29B">The inspirations are all airy. Their rhythm is kept for panels and controls. Only the two lists drop to compact.</p>
+    </div>
+  </section>
+
+  <section class="dirs">
+    <!-- ============ EMBER ============ -->
+    <article class="dir ember">
+      <h2>Direction 1 <span class="src">A dark panels + C</span></h2>
+      <h3>Ember, <span>dark tool around a light canvas</span></h3>
+      <p>The tool recedes and the canvas artboard is the brightest thing on screen. The hand cursor and the camera indicator stand out most here.</p>
+
+      <div class="block">
+        <div class="swatches">
+          <div class="sw"><i style="background:#0E0C0B"></i><b>Base</b><code>#0E0C0B</code></div>
+          <div class="sw"><i style="background:#171413"></i><b>Panel</b><code>#171413</code></div>
+          <div class="sw"><i style="background:#221D1B"></i><b>Raised</b><code>#221D1B</code></div>
+          <div class="sw"><i style="background:#F4F1EC"></i><b>Text</b><code>#F4F1EC</code></div>
+          <div class="sw"><i style="background:#FF8A3D"></i><b>Accent</b><code>#FF8A3D</code></div>
+        </div>
+        <div class="sem">
+          <span class="tag t-pass"><svg><use href="#g-pass"/></svg>Pass</span>
+          <span class="tag t-fail"><svg><use href="#g-fail"/></svg>Fail</span>
+          <span class="tag t-warn"><svg><use href="#g-warn"/></svg>Warning</span>
+          <span class="tag t-ai"><svg><use href="#g-ai"/></svg>AI-suggested</span>
+          <span class="tag t-off"><svg><use href="#g-off"/></svg>Rule off</span>
+        </div>
+      </div>
+
+      <div class="block btns">
+        <button class="btn primary">Suggest layout</button>
+        <button class="btn secondary">Export</button>
+        <button class="btn quiet">Reset rule</button>
+        <button class="btn secondary focus">Focused</button>
+      </div>
+
+      <div class="block">
+        <div class="verdicts" role="list" aria-label="Verdicts">
+          <div class="v pass" role="listitem"><svg><use href="#g-pass"/></svg><span class="id">one-primary-action</span><span class="msg">1 primary action in view, limit 1</span><span class="el">#checkout</span><span class="st">PASS</span></div>
+          <div class="v fail" role="listitem"><svg><use href="#g-fail"/></svg><span class="id">spacing-scale-only</span><span class="msg">Gap of 18px is not on the scale</span><span class="el">#order-card</span><span class="st">FAIL</span></div>
+          <div class="reason"><span>Accepted:</span> <code>4 8 12 16 24 32</code>. <span>Got</span> <code>18</code> <span>between</span> <code>#order-card</code> <span>and</span> <code>#eta</code>. <span>The move was reverted.</span></div>
+          <div class="v off" role="listitem"><svg><use href="#g-off"/></svg><span class="id">no-heavy-media</span><span class="msg">Only checked on a slow connection</span><span class="el">canvas</span><span class="st">OFF</span></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="well">
+          <span class="cam"><i></i>Camera on</span>
+          <div class="catalog"><div class="item"><div class="frame"></div><b>Jollof rice, large</b><span>Arrives in 25 to 35 min</span><br><em>Add to order</em></div></div>
+          <div class="grabbed"><svg><use href="#h-grab"/></svg></div>
+        </div>
+        <div class="cursors">
+          <div class="cur"><svg><use href="#h-idle"/></svg>Idle</div>
+          <div class="cur"><svg><use href="#h-hover"/></svg>Over target</div>
+          <div class="cur"><svg><use href="#h-grab"/></svg>Grabbing</div>
+          <div class="cur"><svg><use href="#h-resize"/></svg>Resizing</div>
+          <div class="cur lost"><svg><use href="#h-lost"/></svg>Lost</div>
+          <div class="cur"><svg><use href="#h-hold"/></svg>Palm held</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ============ PAPER ============ -->
+    <article class="dir paper">
+      <h2>Direction 2 <span class="src">A light pages + B</span></h2>
+      <h3>Paper, <span>warm off-white throughout</span></h3>
+      <p>Closest to the majority of the inspirations. The tool and the canvas share a brightness, so the catalog's cool, square style does all the separating.</p>
+
+      <div class="block">
+        <div class="swatches">
+          <div class="sw"><i style="background:#F4F2EE"></i><b>Base</b><code>#F4F2EE</code></div>
+          <div class="sw"><i style="background:#FFFFFF"></i><b>Panel</b><code>#FFFFFF</code></div>
+          <div class="sw"><i style="background:#E2DED8"></i><b>Line</b><code>#E2DED8</code></div>
+          <div class="sw"><i style="background:#14110F"></i><b>Text</b><code>#14110F</code></div>
+          <div class="sw"><i style="background:#FF8A3D"></i><b>Accent</b><code>#FF8A3D</code></div>
+        </div>
+        <div class="sem">
+          <span class="tag t-pass"><svg><use href="#g-pass"/></svg>Pass</span>
+          <span class="tag t-fail"><svg><use href="#g-fail"/></svg>Fail</span>
+          <span class="tag t-warn"><svg><use href="#g-warn"/></svg>Warning</span>
+          <span class="tag t-ai"><svg><use href="#g-ai"/></svg>AI-suggested</span>
+          <span class="tag t-off"><svg><use href="#g-off"/></svg>Rule off</span>
+        </div>
+      </div>
+
+      <div class="block btns">
+        <button class="btn primary">Suggest layout</button>
+        <button class="btn secondary">Export</button>
+        <button class="btn quiet">Reset rule</button>
+        <button class="btn secondary focus">Focused</button>
+      </div>
+
+      <div class="block">
+        <div class="verdicts" role="list" aria-label="Verdicts">
+          <div class="v pass" role="listitem"><svg><use href="#g-pass"/></svg><span class="id">one-primary-action</span><span class="msg">1 primary action in view, limit 1</span><span class="el">#checkout</span><span class="st">PASS</span></div>
+          <div class="v fail" role="listitem"><svg><use href="#g-fail"/></svg><span class="id">spacing-scale-only</span><span class="msg">Gap of 18px is not on the scale</span><span class="el">#order-card</span><span class="st">FAIL</span></div>
+          <div class="reason"><span>Accepted:</span> <code>4 8 12 16 24 32</code>. <span>Got</span> <code>18</code> <span>between</span> <code>#order-card</code> <span>and</span> <code>#eta</code>. <span>The move was reverted.</span></div>
+          <div class="v off" role="listitem"><svg><use href="#g-off"/></svg><span class="id">no-heavy-media</span><span class="msg">Only checked on a slow connection</span><span class="el">canvas</span><span class="st">OFF</span></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="well">
+          <span class="cam" style="color:#fff"><i style="background:#fff"></i>Camera on</span>
+          <div class="catalog"><div class="item"><div class="frame"></div><b>Jollof rice, large</b><span>Arrives in 25 to 35 min</span><br><em>Add to order</em></div></div>
+          <div class="grabbed"><svg><use href="#h-grab"/></svg></div>
+        </div>
+        <div class="cursors">
+          <div class="cur"><svg><use href="#h-idle"/></svg>Idle</div>
+          <div class="cur"><svg><use href="#h-hover"/></svg>Over target</div>
+          <div class="cur"><svg><use href="#h-grab"/></svg>Grabbing</div>
+          <div class="cur"><svg><use href="#h-resize"/></svg>Resizing</div>
+          <div class="cur lost"><svg><use href="#h-lost"/></svg>Lost</div>
+          <div class="cur"><svg><use href="#h-hold"/></svg>Palm held</div>
+        </div>
+      </div>
+    </article>
+  </section>
+</div>
+</body>
+</html>

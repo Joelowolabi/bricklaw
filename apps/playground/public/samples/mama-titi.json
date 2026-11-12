@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "name": "Mama Titi's Kitchen",
+  "context": { "audience": "regular", "network": "fast", "networkSource": "manual" },
+  "catalog": {
+    "components": {
+      "Screen": { "label": "screen" },
+      "Header": { "label": "header", "variants": { "detailed": { "detail": "detailed", "kb": 2 }, "simple": { "detail": "simple", "kb": 1 } } },
+      "Promo": { "label": "promo banner", "variants": { "media": { "weight": "heavy", "kb": 64 }, "light": { "weight": "light", "kb": 1 } } },
+      "DishList": { "label": "dish list" },
+      "DishCard": { "label": "dish card", "variants": { "media": { "weight": "heavy", "detail": "detailed", "kb": 180 }, "light": { "weight": "light", "detail": "simple", "kb": 2 } } },
+      "Button": { "label": "button" },
+      "OrderSummary": { "label": "order summary", "variants": { "detailed": { "detail": "detailed", "kb": 2 }, "simple": { "detail": "simple", "kb": 1 } } },
+      "CheckoutBar": { "label": "checkout bar", "variants": { "detailed": { "detail": "detailed", "kb": 2 }, "simple": { "detail": "simple", "kb": 1 } } }
+    }
+  },
+  "rules": [
+    { "id": "one-primary-action", "name": "One primary action", "type": "count-limit", "match": { "type": "Button", "props": { "variant": "primary" } }, "max": 1 },
+    { "id": "dish-has-price", "name": "Dish has a price", "type": "required-part", "match": { "type": "DishCard" }, "prop": "price" },
+    { "id": "spacing-scale-only", "name": "Spacing scale only", "type": "allowed-values", "match": { "type": ["Screen", "DishList", "OrderSummary"] }, "prop": "gap", "values": [4, 8, 12, 16, 24, 32] },
+    { "id": "no-heavy-media", "name": "No heavy media", "type": "context-condition", "when": { "network": "slow" }, "match": { "type": ["DishCard", "Promo"], "props": { "variant": "media" } }, "effect": "forbid" },
+    { "id": "total-before-checkout", "name": "Total before checkout", "type": "ordering", "first": { "type": "OrderSummary" }, "then": { "type": "CheckoutBar" } },
+    { "id": "square-ish-corners", "name": "Square-ish corners", "type": "allowed-values", "match": { "type": "DishCard" }, "prop": "radius", "values": [0, 2] },
+    { "id": "big-enough-to-tap", "name": "Big enough to tap", "type": "allowed-values", "match": { "type": "Button" }, "prop": "size", "min": 32 },
+    { "id": "one-promo", "name": "One promo", "type": "count-limit", "match": { "type": "Promo" }, "max": 1 }
+  ],
+  "spec": {
+    "root": "screen",
+    "elements": {
+      "screen": { "type": "Screen", "props": { "gap": 16 }, "children": ["head", "promo", "dishes", "total", "checkout"] },
+      "head": { "type": "Header", "props": { "title": "Mama Titi's Kitchen", "variant": "detailed" }, "children": [] },
+      "promo": { "type": "Promo", "props": { "title": "Free drink today", "variant": "media" }, "children": [] },
+      "dishes": { "type": "DishList", "props": { "gap": 16 }, "children": ["dish-1", "dish-2", "dish-3"] },
+      "dish-1": { "type": "DishCard", "props": { "title": "Jollof rice, large", "price": 3200, "radius": 2, "variant": "media" }, "children": ["add-1"] },
+      "add-1": { "type": "Button", "props": { "label": "Add", "variant": "secondary", "size": 32 }, "children": [] },
+      "dish-2": { "type": "DishCard", "props": { "title": "Suya wrap", "price": 2700, "radius": 2, "variant": "media" }, "children": ["add-2"] },
+      "add-2": { "type": "Button", "props": { "label": "Add", "variant": "secondary", "size": 32 }, "children": [] },
+      "dish-3": { "type": "DishCard", "props": { "title": "Puff puff, 6", "price": 900, "radius": 2, "variant": "media" }, "children": ["add-3"] },
+      "add-3": { "type": "Button", "props": { "label": "Add", "variant": "secondary", "size": 32 }, "children": [] },
+      "total": { "type": "OrderSummary", "props": { "total": 6400, "gap": 8, "variant": "detailed" }, "children": [] },
+      "checkout": { "type": "CheckoutBar", "props": { "variant": "detailed" }, "children": ["pay"] },
+      "pay": { "type": "Button", "props": { "label": "Place order", "variant": "primary", "size": 40 }, "children": [] }
+    }
+  }
+}

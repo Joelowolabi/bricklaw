@@ -1,0 +1,60 @@
+/* ==========================================================================
+   Sample catalog: a delivery app view. This is the thing being checked, not
+   the tool. It is styled to look clearly different from the tool on purpose:
+
+                 Tool (Bricklaw)                Sample catalog
+     hue         warm neutrals, yellow accent    cool blue-grey, teal-blue accent
+     type        Urbanist, thin when large      system UI font, bold headings
+     shape       28px cards, pills, no borders  2px corners, 1px borders
+     depth       tone on tone                   flat white with outlines
+
+   Six components, two variants each. The detailed and media variants are
+   shown to an expert audience on a fast network; the simple and light
+   variants are what a novice audience or a slow network receives.
+   No real images are loaded: a "photo" is a hatched placeholder that states
+   the weight it stands for.
+   ========================================================================== */
+
+.dc{--dc-bg:#FFFFFF;--dc-ink:#0F2233;--dc-ink-2:#51657A;--dc-line:#C5D0DB;--dc-fill:#EEF2F6;--dc-accent:#0B6E99;--dc-on-accent:#FFFFFF;
+  font:400 13px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;color:var(--dc-ink);background:var(--dc-bg);display:grid;gap:16px;padding:16px;width:360px;max-width:100%}
+.dc *{box-sizing:border-box}
+.dc b,.dc h4{font-weight:700;font-size:14px;margin:0}
+.dc small,.dc .dc-2{color:var(--dc-ink-2);font-size:12px}
+.dc-box{border:1px solid var(--dc-line);border-radius:2px;padding:12px;background:var(--dc-bg);position:relative}
+.dc-photo{border:1px solid var(--dc-line);background:repeating-linear-gradient(135deg,var(--dc-fill) 0 6px,#fff 6px 12px);display:grid;place-items:center;color:var(--dc-ink-2);font-size:11px;border-radius:2px}
+.dc-btn{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;background:var(--dc-accent);color:var(--dc-on-accent);font-weight:600;font-size:13px;border-radius:2px;border:0}
+.dc-btn--ghost{background:#fff;color:var(--dc-accent);border:1px solid var(--dc-accent)}
+.dc-row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+
+/* 1. Restaurant header: detailed | simple */
+.dc-head{display:grid;gap:4px}
+.dc-head h4{font-size:18px}
+.dc-head__meta{display:flex;gap:8px;flex-wrap:wrap}
+.dc-head__meta span{border:1px solid var(--dc-line);padding:1px 6px;border-radius:2px;font-size:12px}
+
+/* 2. Promo banner: media | light */
+.dc-promo{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;background:var(--dc-fill)}
+.dc-promo .dc-photo{height:56px}
+.dc-promo--light{display:block;background:#fff;border-style:dashed}
+
+/* 3. Dish card: media | light */
+.dc-dish{display:grid;gap:8px}
+.dc-dish .dc-photo{height:88px}
+.dc-dish__foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dc-dish--light{grid-template-columns:1fr auto;align-items:center}
+.dc-dishes{display:grid;gap:16px}
+
+/* 4. Delivery tracker: detailed | simple */
+.dc-track ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.dc-track li{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center}
+.dc-track li::before{content:"";width:10px;height:10px;border:1px solid var(--dc-ink-2);border-radius:50%}
+.dc-track li.done::before{background:var(--dc-accent);border-color:var(--dc-accent)}
+.dc-track li.now{font-weight:700}
+
+/* 5. Order summary: detailed | simple */
+.dc-sum{display:grid;gap:6px}
+.dc-sum hr{border:0;border-top:1px solid var(--dc-line);margin:2px 0;width:100%}
+
+/* 6. Checkout bar: detailed | simple */
+.dc-pay{display:grid;gap:8px}
+.dc-pay .dc-btn{height:40px;font-size:14px}

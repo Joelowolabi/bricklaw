@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bricklaw design system</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="catalog.css">
+<style>
+/* Page-only layout for this library document. Not part of the system. */
+.doc{max-width:1240px;margin:0 auto;padding:var(--space-12) var(--space-4) var(--space-24)}
+.doc-top{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);margin-bottom:var(--space-12);flex-wrap:wrap}
+.doc-top nav{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.doc h1{font:var(--text-display);letter-spacing:var(--tracking-display);margin:var(--space-4) 0 0}
+.doc h2{font:var(--text-h1);letter-spacing:var(--tracking-display);margin:var(--space-4) 0 var(--space-8)}
+.doc h1 span,.doc h2 span{color:var(--color-text-ghost)}
+.doc>section{margin-top:var(--space-24)}
+.doc-eb{display:flex;align-items:center;gap:var(--space-3)}
+.doc-eb b{background:var(--color-active);color:var(--color-on-active);border-radius:var(--radius-pill);padding:3px 10px;font:600 13px/1.3 var(--font-ui)}
+.doc-hero{margin-top:var(--space-12);position:relative;overflow:hidden}
+.doc-hero p{position:absolute;left:var(--space-8);bottom:var(--space-8);margin:0;font:300 clamp(18px,2.4vw,30px)/1.15 var(--font-ui);letter-spacing:-.02em;max-width:14ch}
+.doc-c{display:grid;grid-template-columns:300px minmax(0,1fr);gap:var(--space-8);padding:var(--space-8) 0;border-top:var(--border) solid var(--color-line)}
+.doc-c h3{font:var(--text-h2);margin:0 0 var(--space-4)}
+.doc-c dl{margin:0;display:grid;gap:var(--space-3);font:var(--text-small)}
+.doc-c dt{font:var(--text-label);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--color-text-muted)}
+.doc-c dd{margin:var(--space-1) 0 0;color:var(--color-text)}
+.doc-demo{background:var(--color-surface);border-radius:var(--radius-card);padding:var(--space-6);display:grid;gap:var(--space-6);min-width:0;align-content:start}
+.doc-row{display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:flex-start}
+.doc-cell{display:grid;gap:var(--space-2);justify-items:start;min-width:0}
+.doc-cap{font:var(--text-caption);color:var(--color-text-muted)}
+.doc-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-6)}
+.doc-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4)}
+.doc-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-4)}
+.doc-sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:var(--space-3)}
+.doc-sw div{font:var(--text-caption)}
+.doc-sw i{display:block;height:56px;border-radius:var(--radius-in);border:var(--border) solid var(--color-line);margin-bottom:var(--space-2)}
+.doc-sw code{font:var(--text-value-sm);color:var(--color-text-muted);display:block}
+.doc-scale{display:flex;align-items:flex-end;gap:var(--space-3);height:120px}
+.doc-scale div{width:20px;background:var(--color-text);border-radius:2px;position:relative}
+.doc-scale div::after{content:attr(data-v);position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font:var(--text-value-sm);color:var(--color-text-muted)}
+.doc-radii{display:flex;gap:var(--space-4);flex-wrap:wrap}
+.doc-radii div{width:64px;height:64px;border:var(--border-strong) solid var(--color-text);border-right:0;border-bottom:0;display:grid;place-items:end;font:var(--text-value-sm);color:var(--color-text-muted)}
+.doc-t{width:100%;border-collapse:collapse;font:var(--text-small)}
+.doc-t th,.doc-t td{text-align:left;padding:var(--space-2) var(--space-3) var(--space-2) 0;border-top:var(--border) solid var(--color-line);vertical-align:top}
+.doc-t th{font:var(--text-label);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--color-text-muted);border-top:0}
+.doc-t code{font:var(--text-value-sm)}
+.doc-well{padding:var(--space-8) var(--space-6);border-radius:var(--radius-in);display:flex;flex-wrap:wrap;gap:var(--space-12) var(--space-8);overflow:visible}
+.doc-well .doc-cell{gap:var(--space-12)}
+.doc-well.dc{width:auto;display:flex;background:var(--color-canvas) radial-gradient(var(--color-canvas-dot) 1px,transparent 1.3px) 0 0/16px 16px}
+.doc-mini{width:120px;padding:10px}
+.doc-ills{display:grid;grid-template-columns:repeat(4,1fr)}
+.doc-ills>div{padding:var(--space-6);border-left:var(--border) solid var(--stage-line);border-top:var(--border) solid var(--stage-line)}
+.doc-ills>div:nth-child(4n+1){border-left:0}.doc-ills>div:nth-child(-n+4){border-top:0}
+.doc-ills b{display:block;font-weight:500;font-size:16px;margin-top:var(--space-6)}
+.doc-ills small{font:var(--text-label);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--stage-text-muted)}
+.doc-cat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-6);background:var(--color-canvas);padding:var(--space-6);border-radius:var(--radius-in)}
+.doc-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:var(--space-2)}
+.doc-icons div{display:grid;justify-items:center;gap:var(--space-2);padding:var(--space-4) var(--space-2);border-radius:var(--radius-control);background:var(--color-surface-raised);font:var(--text-caption);color:var(--color-text-muted)}
+.doc-icons .bl-icon{width:24px;height:24px;color:var(--color-text)}
+.doc-ease{width:120px;height:32px;border-radius:var(--radius-control-sm);background:var(--color-surface-raised);position:relative}
+.doc-ease i{position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:var(--radius-xs);background:var(--color-active);transition-property:transform;transition-duration:var(--dur-slow)}
+.doc-ease.is-on i{transform:translateX(88px)}
+.doc-cat{align-items:start}
+.doc-cat .dc{width:auto}
+.doc-cur{position:relative;width:96px;height:96px;border-radius:var(--radius-in);background-color:var(--color-canvas);background-image:radial-gradient(var(--color-canvas-dot) 1px,transparent 1.3px);background-size:12px 12px}
+.doc-cur .bl-cursor{left:50%;top:44%}
+@media (max-width:900px){.doc-c{grid-template-columns:1fr}.doc-2,.doc-3,.doc-4,.doc-cat{grid-template-columns:1fr}.doc-ills{grid-template-columns:1fr 1fr}.doc-ills>div:nth-child(odd){border-left:0}.doc-ills>div:nth-child(n+3){border-top:var(--border) solid var(--stage-line)}.doc-hero p{position:static;padding:0 var(--space-6) var(--space-6);max-width:none}}
+</style>
+</head>
+<body>
+<div class="doc">
+  <div class="doc-top">
+    <div style="display:flex;align-items:center;gap:var(--space-3)"><span class="bl-name" style="font-size:20px">Bricklaw</span><small class="doc-cap">working name</small></div>
+    <nav>
+      <a class="bl-btn bl-btn--secondary bl-btn--sm" href="examples/context-change.html">Example 1: context change</a>
+      <a class="bl-btn bl-btn--secondary bl-btn--sm" href="examples/rejected-edit.html">Example 2: rejected edit</a>
+      <button class="bl-btn bl-btn--secondary bl-btn--sm" data-theme-toggle type="button">Light / dark</button>
+    </nav>
+  </div>
+
+  <div class="doc-eb"><b>01</b><span class="bl-label">Design system · tokens and components</span></div>
+  <h1>Rules first, <span>layout second</span></h1>
+  <div class="bl-stage doc-hero"><div data-ill="hero"></div><p>Every layout is checked before it is applied</p></div>
+
+  <!-- ============================ FOUNDATIONS ============================ -->
+  <section id="foundations">
+    <div class="doc-eb"><b>02</b><span class="bl-label">Foundations</span></div>
+    <h2>Tokens, <span>named by what they do</span></h2>
+
+    <article class="doc-c">
+      <div><h3>Colour</h3><dl>
+        <dt>Source</dt><dd>Neutral greys balanced with one colour, as in the Axis reference. Yellow, the near-black dark theme and the floating panel surfaces from the dark dashboard. Pink from the wellness reference. Violet from the isometric art.</dd>
+        <dt>Rules</dt><dd>Yellow is a fill, never text on a light surface: use <code class="bl-value">--color-accent-text</code>. Yellow on any background gets an ink edge. Pass is mint so it never reads as "selected". Warning is orange, because yellow now means "run" or "picked". Black (white in dark mode) means "active": the chosen option, a switch that is on, a pressed tool.</dd>
+        <dt>Proposal</dt><dd>Info blue is not in any reference. It is kept quiet and only used for change notes.</dd>
+      </dl></div>
+      <div class="doc-demo"><div class="doc-sw" id="sw"></div></div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Type</h3><dl>
+        <dt>Source</dt><dd>Thin display type and two-tone headings from the orange reference, thin numerals from the cream and dark references. Soft panel titles from the dark dashboard.</dd>
+        <dt>Proposal</dt><dd>Urbanist is the only family. It replaces the proprietary faces in the references, including the dashboard's pixel title face. Rule ids and values use Urbanist Medium. Urbanist has no equal-width figures, so numbers that are compared sit in fixed-width, right-aligned slots. Weights 200 and 300 are for 28px and above only.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <table class="doc-t">
+          <tr><th>Token</th><th>Sample</th></tr>
+          <tr><td><code>--text-h1</code></td><td style="font:var(--text-h1);letter-spacing:var(--tracking-display)">Rules first, <span style="color:var(--color-text-ghost)">layout second</span></td></tr>
+          <tr><td><code>--text-h2</code></td><td style="font:var(--text-h2)">Verdicts refresh on every edit</td></tr>
+          <tr><td><code>--text-title</code></td><td style="font:var(--text-title)">Change the context</td></tr>
+          <tr><td><code>--text-body</code></td><td style="font:var(--text-body)">Network tier moved to slow. Two images became text rows.</td></tr>
+          <tr><td><code>--text-ui</code></td><td style="font:var(--text-ui)">Controls, panel text and messages</td></tr>
+          <tr><td><code>--text-small</code></td><td style="font:var(--text-small)">Verdict and rule rows</td></tr>
+          <tr><td><code>--text-name</code></td><td><span class="bl-name">Mama Titi menu</span></td></tr>
+          <tr><td><code>--text-panel-title</code></td><td style="font:var(--text-panel-title)">Image settings</td></tr>
+          <tr><td><code>--text-label</code></td><td><span class="bl-label">Section label</span></td></tr>
+          <tr><td><code>--text-figure</code></td><td><span class="bl-figure">12<small>/ 14 pass</small></span></td></tr>
+          <tr><td><code>--text-value</code></td><td class="bl-value">spacing-scale-only · gap 16px</td></tr>
+        </table>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Icons</h3><dl>
+        <dt>Set</dt><dd>Lucide (lucide.dev), free under the ISC licence. Thin, rounded line icons on a 24px grid, close to the dark dashboard's icons and to Urbanist's round strokes.</dd>
+        <dt>Rules</dt><dd>16px in rows and buttons, 18px in tiles, 24px at gesture size. Stroke is 2 on the 24px grid, so it renders about 1.3px at 16px. Two icons are filled on purpose: fail (a solid square) and the AI spark, so they read at a glance.</dd>
+        <dt>Accessibility</dt><dd>Icons are decorative. An icon-only button always has an <code class="bl-value">aria-label</code>. Status icons always sit next to a word.</dd>
+        <dt>Adding one</dt><dd>Copy the inner shapes of a Lucide SVG into the sprite in <code class="bl-value">system.js</code> and use it as <code class="bl-value">#i-name</code>.</dd>
+      </dl></div>
+      <div class="doc-demo"><div class="doc-icons" id="icons"></div></div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Space, size and shape</h3><dl>
+        <dt>Spacing</dt><dd>4px base. Every gap in the tool is one of these steps.</dd>
+        <dt>Density</dt><dd>32px rows in the verdict and rule lists. 40px controls everywhere else. 64px targets in gesture mode.</dd>
+        <dt>Shape</dt><dd>Every control on one line uses 14px (10px when it is 32px tall). Cards use 24px. Full pills are only for status: tags, layout state, camera, name pills and switches. Surfaces separate by tone; one shadow exists, for things floating over the canvas.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <div class="doc-scale" style="margin-bottom:var(--space-6)"><div style="height:2px" data-v="2"></div><div style="height:4px" data-v="4"></div><div style="height:8px" data-v="8"></div><div style="height:12px" data-v="12"></div><div style="height:16px" data-v="16"></div><div style="height:24px" data-v="24"></div><div style="height:32px" data-v="32"></div><div style="height:48px" data-v="48"></div><div style="height:64px" data-v="64"></div><div style="height:96px" data-v="96"></div></div>
+        <div class="doc-radii"><div style="border-top-left-radius:8px">row 8</div><div style="border-top-left-radius:10px">sm 10</div><div style="border-top-left-radius:14px">control 14</div><div style="border-top-left-radius:24px">card 24</div><div style="border-top-left-radius:64px">status pill</div></div>
+        <div class="doc-row">
+          <div class="doc-cell"><div style="height:var(--size-row-compact);width:140px;background:var(--color-surface-raised);border-radius:var(--radius-row)"></div><span class="doc-cap">Compact row 32</span></div>
+          <div class="doc-cell"><div style="height:var(--size-control);width:140px;background:var(--color-surface-raised);border-radius:var(--radius-control)"></div><span class="doc-cap">Control 40</span></div>
+          <div class="doc-cell"><div style="height:var(--size-target-gesture);width:140px;background:var(--color-surface-raised);border-radius:var(--radius-control)"></div><span class="doc-cap">Gesture target 64</span></div>
+          <div class="doc-cell"><div style="height:var(--size-target-min);width:var(--size-target-min);background:var(--color-surface-raised);border-radius:6px"></div><span class="doc-cap">Minimum target 24</span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Motion tokens</h3><dl>
+        <dt>Character</dt><dd>Productive motion only: quick, functional, out of the way. Nothing in the tool runs longer than 480ms, and most of it under 200ms.</dd>
+        <dt>Sources</dt><dd>The duration scale follows Carbon's productive set. Ease-out as the default, a 0.97 press scale and "never animate from scale 0" follow Emil Kowalski's guidance. The spring is a CSS <code class="bl-value">linear()</code> curve, so no library is needed.</dd>
+        <dt>Rule</dt><dd>Every transition in the system uses these tokens. Exits run at 0.75 of the entry duration and ease in.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <table class="doc-t">
+          <tr><th>Token</th><th>Value</th><th>Used for</th></tr>
+          <tr><td><code>--dur-instant</code></td><td>80ms</td><td>Press-down feedback</td></tr>
+          <tr><td><code>--dur-fast</code></td><td>120ms</td><td>Hover, colour, borders, small fades</td></tr>
+          <tr><td><code>--dur-base</code></td><td>200ms</td><td>Switch, tab indicator, accordion, caret, verdict refresh</td></tr>
+          <tr><td><code>--dur-slow</code></td><td>320ms</td><td>Dialog and toast entry, layout adapting</td></tr>
+          <tr><td><code>--dur-exit</code></td><td>240ms</td><td>Dialog and toast exit (0.75 of slow)</td></tr>
+          <tr><td><code>--dur-snap</code></td><td>480ms</td><td>Snap back of a reverted edit</td></tr>
+          <tr><td><code>--ease-out</code></td><td>cubic-bezier(.23,1,.32,1)</td><td>Entering, hover, press, most UI</td></tr>
+          <tr><td><code>--ease-in-out</code></td><td>cubic-bezier(.65,0,.35,1)</td><td>Moving from A to B on screen</td></tr>
+          <tr><td><code>--ease-exit</code></td><td>cubic-bezier(.4,0,1,1)</td><td>Leaving the screen</td></tr>
+          <tr><td><code>--ease-spring</code></td><td>linear() spring, cubic-bezier fallback</td><td>Snap back only</td></tr>
+          <tr><td><code>--press-scale</code></td><td>0.97</td><td>Buttons and tiles while pressed</td></tr>
+          <tr><td><code>--enter-scale</code> · <code>--enter-distance</code></td><td>0.96 · 8px</td><td>Where dialogs and toasts start</td></tr>
+        </table>
+        <div class="doc-row" style="align-items:center">
+          <div class="doc-cell"><div class="doc-ease"><i style="transition-timing-function:var(--ease-out)"></i></div><span class="doc-cap">ease-out</span></div>
+          <div class="doc-cell"><div class="doc-ease"><i style="transition-timing-function:var(--ease-in-out)"></i></div><span class="doc-cap">ease-in-out</span></div>
+          <div class="doc-cell"><div class="doc-ease"><i style="transition-timing-function:var(--ease-exit)"></i></div><span class="doc-cap">ease-exit</span></div>
+          <div class="doc-cell"><div class="doc-ease"><i style="transition-timing-function:var(--ease-spring);transition-duration:var(--dur-snap)"></i></div><span class="doc-cap">spring</span></div>
+          <button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" id="ease-play"><svg class="bl-icon"><use href="#i-play"/></svg>Play curves</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Micro-interactions</h3><dl>
+        <dt>Purpose</dt><dd>Confirm that the tool heard the user, show where something went, and never slow anyone down.</dd>
+        <dt>Try it</dt><dd>Every control here is live. Use the mouse, then try Tab, the arrow keys, Space and Escape.</dd>
+        <dt>Focus</dt><dd>Focus rings never animate. They appear the instant focus arrives, so keyboard users never wait.</dd>
+        <dt>Reduced motion</dt><dd>With "reduce motion" on, nothing moves: no press scale, no sliding, no rising. Colour and fade changes stay, because they carry state. The indicator, knob and accordion jump to their end state.</dd>
+        <dt>Loading</dt><dd>The label stays, the width is held so the layout does not jump, the button is disabled to stop double runs, and a polite live region announces start and result.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <div class="doc-2">
+          <div class="doc-cell" style="justify-items:stretch"><span class="bl-field__label">Tabs and segmented control</span>
+            <div class="bl-seg" role="radiogroup" aria-label="Show rules"><button role="radio" aria-checked="true">All · 8</button><button role="radio" aria-checked="false">Failing · 1</button><button role="radio" aria-checked="false">Off · 1</button></div></div>
+          <div class="doc-cell" style="justify-items:stretch"><span class="bl-field__label">Network tier</span>
+            <div class="bl-seg" role="radiogroup" aria-label="Network tier"><button role="radio" aria-checked="false">Fast</button><button role="radio" aria-checked="true">Slow</button><button role="radio" aria-checked="false">Offline</button></div></div>
+        </div>
+        <div class="doc-row" style="align-items:center">
+          <button class="bl-btn bl-btn--primary" type="button" data-demo-busy="Checking against 14 rules|All 14 rules pass"><svg class="bl-icon"><use href="#i-play"/></svg>Check layout</button>
+          <button class="bl-btn bl-btn--secondary" type="button" data-demo-busy="Exporting project|Project exported"><svg class="bl-icon"><use href="#i-export"/></svg>Export</button>
+          <button class="bl-btn bl-btn--quiet" type="button">Reset</button>
+          <button class="bl-btn bl-btn--secondary" type="button" disabled>Disabled</button>
+          <div class="bl-tilegroup"><button class="bl-tile" type="button" aria-label="Undo"><svg class="bl-icon"><use href="#i-undo"/></svg></button><button class="bl-tile" type="button" aria-label="Gesture mode" aria-pressed="false" data-press-toggle><svg class="bl-icon"><use href="#i-hand"/></svg></button></div>
+          <button class="bl-toggle" role="switch" aria-checked="true" aria-label="Rule on"></button>
+          <button class="bl-toggle" role="switch" aria-checked="false" aria-label="Rule off"></button>
+          <button class="bl-toggle" role="switch" aria-checked="true" aria-busy="true" aria-label="Gesture mode, starting"></button>
+        </div>
+        <div class="doc-2" style="align-items:start">
+          <div class="bl-float" style="background:var(--color-surface-raised)">
+            <div class="bl-acc"><button class="bl-acc__head" type="button" aria-expanded="true"><span><b>Audience level</b><small>Regular · Manual</small></span><span class="bl-acc__caret"><svg class="bl-icon"><use href="#i-up"/></svg></span></button>
+              <div class="bl-acc__body"><div class="bl-seg" role="radiogroup" aria-label="Audience level"><button role="radio" aria-checked="false">Novice</button><button role="radio" aria-checked="true">Regular</button><button role="radio" aria-checked="false">Expert</button></div></div></div>
+            <div class="bl-acc"><button class="bl-acc__head" type="button" aria-expanded="false"><span><b>Spacing limit</b><small><span data-out>16</span> px</small></span><span class="bl-acc__caret"><svg class="bl-icon"><use href="#i-up"/></svg></span></button>
+              <div class="bl-acc__body" hidden><div class="bl-range"><span>4</span><span>32</span><input type="range" min="4" max="32" step="4" value="16" aria-label="Spacing limit in pixels"></div></div></div>
+          </div>
+          <div class="doc-cell" style="justify-items:stretch;gap:var(--space-3)">
+            <label class="bl-field"><span class="bl-field__label">Intent (hover, focus, error)</span><input class="bl-input" id="demo-intent" placeholder="Describe the layout"></label>
+            <div class="doc-row"><button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" id="demo-err">Show error</button><button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-open-dialog="demo-dialog">Open dialog</button><button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" id="demo-toast">Show toast</button></div>
+            <label class="bl-field bl-field--busy"><span class="bl-field__label">Field while checking</span><input class="bl-input" value="Cheapest dishes first" aria-describedby="busy-help" readonly><span class="bl-spin" aria-hidden="true"></span></label>
+            <span class="bl-field__help" id="busy-help">Checking the intent against 14 rules</span>
+          </div>
+        </div>
+        <dialog class="bl-dialog" id="demo-dialog" aria-labelledby="demo-dialog-t">
+          <h3 id="demo-dialog-t">Replace this project?</h3>
+          <p>Importing <span class="bl-value">menu-rules.json</span> replaces your 14 rules and current layout. This cannot be undone.</p>
+          <div class="bl-dialog__actions"><button class="bl-btn bl-btn--secondary" type="button" data-close-dialog autofocus>Cancel</button><button class="bl-btn bl-btn--danger" type="button" data-close-dialog>Replace project</button></div>
+        </dialog>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Interaction spec</h3><dl>
+        <dt>How to read it</dt><dd>One row per interaction: what starts it, what changes, how long, which curve, and what happens with reduced motion on.</dd>
+        <dt>Not animated</dt><dd>Focus rings, text content, the verdict reason, and anything on the sample artboard except the snap-back.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <table class="doc-t">
+          <tr><th>Component</th><th>Trigger</th><th>What changes</th><th>Duration</th><th>Easing</th><th>Reduced motion</th></tr>
+          <tr><td>Button, tile</td><td>Hover</td><td>Background or border tone</td><td>fast</td><td>out</td><td>Same</td></tr>
+          <tr><td>Button, tile, pick</td><td>Press</td><td>Scales to 0.97; springs back on release</td><td>instant down, fast up</td><td>out</td><td>No scale; colour only</td></tr>
+          <tr><td>Button</td><td>Loading</td><td>Spinner pops in from 0.5, label stays, width held, disabled</td><td>fast</td><td>out</td><td>Static dotted ring</td></tr>
+          <tr><td>Any control</td><td>Disabled</td><td>Dimmed; ignores hover and press</td><td>none</td><td>none</td><td>Same</td></tr>
+          <tr><td>Any control</td><td>Focus</td><td>2px ring with 2px gap</td><td>none</td><td>none</td><td>Same</td></tr>
+          <tr><td>Tabs, segmented</td><td>Click or arrow key</td><td>Indicator slides and resizes to the chosen option; label colour swaps</td><td>base</td><td>in-out</td><td>Indicator jumps; colour fades</td></tr>
+          <tr><td>Switch</td><td>Press</td><td>Knob stretches 4px toward its travel</td><td>fast</td><td>out</td><td>No stretch</td></tr>
+          <tr><td>Switch</td><td>Toggle</td><td>Knob slides; track and knob colours swap</td><td>base</td><td>in-out</td><td>Knob jumps; colours fade</td></tr>
+          <tr><td>Switch</td><td>Loading</td><td>Knob pulses</td><td>1.2s loop</td><td>ease-in-out</td><td>Static; state text explains</td></tr>
+          <tr><td>Accordion</td><td>Open, close</td><td>Height 0 to content, fade, caret turns 180°</td><td>base (fade fast on close)</td><td>out; caret in-out</td><td>Fade only</td></tr>
+          <tr><td>Dialog</td><td>Open</td><td>Rises 8px, scales from 0.96, fades in; backdrop fades</td><td>slow</td><td>out</td><td>Fade only</td></tr>
+          <tr><td>Dialog</td><td>Close (button or Escape)</td><td>Reverse of open</td><td>exit</td><td>exit</td><td>Fade only</td></tr>
+          <tr><td>Input, select</td><td>Hover</td><td>Border darkens</td><td>fast</td><td>out</td><td>Same</td></tr>
+          <tr><td>Input</td><td>Error</td><td>Border turns red; message fades down 4px into place</td><td>fast; base</td><td>out</td><td>Fade only</td></tr>
+          <tr><td>Toast, message</td><td>Appear, dismiss</td><td>Rises 8px and fades in; sinks 4px and fades out</td><td>slow; exit</td><td>out; exit</td><td>Fade only</td></tr>
+          <tr><td>Verdict rows</td><td>Check finishes</td><td>Rows fade up from 35% opacity</td><td>base</td><td>out</td><td>Same (no movement)</td></tr>
+          <tr><td>Tick ruler</td><td>Pass count changes</td><td>Fill and pointer slide to the new value</td><td>base</td><td>out</td><td>Same</td></tr>
+          <tr><td>Selection frame</td><td>Edit reverted</td><td>Element springs back to its last valid place; frame turns dashed red</td><td>snap</td><td>spring</td><td>No travel; outline and label stay</td></tr>
+          <tr><td>Layout</td><td>Context change</td><td>Artboard outline and opacity settle from "validating" to "applied"</td><td>slow</td><td>in-out</td><td>Instant</td></tr>
+        </table>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Breakpoints</h3><dl>
+        <dt>Panels</dt><dd>Desktop first. Panels are resizable by drag or arrow keys and collapse to a 48px rail.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <table class="doc-t">
+          <tr><th>Width</th><th>Behaviour</th></tr>
+          <tr><td><code>1100px</code> and up</td><td>Rules panel, canvas, verdicts panel. Both panels resize and collapse.</td></tr>
+          <tr><td><code>700–1099px</code></td><td>Canvas on top. Rules and verdicts sit side by side beneath it. No resizers.</td></tr>
+          <tr><td>Below <code>700px</code></td><td>Reduced view: context, layout, verdicts. No canvas editing, no gestures.</td></tr>
+        </table>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============================ FLOATING CONTROLS ============================ -->
+  <section id="float">
+    <div class="doc-eb"><b>03</b><span class="bl-label">Floating controls · from the dark dashboard reference</span></div>
+    <h2>Panels that float, <span>tiles you can press</span></h2>
+
+    <article class="doc-c">
+      <div><h3>Floating panel and accordion</h3><dl>
+        <dt>Source</dt><dd>The settings panels in the yellow dashboard: a soft title, a square menu button, then sections that each show their label, their current value, and a caret tile.</dd>
+        <dt>Use</dt><dd>For every side panel in the shell. One accordion per setting, so the current value is readable even when the section is closed.</dd>
+        <dt>Do not use</dt><dd>For content on the artboard. The sample catalog never floats.</dd>
+        <dt>Accessibility</dt><dd>The accordion head is a button with <code class="bl-value">aria-expanded</code>. The caret points up when open and down when closed, and its tile turns inset, so the state does not rely on colour.</dd>
+        <dt>Responsive</dt><dd>Panels keep a 12px gap to the window edge at every width. On phones they stack full width.</dd>
+      </dl></div>
+      <div class="doc-demo" style="background:var(--color-canvas);background-image:radial-gradient(var(--color-canvas-dot) 1px,transparent 1.3px);background-size:16px 16px">
+        <div class="doc-2">
+          <div class="bl-float">
+            <div class="bl-float__head"><h4 class="bl-float__title">Context</h4><button class="bl-tile bl-tile--sm" aria-label="Context options"><svg class="bl-icon"><use href="#i-kebab"/></svg></button></div>
+            <div class="bl-acc"><button class="bl-acc__head" aria-expanded="true"><span><b>Network tier</b><small>Slow · Detected</small></span><span class="bl-acc__caret"><svg class="bl-icon"><use href="#i-up"/></svg></span></button>
+              <div class="bl-acc__body"><div class="bl-seg" role="radiogroup" aria-label="Network tier"><button role="radio" aria-checked="false">Fast</button><button role="radio" aria-checked="true">Slow</button></div></div></div>
+            <div class="bl-acc"><button class="bl-acc__head" aria-expanded="true"><span><b>Spacing limit</b><small><span data-out>16</span> px</small></span><span class="bl-acc__caret"><svg class="bl-icon"><use href="#i-up"/></svg></span></button>
+              <div class="bl-acc__body"><div class="bl-range"><span>4</span><span>32</span><input type="range" min="4" max="32" step="4" value="16" aria-label="Spacing limit in pixels"></div></div></div>
+            <div class="bl-acc"><button class="bl-acc__head" aria-expanded="false"><span><b>Audience level</b><small>Regular · Manual</small></span><span class="bl-acc__caret"><svg class="bl-icon"><use href="#i-up"/></svg></span></button>
+              <div class="bl-acc__body" hidden><div class="bl-seg" role="radiogroup" aria-label="Audience level"><button role="radio" aria-checked="false">Novice</button><button role="radio" aria-checked="true">Regular</button><button role="radio" aria-checked="false">Expert</button></div></div></div>
+          </div>
+          <div class="doc-cell" style="justify-items:stretch;gap:var(--space-4)">
+            <div class="bl-range"><span>0</span><span>100</span><input type="range" min="0" max="100" value="30" aria-label="Example range"></div><span class="doc-cap">Range track: drag, or focus and use the arrow keys. The darker side is the chosen amount; the grip marks the value.</span>
+            <div class="bl-range bl-range--invalid" style="--v:92%"><span>1</span><span>5</span><input type="range" min="1" max="5" value="5" aria-label="Limit, at maximum" aria-invalid="true"></div><span class="bl-field__error"><svg class="bl-icon"><use href="#i-fail"/></svg>At the maximum. Raise the range in the rule to go higher.</span>
+            <div class="bl-range"><span>0</span><span>100</span><input type="range" min="0" max="100" value="60" disabled aria-label="Disabled range"></div><span class="doc-cap">Disabled</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Icon tiles and the run pill</h3><dl>
+        <dt>Source</dt><dd>The top bar of the dashboard: a back tile, the project name, a centre pill whose yellow button runs the job, and a row of grey tiles ending in one emphasis tile.</dd>
+        <dt>Use</dt><dd>Grey tiles for tools. Black (white in dark mode) for a pressed tool and for the one emphasis tile per bar, such as Export. Yellow only for the button that runs a check.</dd>
+        <dt>Do not use</dt><dd>A tile without an accessible name. Every tile is icon-only, so <code class="bl-value">aria-label</code> is required, with a tooltip on hover and focus.</dd>
+        <dt>Accessibility</dt><dd>48px tiles, 32px small tiles, both above the 24px minimum. A pressed tile turns black (white in dark mode) and sets <code class="bl-value">aria-pressed</code>.</dd>
+      </dl></div>
+      <div class="doc-demo" style="background:var(--color-canvas)">
+        <div class="doc-row" style="align-items:center">
+          <button class="bl-tile" aria-label="Back"><svg class="bl-icon"><use href="#i-left"/></svg></button>
+          <h4 class="bl-name" style="font-size:18px;line-height:1.25">Mama Titi<br>menu</h4>
+        </div>
+        <div class="doc-cell"><div class="bl-runpill"><button class="bl-runpill__go"><svg class="bl-icon"><use href="#i-play"/></svg>Check</button><span class="bl-name bl-name--sm">8 rules</span><span class="bl-lstate bl-lstate--applied"><svg class="bl-icon"><use href="#i-pass"/></svg>Applied</span></div><span class="doc-cap">Run pill: run button, rule-set name, layout state</span></div>
+        <div class="doc-cell"><div class="bl-runpill"><button class="bl-runpill__go" aria-busy="true"><span class="bl-spin"></span>Checking</button><span class="bl-name bl-name--sm">8 rules</span><span class="bl-lstate"><span class="bl-spin"></span>Validating</span></div><span class="doc-cap">Run pill while checking</span></div>
+        <div class="doc-row" style="align-items:center">
+          <div class="doc-cell"><div class="bl-tilegroup"><button class="bl-tile" aria-label="Light or dark"><svg class="bl-icon"><use href="#i-sun"/></svg></button><button class="bl-tile" aria-label="Undo"><svg class="bl-icon"><use href="#i-undo"/></svg></button><button class="bl-tile" aria-label="Redo" disabled><svg class="bl-icon"><use href="#i-redo"/></svg></button><button class="bl-tile" aria-label="Gesture mode" aria-pressed="true"><svg class="bl-icon"><use href="#i-hand"/></svg></button></div><span class="doc-cap">Tile group: default, default, disabled, pressed</span></div>
+          <div class="doc-cell"><button class="bl-tile bl-tile--emph" aria-label="Export"><svg class="bl-icon"><use href="#i-export"/></svg></button><span class="doc-cap">Emphasis</span></div>
+          <div class="doc-cell"><button class="bl-tile bl-tile--sm" aria-label="More"><svg class="bl-icon"><use href="#i-kebab"/></svg></button><span class="doc-cap">Small</span></div>
+          <div class="doc-cell" style="width:120px"><div class="bl-tilegrid" style="width:100%"><button class="bl-tile" aria-label="Zoom in"><svg class="bl-icon"><use href="#i-plus"/></svg></button><button class="bl-tile" aria-label="Zoom out"><svg class="bl-icon"><use href="#i-minus"/></svg></button><button class="bl-tile bl-tile--emph" aria-label="Fit to screen"><svg class="bl-icon"><use href="#i-fit"/></svg></button><button class="bl-tile" aria-label="Layers"><svg class="bl-icon"><use href="#i-layers"/></svg></button></div><span class="doc-cap">Tile grid (zoom)</span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Pick tiles</h3><dl>
+        <dt>Source</dt><dd>The "Randomness" seeds: numbered tiles, each with a small dot pattern, the chosen one filled yellow.</dd>
+        <dt>Use</dt><dd>When the AI returns several layouts. Each dot is one element of that layout, so the pattern previews its shape. The tag says whether it passes. Only a passing option can be applied.</dd>
+        <dt>Do not use</dt><dd>For settings with names (use the segmented track).</dd>
+        <dt>Accessibility</dt><dd>A <code class="bl-value">radiogroup</code>. The chosen tile also gets a check mark, and each tile states PASS or the number of failing rules in words.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <div class="bl-float" style="max-width:340px;background:var(--color-surface-raised)">
+          <div class="bl-float__head"><div><h4 class="bl-float__title">Suggestions</h4><span class="doc-cap">4 options · cheapest first</span></div><button class="bl-tile bl-tile--sm" aria-label="Suggestion options"><svg class="bl-icon"><use href="#i-kebab"/></svg></button></div>
+          <div class="bl-picks" role="radiogroup" aria-label="Suggested layouts">
+            <button class="bl-pick bl-pick--pass" role="radio" aria-checked="true"><span>#7482</span><span class="bl-pick__art" data-dots="28,8 16,20 28,20 40,20 28,34"></span><span class="bl-pick__tag"><svg class="bl-icon"><use href="#i-pass"/></svg>PASS</span></button>
+            <button class="bl-pick bl-pick--pass" role="radio" aria-checked="false"><span>#3784</span><span class="bl-pick__art" data-dots="14,14 28,10 42,14 14,30 42,30"></span><span class="bl-pick__tag"><svg class="bl-icon"><use href="#i-pass"/></svg>PASS</span></button>
+            <button class="bl-pick bl-pick--fail" role="radio" aria-checked="false"><span>#5793</span><span class="bl-pick__art" data-dots="20,8 36,8 12,22 28,22 44,22 20,36 36,36"></span><span class="bl-pick__tag"><svg class="bl-icon"><use href="#i-fail"/></svg>2 RULES FAIL</span></button>
+            <button class="bl-pick bl-pick--pass" role="radio" aria-checked="false"><span>#2793</span><span class="bl-pick__art" data-dots="28,6 18,20 38,20 28,34"></span><span class="bl-pick__tag"><svg class="bl-icon"><use href="#i-pass"/></svg>PASS</span></button>
+          </div>
+          <button class="bl-btn bl-btn--primary">Apply #7482</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Name pill, move handle, swatches and prompt</h3><dl>
+        <dt>Source</dt><dd>The collaborator cursors ("Paul", "Mario"), the white crosshair handles, the jacket colour picker and the prompt box with its send tile.</dd>
+        <dt>Name pill</dt><dd>Labels who is acting on the canvas: your hand in yellow, the AI in violet, a lost hand in grey.</dd>
+        <dt>Move handle</dt><dd>A large white grab target on the selected element. 64px in gesture mode, so a pinch does not have to land on the frame edge.</dd>
+        <dt>Swatches</dt><dd>For the allowed-colours rule. A chosen colour gets a ring, not just a change of colour.</dd>
+        <dt>Prompt</dt><dd>The suggestion input as a recessed field with a send tile. Enter also sends.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <div class="bl-canvas doc-well" style="align-items:flex-start">
+          <div class="doc-cell"><div style="position:relative;width:96px;height:72px"><span class="bl-cursor" style="left:30px;top:24px"><svg><use href="#c-grab"/></svg><span class="bl-cursor__label">You · grab</span></span></div><span class="doc-cap">Your hand</span></div>
+          <div class="doc-cell"><span class="bl-namepill bl-namepill--ai"><svg class="bl-icon"><use href="#i-ai"/></svg>AI suggestion</span><span class="doc-cap">AI</span></div>
+          <div class="doc-cell"><span class="bl-namepill bl-namepill--lost">Hand lost</span><span class="doc-cap">Lost</span></div>
+          <div class="doc-cell"><button class="bl-handle" aria-label="Move element"><svg class="bl-icon"><use href="#i-move"/></svg></button><span class="doc-cap">Move handle 40</span></div>
+          <div class="doc-cell"><button class="bl-handle bl-handle--gesture" aria-label="Move element"><svg class="bl-icon"><use href="#i-move"/></svg></button><span class="doc-cap">Gesture 64</span></div>
+        </div>
+        <div class="doc-2">
+          <div class="bl-rule-editor"><div class="bl-rule-editor__type"><span class="bl-label">Allowed colours</span><span class="bl-rule__id">brand-colours</span></div>
+            <div class="bl-swatches"><button class="bl-swatch" style="background:#FFFFFF" aria-pressed="true" aria-label="White, allowed"></button><button class="bl-swatch" style="background:#0F2233" aria-pressed="true" aria-label="Navy, allowed"></button><button class="bl-swatch" style="background:#0B6E99" aria-pressed="true" aria-label="Blue, allowed"></button><button class="bl-swatch" style="background:#22B573" aria-pressed="false" aria-label="Green, not allowed"></button><button class="bl-swatch" style="background:#FFD12E" aria-pressed="false" aria-label="Yellow, not allowed"></button><button class="bl-tile bl-tile--sm" aria-label="Add colour"><svg class="bl-icon"><use href="#i-plus"/></svg></button></div>
+            <div class="bl-rule-editor__actions"><button class="bl-btn bl-btn--quiet bl-btn--sm" disabled>Reset</button><div><button class="bl-btn bl-btn--secondary bl-btn--sm">Cancel</button><button class="bl-btn bl-btn--primary bl-btn--sm">Apply</button></div></div></div>
+          <div class="bl-float" style="background:var(--color-surface-raised)">
+            <div class="bl-float__head"><h4 class="bl-float__title">Intent</h4></div>
+            <p style="margin:0 0 0 var(--space-1);color:var(--color-text-muted)">Put the cheapest dishes first, keep one primary action.</p>
+            <div class="bl-prompt"><input class="bl-input" placeholder="Type what the layout should do" aria-label="Intent"><button class="bl-tile bl-tile--emph" aria-label="Send"><svg class="bl-icon"><use href="#i-send"/></svg></button></div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============================ PRIORITY A ============================ -->
+  <section id="a">
+    <div class="doc-eb"><b>04</b><span class="bl-label">Priority A · the core signal</span></div>
+    <h2>Verdicts, canvas, <span>context and controls</span></h2>
+
+    <article class="doc-c">
+      <div><h3>Verdict row and list</h3><dl>
+        <dt>Purpose</dt><dd>Shows what each rule decided, the reason, and the element concerned.</dd>
+        <dt>Use</dt><dd>One row per rule, failing rows sorted first. Expand a row for the reason.</dd>
+        <dt>Do not use</dt><dd>For general errors (use a message) or to edit a rule (use the rule row).</dd>
+        <dt>Accessibility</dt><dd>Status is an icon shape plus a word, never colour alone. The list is an <code class="bl-value">aria-live="polite"</code> region. Rows that expand are buttons with <code class="bl-value">aria-expanded</code>.</dd>
+        <dt>Responsive</dt><dd>The message truncates first; id, element and status always stay. On phones the list is read-only and full width.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <div>
+          <div class="bl-verdicts__head"><span>Rules passing</span><span class="bl-figure">12<small>/ 14</small></span></div>
+          <div class="bl-ruler" style="--v:86%" role="img" aria-label="12 of 14 rules pass"></div>
+        </div>
+        <ul class="bl-verdicts" aria-live="polite">
+          <li><button class="bl-verdict bl-verdict--fail" aria-expanded="true"><svg class="bl-icon"><use href="#i-fail"/></svg><span class="bl-verdict__id">spacing-scale-only</span><span class="bl-verdict__msg">Gap of 18px is not on the scale</span><span class="bl-ref">#dish-2</span><span class="bl-verdict__st">FAIL</span></button>
+            <div class="bl-verdict__detail">Accepted: <code>4 8 12 16 24 32</code>. Got <code>18</code> between <code>#dish-2</code> and <code>#dish-3</code>.</div></li>
+          <li><div class="bl-verdict bl-verdict--pass"><svg class="bl-icon"><use href="#i-pass"/></svg><span class="bl-verdict__id">one-primary-action</span><span class="bl-verdict__msg">1 primary action in view, limit 1</span><span class="bl-ref">#checkout</span><span class="bl-verdict__st">PASS</span></div></li>
+          <li><div class="bl-verdict bl-verdict--checking"><span class="bl-spin"></span><span class="bl-verdict__id">order-before</span><span class="bl-verdict__msg">Checking</span><span></span><span class="bl-verdict__st">WAIT</span></div></li>
+          <li><div class="bl-verdict bl-verdict--off"><svg class="bl-icon"><use href="#i-off"/></svg><span class="bl-verdict__id">no-heavy-media</span><span class="bl-verdict__msg">Rule is turned off</span><span></span><span class="bl-verdict__st">OFF</span></div></li>
+        </ul>
+        <div class="doc-2">
+          <div class="doc-cell" style="justify-items:stretch"><div class="bl-verdicts__empty"><b style="color:var(--color-text);font-weight:500">No verdicts yet</b>Verdicts appear when the first layout has been checked.</div><span class="doc-cap">Empty</span></div>
+          <div class="doc-cell" style="justify-items:stretch"><div class="bl-verdicts__error" role="alert"><b><svg class="bl-icon"><use href="#i-fail"/></svg>The validator stopped</b>The last valid layout is still applied.<button class="bl-btn bl-btn--secondary bl-btn--sm"><svg class="bl-icon"><use href="#i-retry"/></svg>Check again</button></div><span class="doc-cap">Validator error</span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Summary cards and check history</h3><dl>
+        <dt>Source</dt><dd>Cards with an arrow tile from the Axis dashboard. Thin bars, the arc gauge and the timeline strip with a centre bubble from the wellness dashboard.</dd>
+        <dt>Purpose</dt><dd>The cards answer three questions before anyone reads a row: do the rules pass, how often did edits get reverted, and how heavy is this layout for the chosen network. The strip shows every check this session; click a dot to see that layout and its verdicts.</dd>
+        <dt>Use</dt><dd>Cards sit above the verdict list. The strip sits above the canvas, or in compact form inside a panel. The newest check is always on the right.</dd>
+        <dt>Accessibility</dt><dd>Every dot is a button named "Check 12: Failed, edit reverted". Pass, fail and AI dots differ in shape, not just colour. Charts have a text label with the same numbers.</dd>
+        <dt>Responsive</dt><dd>Cards wrap to one column. On phones the strip shows the latest 12 checks.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <div class="bl-metrics">
+          <div class="bl-metric"><div class="bl-metric__head"><span class="bl-metric__label">Rules passing</span><button class="bl-tile bl-tile--sm" aria-label="Open verdicts"><svg class="bl-icon"><use href="#i-arrow"/></svg></button></div><div class="bl-metric__big">8<small>/ 8</small></div><span class="bl-metric__sub">All rules pass on the applied layout</span></div>
+          <div class="bl-metric"><div class="bl-metric__head"><span class="bl-metric__label">Checks this session</span><button class="bl-tile bl-tile--sm" aria-label="Open history"><svg class="bl-icon"><use href="#i-arrow"/></svg></button></div><div class="bl-metric__big">24<small>3 reverted</small></div><div class="bl-spark" data-spark="30,42,38,55,40,62,48,35,70,52,44,58,66,40,50,75,46,38,60,54,48,72,64,58" data-fail="8,18" role="img" aria-label="24 checks, 3 reverted"></div></div>
+          <div class="bl-metric"><div class="bl-metric__head"><span class="bl-metric__label">Page weight on Slow</span><button class="bl-tile bl-tile--sm" aria-label="Open weight details"><svg class="bl-icon"><use href="#i-arrow"/></svg></button></div><div class="bl-gauge" data-gauge="38/250"></div><div class="bl-metric__big bl-gauge__val">38<small>/ 250 KB</small></div><span class="bl-metric__sub" style="text-align:center">Photos removed: 552 KB saved</span></div>
+        </div>
+        <div class="bl-hist" data-hist="p p s p a p s p f p p s p p p a p s p p p s p f" data-now="<b>Check 24 · 7 of 8 pass</b><small>14:32 · move reverted</small>">
+          <button class="bl-tile" aria-label="Earlier checks" style="background:var(--color-surface-raised)"><svg class="bl-icon"><use href="#i-left"/></svg></button><div class="bl-hist__track" role="list" aria-label="Check history" style="background:var(--color-surface-raised)"></div><button class="bl-tile" aria-label="Later checks" style="background:var(--color-surface-raised)"><svg class="bl-icon"><use href="#i-right"/></svg></button>
+        </div>
+        <div class="bl-hist__legend"><span><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="3" fill="var(--color-text)"/></svg>All rules pass</span><span><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="var(--color-fail)" stroke-width="2" stroke-linecap="round"/></svg>A rule failed, edit reverted</span><span><svg viewBox="0 0 10 10"><path d="M5 0c.4 2.4 2.1 4.2 5 5-2.9.8-4.6 2.6-5 5-.4-2.4-2.1-4.2-5-5 2.9-.8 4.6-2.6 5-5z" fill="var(--color-ai)"/></svg>AI suggestion</span></div>
+        <div style="max-width:380px"><div class="bl-hist bl-hist--compact" data-hist="p s p a p s p p f" data-now="<b>Check 9 · move reverted</b><small>spacing-scale-only failed</small>"><div class="bl-hist__track" role="list" aria-label="Check history" style="background:var(--color-surface-raised)"></div></div><span class="doc-cap">Compact, for a panel</span></div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Canvas and selection frame</h3><dl>
+        <dt>Purpose</dt><dd>Holds the layout being checked and shows which element is being edited.</dd>
+        <dt>Use</dt><dd>One selection at a time. The frame sits 6px outside the element so it never covers content.</dd>
+        <dt>Do not use</dt><dd>The yellow frame for anything in the sample catalog. It belongs to the tool.</dd>
+        <dt>Accessibility</dt><dd>Yellow has an ink edge on both sides, so the frame holds 3:1 on white and on dark. Tab selects, arrows move by one spacing step, Shift plus arrows resize, Escape cancels. A reverted edit announces the rule by name.</dd>
+        <dt>Responsive</dt><dd>Gesture mode doubles the handles to 20px. On phones the canvas is view-only.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <div class="bl-canvas doc-well dc">
+          <div class="doc-cell"><div class="dc-box doc-mini bl-el"><b>Dish</b></div><span class="doc-cap">Idle</span></div>
+          <div class="doc-cell"><div class="dc-box doc-mini bl-el"><b>Dish</b><span class="bl-sel bl-sel--hover"></span></div><span class="doc-cap">Hover</span></div>
+          <div class="doc-cell"><div class="dc-box doc-mini bl-el"><b>Dish</b><span class="bl-sel"><i></i><i></i><i></i><i></i></span></div><span class="doc-cap">Selected</span></div>
+          <div class="doc-cell"><div class="dc-box doc-mini bl-el"><b>Dish</b><span class="bl-sel bl-sel--dragging"><i></i><i></i><i></i><i></i><span class="bl-sel__chip">x 24 · y 16</span></span></div><span class="doc-cap">Dragging</span></div>
+          <div class="doc-cell"><div class="dc-box doc-mini bl-el"><b>Dish</b><span class="bl-sel bl-sel--resizing"><i></i><i></i><i></i><i></i><span class="bl-sel__chip">120 × 40</span></span></div><span class="doc-cap">Resizing</span></div>
+          <div class="doc-cell"><div class="dc-box doc-mini bl-el"><b>Dish</b><span class="bl-sel bl-sel--reverting"><span class="bl-sel__chip">Reverted · spacing-scale-only</span></span></div><span class="doc-cap">Reverting</span></div>
+          <div class="doc-cell"><div class="dc-box doc-mini bl-el"><b>Dish</b><span class="bl-sel bl-sel--kbd"><i></i><i></i><i></i><i></i></span></div><span class="doc-cap">Keyboard-focused</span></div>
+          <div class="doc-cell"><div class="dc-box doc-mini bl-el"><b>Dish</b><span class="bl-sel bl-sel--gesture"><i></i><i></i><i></i><i></i></span></div><span class="doc-cap">Selected, gesture mode</span></div>
+        </div>
+        <div class="doc-row">
+          <div class="doc-cell"><div style="position:relative;height:44px;width:300px"><div class="bl-toolbar" style="bottom:0"><button class="bl-iconbtn" aria-pressed="true" aria-label="Select"><svg class="bl-icon"><use href="#i-pointer"/></svg></button><button class="bl-iconbtn" aria-label="Gesture mode"><svg class="bl-icon"><use href="#i-hand"/></svg></button><i></i><button class="bl-iconbtn" aria-label="Undo"><svg class="bl-icon"><use href="#i-undo"/></svg></button><button class="bl-iconbtn" aria-label="Redo" disabled><svg class="bl-icon"><use href="#i-redo"/></svg></button><i></i><span>100%</span></div></div><span class="doc-cap">Canvas toolbar: select, gesture, undo available, redo unavailable</span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Context controls</h3><dl>
+        <dt>Purpose</dt><dd>Sets the audience level and network tier the layout adapts to, and says whether each value was detected or set by hand.</dd>
+        <dt>Use</dt><dd>For a small fixed set of exclusive options. Choosing one by hand switches the indicator to Manual.</dd>
+        <dt>Do not use</dt><dd>For more than four options (use a select) or for on and off (use a toggle).</dd>
+        <dt>Accessibility</dt><dd>A <code class="bl-value">radiogroup</code>; arrow keys move, the active option is inverted and bold. The indicator is text.</dd>
+        <dt>Responsive</dt><dd>First item in the phone view. Options wrap below 320px.</dd>
+      </dl></div>
+      <div class="doc-demo doc-2">
+        <div class="bl-context">
+          <div class="bl-context__row"><div class="bl-context__head"><span class="bl-field__label">Audience level</span><span class="bl-source"><b>Manual</b></span></div>
+            <div class="bl-seg" role="radiogroup" aria-label="Audience level"><button role="radio" aria-checked="false">Novice</button><button role="radio" aria-checked="true">Regular</button><button role="radio" aria-checked="false">Expert</button></div></div>
+          <div class="bl-context__row"><div class="bl-context__head"><span class="bl-field__label">Network tier</span><span class="bl-source"><svg class="bl-icon"><use href="#i-net"/></svg><b>Detected</b></span></div>
+            <div class="bl-seg" role="radiogroup" aria-label="Network tier"><button role="radio" aria-checked="false">Fast</button><button role="radio" aria-checked="true" class="is-focus">Slow</button><button role="radio" aria-checked="false">Offline</button></div></div>
+          <span class="doc-cap">Default, with focus on Slow</span>
+        </div>
+        <div class="bl-context">
+          <div class="bl-context__row"><div class="bl-context__head"><span class="bl-field__label">Network tier</span><span class="bl-source"><b>Manual only</b></span></div>
+            <div class="bl-seg" role="radiogroup" aria-label="Network tier"><button role="radio" aria-checked="true">Fast</button><button role="radio" aria-checked="false">Slow</button><button role="radio" aria-checked="false">Offline</button></div>
+            <span class="bl-field__help">This browser cannot report the connection. Pick a tier by hand.</span></div>
+          <span class="doc-cap">Detection unsupported</span>
+          <div class="bl-context__row"><div class="bl-seg" role="radiogroup" aria-label="Audience level"><button role="radio" aria-checked="true" disabled>Novice</button><button role="radio" aria-checked="false" disabled>Regular</button><button role="radio" aria-checked="false" disabled>Expert</button></div></div>
+          <span class="doc-cap">Disabled, while a suggestion is being checked</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Buttons</h3><dl>
+        <dt>Purpose</dt><dd>Starts an action.</dd>
+        <dt>Use</dt><dd>One primary per panel. Secondary for everything alongside it. Quiet for low-stakes actions inside rows. Destructive only inside a confirmation.</dd>
+        <dt>Do not use</dt><dd>A button for navigation between states that are both visible (use the segmented control).</dd>
+        <dt>Accessibility</dt><dd>Yellow carries ink text at about 13:1. Focus ring is 2px with a 2px gap. A loading button keeps its label and sets <code class="bl-value">aria-busy</code>.</dd>
+        <dt>Responsive</dt><dd>40px tall; 32px in dense rows; 64px in gesture mode.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <table class="doc-t">
+          <tr><th></th><th>Default</th><th>Hover</th><th>Focus</th><th>Active</th><th>Disabled</th><th>Loading</th></tr>
+          <tr><td>Primary</td><td><button class="bl-btn bl-btn--primary">Apply</button></td><td><button class="bl-btn bl-btn--primary is-hover">Apply</button></td><td><button class="bl-btn bl-btn--primary is-focus">Apply</button></td><td><button class="bl-btn bl-btn--primary is-active">Apply</button></td><td><button class="bl-btn bl-btn--primary" disabled>Apply</button></td><td><button class="bl-btn bl-btn--primary" aria-busy="true"><span class="bl-spin"></span>Apply</button></td></tr>
+          <tr><td>Secondary</td><td><button class="bl-btn bl-btn--secondary">Export</button></td><td><button class="bl-btn bl-btn--secondary is-hover">Export</button></td><td><button class="bl-btn bl-btn--secondary is-focus">Export</button></td><td><button class="bl-btn bl-btn--secondary is-active">Export</button></td><td><button class="bl-btn bl-btn--secondary" disabled>Export</button></td><td><button class="bl-btn bl-btn--secondary" aria-busy="true"><span class="bl-spin"></span>Export</button></td></tr>
+          <tr><td>Quiet</td><td><button class="bl-btn bl-btn--quiet">Reset</button></td><td><button class="bl-btn bl-btn--quiet is-hover">Reset</button></td><td><button class="bl-btn bl-btn--quiet is-focus">Reset</button></td><td><button class="bl-btn bl-btn--quiet is-active">Reset</button></td><td><button class="bl-btn bl-btn--quiet" disabled>Reset</button></td><td><button class="bl-btn bl-btn--quiet" aria-busy="true"><span class="bl-spin"></span>Reset</button></td></tr>
+          <tr><td>Destructive</td><td><button class="bl-btn bl-btn--danger">Replace</button></td><td><button class="bl-btn bl-btn--danger is-hover">Replace</button></td><td><button class="bl-btn bl-btn--danger is-focus">Replace</button></td><td><button class="bl-btn bl-btn--danger is-active">Replace</button></td><td><button class="bl-btn bl-btn--danger" disabled>Replace</button></td><td><button class="bl-btn bl-btn--danger" aria-busy="true"><span class="bl-spin"></span>Replace</button></td></tr>
+        </table>
+        <div class="doc-row" style="align-items:center"><button class="bl-btn bl-btn--secondary bl-btn--sm">Small 32</button><button class="bl-btn bl-btn--primary">Standard 40</button><button class="bl-btn bl-btn--primary bl-btn--gesture">Gesture 64</button></div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Inputs</h3><dl>
+        <dt>Purpose</dt><dd>Text, number with a range, toggle and select, for rule parameters and the suggestion intent.</dd>
+        <dt>Use</dt><dd>The value style (Urbanist Medium) for ids, parameters and numbers. One radius for every field, button and dropdown: 14px.</dd>
+        <dt>Do not use</dt><dd>Placeholder text as the label. Every input has a visible label.</dd>
+        <dt>Accessibility</dt><dd>Borders hold 3:1. An error thickens the border, adds an icon and a message linked with <code class="bl-value">aria-describedby</code>, and states the accepted range. The toggle shows on by knob position and a check mark.</dd>
+        <dt>Responsive</dt><dd>Inputs fill their column. Toggle grows to 64px tall in gesture mode.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <div class="doc-3">
+          <label class="bl-field"><span class="bl-field__label">Default</span><input class="bl-input" placeholder="Describe the layout"></label>
+          <label class="bl-field"><span class="bl-field__label">Focus</span><input class="bl-input is-focus" placeholder="Describe the layout"></label>
+          <label class="bl-field"><span class="bl-field__label">Filled</span><input class="bl-input" value="Compact menu for a small screen"></label>
+          <label class="bl-field"><span class="bl-field__label">Disabled</span><input class="bl-input" value="Not available" disabled></label>
+          <label class="bl-field"><span class="bl-field__label">Error</span><input class="bl-input" value="" aria-invalid="true" aria-describedby="e1"><span class="bl-field__error" id="e1"><svg class="bl-icon"><use href="#i-fail"/></svg>Say what the layout is for.</span></label>
+          <label class="bl-field"><span class="bl-field__label">Value style</span><input class="bl-input bl-input--value" value="#order-card"></label>
+        </div>
+        <div class="doc-3">
+          <div class="bl-field"><span class="bl-field__label">Number with range</span><div class="bl-number"><button class="bl-iconbtn" aria-label="Decrease"><svg class="bl-icon"><use href="#i-minus"/></svg></button><input class="bl-input bl-input--value" value="1" inputmode="numeric" aria-label="Limit"><button class="bl-iconbtn" aria-label="Increase"><svg class="bl-icon"><use href="#i-plus"/></svg></button><span class="bl-number__range">1–5</span></div></div>
+          <div class="bl-field"><span class="bl-field__label">Number, out of range</span><div class="bl-number"><button class="bl-iconbtn" aria-label="Decrease"><svg class="bl-icon"><use href="#i-minus"/></svg></button><input class="bl-input bl-input--value" value="9" aria-invalid="true" aria-label="Limit"><button class="bl-iconbtn" aria-label="Increase" disabled><svg class="bl-icon"><use href="#i-plus"/></svg></button></div><span class="bl-field__error"><svg class="bl-icon"><use href="#i-fail"/></svg>Enter a whole number from 1 to 5.</span></div>
+          <label class="bl-field"><span class="bl-field__label">Select</span><span class="bl-select"><select><option>Price</option><option>Title</option><option>Photo</option></select><svg class="bl-icon"><use href="#i-down"/></svg></span></label>
+        </div>
+        <div class="doc-row" style="align-items:center">
+          <div class="doc-cell"><button class="bl-toggle" role="switch" aria-checked="false" aria-label="Rule off"></button><span class="doc-cap">Off</span></div>
+          <div class="doc-cell"><button class="bl-toggle" role="switch" aria-checked="true" aria-label="Rule on"></button><span class="doc-cap">On</span></div>
+          <div class="doc-cell"><button class="bl-toggle is-focus" role="switch" aria-checked="true" aria-label="Rule on"></button><span class="doc-cap">Focus</span></div>
+          <div class="doc-cell"><button class="bl-toggle" role="switch" aria-checked="false" disabled aria-label="Unavailable"></button><span class="doc-cap">Disabled</span></div>
+          <div class="doc-cell"><button class="bl-toggle bl-toggle--gesture" role="switch" aria-checked="true" aria-label="Gesture size"></button><span class="doc-cap">Gesture size</span></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============================ PRIORITY B ============================ -->
+  <section id="b">
+    <div class="doc-eb"><b>05</b><span class="bl-label">Priority B · editing and explaining</span></div>
+    <h2>Rules, suggestions, <span>notes and messages</span></h2>
+
+    <article class="doc-c">
+      <div><h3>Rules list and rule editor</h3><dl>
+        <dt>Source</dt><dd>The list follows the Axis detail list: an icon tile, a name, one grey line, then controls. The filter bar follows the Axis search and filter row.</dd>
+        <dt>Purpose</dt><dd>The list turns rules on and off and shows which one is failing. The editor changes one rule. Every rule type uses the same editor layout.</dd>
+        <dt>Use</dt><dd>One editor open at a time. Header: icon, rule name, rule type, on/off switch. Body: one row per setting, label on the left, control on the right. Footer: Reset on the left, Cancel and Apply on the right. Verdicts refresh when Apply is pressed.</dd>
+        <dt>Do not use</dt><dd>The list to show the reason a rule failed. The failing row links to the verdict, which carries the reason.</dd>
+        <dt>Accessibility</dt><dd>Switches are named after the rule. A failing row has a red edge, a red icon and the word "Failing". An off rule is struck through. An invalid setting gets a red outline and one line of help, and Apply is disabled. The spacing scale works with arrow keys and Space.</dd>
+        <dt>Responsive</dt><dd>In the narrow shell panel the list drops the element tag and the arrow. Editor rows stack below 640px. Hidden on phones.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <div class="bl-filterbar">
+          <button class="bl-tile" aria-label="Search rules"><svg class="bl-icon"><use href="#i-search"/></svg></button>
+          <div class="bl-seg" role="radiogroup" aria-label="Show rules"><button role="radio" aria-checked="true">All · 8</button><button role="radio" aria-checked="false">Failing · 1</button><button role="radio" aria-checked="false">Off · 1</button></div>
+          <span class="bl-filterbar__sp"></span>
+          <button class="bl-btn bl-btn--primary"><svg class="bl-icon"><use href="#i-plus"/></svg>New rule</button>
+        </div>
+        <ul class="bl-rlist">
+          <li class="bl-ritem bl-ritem--wide"><span class="bl-ritem__icon"><svg class="bl-icon"><use href="#i-count"/></svg></span><span><b>One primary action</b><small>At most 1 primary button per view</small></span><span class="bl-ref">#checkout</span><button class="bl-toggle" role="switch" aria-checked="true" aria-label="One primary action, rule on"></button><button class="bl-ritem__open" aria-label="Edit One primary action"><svg class="bl-icon"><use href="#i-right"/></svg></button></li>
+          <li class="bl-ritem bl-ritem--wide is-fail"><span class="bl-ritem__icon"><svg class="bl-icon"><use href="#i-values"/></svg></span><span><b>Spacing scale only</b><small>Failing: a gap of 18px is not on the scale</small></span><span class="bl-ref">#dish-2</span><button class="bl-toggle" role="switch" aria-checked="true" aria-label="Spacing scale only, rule on"></button><button class="bl-ritem__open" aria-label="Edit Spacing scale only"><svg class="bl-icon"><use href="#i-right"/></svg></button></li>
+          <li class="bl-ritem bl-ritem--wide is-open"><span class="bl-ritem__icon"><svg class="bl-icon"><use href="#i-part"/></svg></span><span><b>Dish has a price</b><small>Editing · every dish card shows its price</small></span><span class="bl-ref">#dish-1</span><button class="bl-toggle" role="switch" aria-checked="true" aria-label="Dish has a price, rule on"></button><button class="bl-ritem__open" aria-label="Close editor" aria-expanded="true"><svg class="bl-icon"><use href="#i-down"/></svg></button></li>
+          <li class="bl-ritem bl-ritem--wide is-off"><span class="bl-ritem__icon"><svg class="bl-icon"><use href="#i-net"/></svg></span><span><b>No heavy media</b><small>Off · when the network is slow, no photos</small></span><span class="bl-ref">canvas</span><button class="bl-toggle" role="switch" aria-checked="false" aria-label="No heavy media, rule off"></button><button class="bl-ritem__open" aria-label="Edit No heavy media"><svg class="bl-icon"><use href="#i-right"/></svg></button></li>
+        </ul>
+        <span class="doc-cap">Rows: enabled, failing, editing, off</span>
+        <div class="doc-2" style="align-items:start">
+          <div class="doc-cell" style="justify-items:stretch"><div class="bl-ed"><div class="bl-ed__head"><span class="bl-ritem__icon"><svg class="bl-icon"><use href="#i-count"/></svg></span><div><b>One primary action</b><small>Count limit</small></div><button class="bl-toggle" role="switch" aria-checked="true" aria-label="One primary action, rule on"></button></div>
+            <div class="bl-ed__row"><span>Element</span><span class="bl-select"><select aria-label="Element"><option>Primary button</option></select><svg class="bl-icon"><use href="#i-down"/></svg></span></div>
+            <div class="bl-ed__row"><span>At most, per view</span><div class="bl-range"><output>1</output><span>5</span><input type="range" min="1" max="5" value="1" aria-label="At most, per view"></div></div>
+            <div class="bl-ed__foot"><button class="bl-btn bl-btn--quiet bl-btn--sm" disabled>Reset</button><div><button class="bl-btn bl-btn--secondary bl-btn--sm">Cancel</button><button class="bl-btn bl-btn--primary bl-btn--sm">Apply</button></div></div></div><span class="doc-cap">Count limit</span></div>
+          <div class="doc-cell" style="justify-items:stretch"><div class="bl-ed"><div class="bl-ed__head"><span class="bl-ritem__icon" style="color:var(--color-fail)"><svg class="bl-icon"><use href="#i-count"/></svg></span><div><b>One primary action</b><small>Count limit · not saved</small></div><button class="bl-toggle" role="switch" aria-checked="true" aria-label="One primary action, rule on"></button></div>
+            <div class="bl-ed__row"><span>Element</span><span class="bl-select"><select aria-label="Element"><option>Primary button</option></select><svg class="bl-icon"><use href="#i-down"/></svg></span></div>
+            <div class="bl-ed__row"><span>At most, per view</span><div class="bl-numfield"><input class="bl-input" value="0" aria-invalid="true" aria-describedby="ed-err" aria-label="At most, per view"><span>from 1 to 5</span></div></div>
+            <div class="bl-ed__err" id="ed-err"><svg class="bl-icon"><use href="#i-fail"/></svg>Enter a whole number from 1 to 5.</div>
+            <div class="bl-ed__foot"><button class="bl-btn bl-btn--quiet bl-btn--sm">Reset to 1</button><div><button class="bl-btn bl-btn--secondary bl-btn--sm">Cancel</button><button class="bl-btn bl-btn--primary bl-btn--sm" disabled>Apply</button></div></div></div><span class="doc-cap">Invalid setting, with accepted range; Apply disabled</span></div>
+          <div class="doc-cell" style="justify-items:stretch"><div class="bl-ed"><div class="bl-ed__head"><span class="bl-ritem__icon"><svg class="bl-icon"><use href="#i-part"/></svg></span><div><b>Dish has a price</b><small>Required part</small></div><button class="bl-toggle" role="switch" aria-checked="true" aria-label="Dish has a price, rule on"></button></div>
+            <div class="bl-ed__row"><span>Every</span><span class="bl-select"><select aria-label="Component"><option>Dish card</option></select><svg class="bl-icon"><use href="#i-down"/></svg></span></div>
+            <div class="bl-ed__row"><span>Must show</span><span class="bl-select"><select aria-label="Part"><option>Price</option></select><svg class="bl-icon"><use href="#i-down"/></svg></span></div>
+            <div class="bl-ed__foot"><button class="bl-btn bl-btn--quiet bl-btn--sm" disabled>Reset</button><div><button class="bl-btn bl-btn--secondary bl-btn--sm">Cancel</button><button class="bl-btn bl-btn--primary bl-btn--sm">Apply</button></div></div></div><span class="doc-cap">Required part</span></div>
+          <div class="doc-cell" style="justify-items:stretch"><div class="bl-ed"><div class="bl-ed__head"><span class="bl-ritem__icon"><svg class="bl-icon"><use href="#i-values"/></svg></span><div><b>Spacing scale only</b><small>Allowed values · gaps in px</small></div><button class="bl-toggle" role="switch" aria-checked="true" aria-label="Spacing scale only, rule on"></button></div>
+            <div class="bl-scale" data-scale="2,4,8,12,16,24,32,48,64" data-on="4,8,12,16,24,32" role="group" aria-label="Allowed gaps"></div>
+            <div class="bl-scale__sum" aria-live="polite"></div>
+            <div class="bl-ed__foot"><button class="bl-btn bl-btn--quiet bl-btn--sm">Reset</button><div><button class="bl-btn bl-btn--secondary bl-btn--sm">Cancel</button><button class="bl-btn bl-btn--primary bl-btn--sm">Apply</button></div></div></div><span class="doc-cap">Allowed values: click a bar to allow or disallow it</span></div>
+          <div class="doc-cell" style="justify-items:stretch"><div class="bl-ed"><div class="bl-ed__head"><span class="bl-ritem__icon"><svg class="bl-icon"><use href="#i-net"/></svg></span><div><b>No heavy media</b><small>Context condition</small></div><button class="bl-toggle" role="switch" aria-checked="false" aria-label="No heavy media, rule off"></button></div>
+            <div class="bl-ed__row"><span>When</span><span class="bl-select"><select aria-label="Context"><option>Network is slow</option></select><svg class="bl-icon"><use href="#i-down"/></svg></span></div>
+            <div class="bl-ed__row"><span>Do not show</span><span class="bl-select"><select aria-label="Part"><option>Photos</option></select><svg class="bl-icon"><use href="#i-down"/></svg></span></div>
+            <div class="bl-ed__foot"><button class="bl-btn bl-btn--quiet bl-btn--sm" disabled>Reset</button><div><button class="bl-btn bl-btn--secondary bl-btn--sm">Cancel</button><button class="bl-btn bl-btn--primary bl-btn--sm">Apply</button></div></div></div><span class="doc-cap">Context condition, rule off</span></div>
+          <div class="doc-cell" style="justify-items:stretch"><div class="bl-ed"><div class="bl-ed__head"><span class="bl-ritem__icon"><svg class="bl-icon"><use href="#i-order"/></svg></span><div><b>Total before checkout</b><small>Ordering · top to bottom</small></div><button class="bl-toggle" role="switch" aria-checked="true" aria-label="Total before checkout, rule on"></button></div>
+            <ol class="bl-order"><li><span>Order total</span><button class="bl-tile bl-tile--sm" aria-label="Move order total up" disabled><svg class="bl-icon"><use href="#i-up"/></svg></button><button class="bl-tile bl-tile--sm" aria-label="Move order total down"><svg class="bl-icon"><use href="#i-down"/></svg></button></li><li><span>Checkout button</span><button class="bl-tile bl-tile--sm" aria-label="Move checkout up"><svg class="bl-icon"><use href="#i-up"/></svg></button><button class="bl-tile bl-tile--sm" aria-label="Move checkout down" disabled><svg class="bl-icon"><use href="#i-down"/></svg></button></li></ol>
+            <div class="bl-ed__foot"><button class="bl-btn bl-btn--quiet bl-btn--sm" disabled>Reset</button><div><button class="bl-btn bl-btn--secondary bl-btn--sm">Cancel</button><button class="bl-btn bl-btn--primary bl-btn--sm">Apply</button></div></div></div><span class="doc-cap">Ordering</span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Suggestion and AI marker</h3><dl>
+        <dt>Purpose</dt><dd>Takes an intent in plain words, asks for a layout, and applies it only if every rule passes. Marks anything that came from the model.</dd>
+        <dt>Use</dt><dd>The marker stays on the layout and in history for as long as that layout exists.</dd>
+        <dt>Do not use</dt><dd>Violet or the spark for anything that is not model output.</dd>
+        <dt>Accessibility</dt><dd>The marker is the spark plus the words "AI-suggested". Results are announced. Loading can always be cancelled, by button or Escape.</dd>
+        <dt>Responsive</dt><dd>Not shown on phones.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <div class="doc-2">
+          <div class="bl-suggest"><label class="bl-field"><span class="bl-field__label">What should this layout do?</span><textarea class="bl-input" rows="2">Put the cheapest dishes first</textarea></label>
+            <div class="bl-suggest__foot"><span class="bl-field__help">7 of 10 suggestions left</span><button class="bl-btn bl-btn--primary"><svg class="bl-icon"><use href="#i-ai"/></svg>Suggest layout</button></div><span class="doc-cap">Idle</span></div>
+          <div class="bl-suggest"><label class="bl-field"><span class="bl-field__label">What should this layout do?</span><textarea class="bl-input" rows="2" disabled>Put the cheapest dishes first</textarea></label>
+            <div class="bl-suggest__foot"><span class="bl-suggest__busy"><span class="bl-spin"></span>Checking against 14 rules</span><button class="bl-btn bl-btn--secondary">Cancel</button></div><span class="doc-cap">Loading, with cancel</span></div>
+        </div>
+        <div class="doc-2">
+          <div class="doc-cell" style="justify-items:stretch"><div class="bl-msg bl-msg--success" role="status"><svg class="bl-icon"><use href="#i-pass"/></svg><div><b>Suggestion applied</b><p>All 14 rules pass.</p></div></div><span class="doc-cap">Applied</span></div>
+          <div class="doc-cell" style="justify-items:stretch"><div class="bl-msg bl-msg--ai" role="status"><svg class="bl-icon"><use href="#i-ai"/></svg><div><b>Repaired, then applied</b><p>One gap was moved onto the spacing scale before applying.</p><div class="bl-msg__refs"><span class="bl-ref">#dish-2</span></div></div></div><span class="doc-cap">Repaired then applied</span></div>
+          <div class="doc-cell" style="justify-items:stretch"><div class="bl-msg bl-msg--error" role="alert"><svg class="bl-icon"><use href="#i-fail"/></svg><div><b>Suggestion rejected</b><p>It breaks 2 rules. Your layout is unchanged.</p><div class="bl-msg__refs"><span class="bl-ref">one-primary-action</span><span class="bl-ref">order-before</span></div></div></div><span class="doc-cap">Rejected, with failing rules</span></div>
+          <div class="doc-cell" style="justify-items:stretch"><div class="bl-msg bl-msg--warn" role="alert"><svg class="bl-icon"><use href="#i-warn"/></svg><div><b>No answer after 20 seconds</b><p>Your layout is unchanged.</p></div><button class="bl-btn bl-btn--secondary bl-btn--sm">Try again</button></div><span class="doc-cap">Timeout or error</span></div>
+          <div class="doc-cell" style="justify-items:stretch"><div class="bl-msg bl-msg--info"><svg class="bl-icon"><use href="#i-info"/></svg><div><b>Suggestion limit reached</b><p>The shared limit resets tomorrow. You can carry on now with your own key.</p></div><button class="bl-btn bl-btn--secondary bl-btn--sm"><svg class="bl-icon"><use href="#i-key"/></svg>Use my key</button></div><span class="doc-cap">Cap reached, own-key option</span></div>
+          <div class="doc-cell" style="justify-items:stretch"><div class="bl-msg bl-msg--warn"><svg class="bl-icon"><use href="#i-warn"/></svg><div><b>Suggestions are unavailable</b><p>You can still edit by hand and check rules.</p></div></div><span class="doc-cap">Service unavailable</span></div>
+        </div>
+        <div class="doc-2">
+          <div class="doc-cell"><div class="doc-row"><span class="bl-lstate bl-lstate--applied"><svg class="bl-icon"><use href="#i-pass"/></svg>Applied</span><span class="bl-tag bl-tag--ai"><svg class="bl-icon"><use href="#i-ai"/></svg>AI-suggested</span></div><span class="doc-cap">Marker on the layout</span></div>
+          <div class="doc-cell" style="justify-items:stretch"><ul class="bl-history"><li class="is-current"><svg class="bl-icon" style="color:var(--color-ai)"><use href="#i-ai"/></svg><span>AI-suggested: cheapest first</span><time>14:32</time></li><li><svg class="bl-icon"><use href="#i-pointer"/></svg><span>Moved #dish-2</span><time>14:30</time></li><li><svg class="bl-icon"><use href="#i-net"/></svg><span>Network set to slow</span><time>14:28</time></li></ul><span class="doc-cap">Marker in history</span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Layout states</h3><dl>
+        <dt>Purpose</dt><dd>Makes it impossible to mistake a layout that is being considered for one that is applied.</dd>
+        <dt>Use</dt><dd>Only an applied layout is fully opaque with a solid edge. Everything else is dashed, dimmed and labelled.</dd>
+        <dt>Accessibility</dt><dd>Each state has its own word, icon and outline style, so it reads without colour.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <div class="bl-canvas doc-well" style="gap:var(--space-8)">
+          <div class="doc-cell"><div class="bl-artboard" data-state="proposed" style="width:110px;height:72px"></div><span class="bl-lstate bl-lstate--proposed"><svg class="bl-icon"><use href="#i-ai"/></svg>Proposed</span></div>
+          <div class="doc-cell"><div class="bl-artboard" data-state="validating" style="width:110px;height:72px"></div><span class="bl-lstate"><span class="bl-spin"></span>Validating</span></div>
+          <div class="doc-cell"><div class="bl-artboard" data-state="applied" style="width:110px;height:72px"></div><span class="bl-lstate bl-lstate--applied"><svg class="bl-icon"><use href="#i-pass"/></svg>Applied</span></div>
+          <div class="doc-cell"><div class="bl-artboard" data-state="rejected" style="width:110px;height:72px"></div><span class="bl-lstate bl-lstate--rejected"><svg class="bl-icon"><use href="#i-fail"/></svg>Rejected</span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Change note, messages and toasts</h3><dl>
+        <dt>Purpose</dt><dd>The change note says what adapted and why, naming the elements. Messages report results in place. Toasts report results of actions taken elsewhere.</dd>
+        <dt>Use</dt><dd>Change note on the canvas after a context change. Inline message next to the thing it concerns. Toast only when there is no natural place.</dd>
+        <dt>Do not use</dt><dd>A toast for anything the user must act on to continue (use a dialog or inline message).</dd>
+        <dt>Accessibility</dt><dd>Notes and info or success messages are <code class="bl-value">role="status"</code>; warnings and errors are <code class="bl-value">role="alert"</code>. Each kind has its own icon. Toasts stay until dismissed if they carry an action.</dd>
+        <dt>Responsive</dt><dd>The action wraps under the text in narrow panels. Toasts span the width on phones.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <div class="bl-msg bl-msg--info bl-note" role="status"><svg class="bl-icon"><use href="#i-info"/></svg><div><b>Adapted for a slow network</b><p>Three dish photos and the promo image became text. Rule <code class="bl-value">no-heavy-media</code> now applies.</p><div class="bl-msg__refs"><span class="bl-ref">#dish-1</span><span class="bl-ref">#dish-2</span><span class="bl-ref">#dish-3</span><span class="bl-ref">#promo</span></div></div><button class="bl-iconbtn" aria-label="Dismiss note" data-dismiss><svg class="bl-icon"><use href="#i-x"/></svg></button></div>
+        <span class="doc-cap">Change note: informational, with element references, dismissible</span>
+        <div class="doc-2">
+          <div class="bl-msg bl-msg--info" role="status"><svg class="bl-icon"><use href="#i-info"/></svg><div><b>Info</b><p>Rules were loaded from the sample project.</p></div></div>
+          <div class="bl-msg bl-msg--success" role="status"><svg class="bl-icon"><use href="#i-pass"/></svg><div><b>Success</b><p>Rule updated. All verdicts pass.</p></div><button class="bl-btn bl-btn--secondary bl-btn--sm">Undo</button></div>
+          <div class="bl-msg bl-msg--warn" role="alert"><svg class="bl-icon"><use href="#i-warn"/></svg><div><b>Warning</b><p>Two rules are turned off.</p></div><button class="bl-btn bl-btn--secondary bl-btn--sm">Review</button></div>
+          <div class="bl-msg bl-msg--error" role="alert"><svg class="bl-icon"><use href="#i-fail"/></svg><div><b>Error</b><p>The project file could not be read.</p></div></div>
+        </div>
+        <div class="doc-cell"><div class="bl-msg bl-toast" role="status"><svg class="bl-icon" style="color:var(--color-pass)"><use href="#i-pass"/></svg><div><b>Project exported</b><p>bricklaw-project.json is in your downloads.</p></div><button class="bl-iconbtn" aria-label="Dismiss" data-dismiss><svg class="bl-icon"><use href="#i-x"/></svg></button></div><span class="doc-cap">Toast: floats over the page, bottom right</span></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============================ PRIORITY C ============================ -->
+  <section id="c">
+    <div class="doc-eb"><b>06</b><span class="bl-label">Priority C · gesture set</span></div>
+    <h2>Hands on, <span>camera in plain sight</span></h2>
+
+    <article class="doc-c">
+      <div><h3>Gesture toggle and permission flow</h3><dl>
+        <dt>Purpose</dt><dd>Turns webcam gesture control on, and says exactly where the flow is at each step.</dd>
+        <dt>Use</dt><dd>Off by default. Nothing is requested or downloaded until the user turns it on.</dd>
+        <dt>Do not use</dt><dd>As the only way to do anything. Pointer and keyboard always work.</dd>
+        <dt>Accessibility</dt><dd>Every state is a sentence, not just an icon. Failures say what to do next. State changes are announced.</dd>
+        <dt>Responsive</dt><dd>Hidden on phones. Before the model has loaded the page looks and works exactly as it does with gestures off.</dd>
+      </dl></div>
+      <div class="doc-demo doc-2">
+        <div class="bl-gesture"><div class="bl-gesture__head"><b>Gesture mode</b><button class="bl-toggle" role="switch" aria-checked="false" aria-label="Gesture mode"></button></div><div class="bl-gesture__state"><svg class="bl-icon"><use href="#i-camoff"/></svg><div><b>Off</b>Uses your webcam. Video stays on this device.</div></div><span class="doc-cap">Off</span></div>
+        <div class="bl-gesture"><div class="bl-gesture__head"><b>Gesture mode</b><button class="bl-toggle" role="switch" aria-checked="true" aria-label="Gesture mode"></button></div><div class="bl-gesture__state"><span class="bl-spin"></span><div><b>Waiting for permission</b>Allow camera access in the browser prompt.</div></div><span class="doc-cap">Requesting permission</span></div>
+        <div class="bl-gesture"><div class="bl-gesture__head"><b>Gesture mode</b><button class="bl-toggle" role="switch" aria-checked="false" aria-label="Gesture mode"></button></div><div class="bl-gesture__state" role="alert"><svg class="bl-icon" style="color:var(--color-fail)"><use href="#i-fail"/></svg><div><b>Camera access was blocked</b>Allow the camera in your browser's site settings, then try again.</div><button class="bl-btn bl-btn--secondary bl-btn--sm">Try again</button></div><span class="doc-cap">Denied</span></div>
+        <div class="bl-gesture"><div class="bl-gesture__head"><b>Gesture mode</b><button class="bl-toggle" role="switch" aria-checked="false" disabled aria-label="Gesture mode"></button></div><div class="bl-gesture__state"><svg class="bl-icon"><use href="#i-camoff"/></svg><div><b>No camera found</b>Connect a webcam to use gestures. Pointer and keyboard work as usual.</div></div><span class="doc-cap">No camera</span></div>
+        <div class="bl-gesture"><div class="bl-gesture__head"><b>Gesture mode</b><button class="bl-toggle" role="switch" aria-checked="true" aria-label="Gesture mode"></button></div><div class="bl-gesture__state"><span class="bl-spin"></span><div><b>Loading hand tracking</b>2.1 of 3.4 MB<div class="bl-progress" style="--v:62%" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"></div></div></div><span class="doc-cap">Model loading</span></div>
+        <div class="bl-gesture"><div class="bl-gesture__head"><b>Gesture mode</b><button class="bl-toggle" role="switch" aria-checked="true" aria-label="Gesture mode"></button></div><div class="bl-gesture__state"><svg class="bl-icon" style="color:var(--color-pass)"><use href="#i-pass"/></svg><div><b>Tracking your hand</b>Pinch to grab. Spread to resize. Hold an open palm to ask for a suggestion.</div></div><span class="doc-cap">Tracking</span></div>
+        <div class="bl-gesture"><div class="bl-gesture__head"><b>Gesture mode</b><button class="bl-toggle" role="switch" aria-checked="true" aria-label="Gesture mode"></button></div><div class="bl-gesture__state" role="status"><svg class="bl-icon" style="color:var(--color-warn)"><use href="#i-warn"/></svg><div><b>Hand not in view</b>Raise one hand in front of the camera.</div></div><span class="doc-cap">Tracking lost</span></div>
+        <div class="bl-gesture"><div class="bl-gesture__head"><b>Gesture mode</b><button class="bl-toggle" role="switch" aria-checked="false" aria-label="Gesture mode"></button></div><div class="bl-gesture__state" role="alert"><svg class="bl-icon" style="color:var(--color-fail)"><use href="#i-fail"/></svg><div><b>Hand tracking could not start</b>The download did not finish. The camera has been turned off.</div><button class="bl-btn bl-btn--secondary bl-btn--sm">Try again</button></div><span class="doc-cap">Failed</span></div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Camera-active indicator</h3><dl>
+        <dt>Purpose</dt><dd>Says the camera is on for as long as it is on, and offers the way to turn it off.</dd>
+        <dt>Use</dt><dd>Pinned to the top left of the canvas. Never covered, never auto-hidden, the same colour in both themes.</dd>
+        <dt>Do not use</dt><dd>This pink pill shape for any other status.</dd>
+        <dt>Accessibility</dt><dd>Text plus dot, with an ink edge so it holds on any background. The pulse stops under reduced motion. Turning on and off is announced.</dd>
+      </dl></div>
+      <div class="doc-demo"><div class="bl-canvas doc-well"><span class="bl-cam" role="status">Camera on<button type="button">Turn off</button></span></div></div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Hand cursor</h3><dl>
+        <dt>Purpose</dt><dd>Shows where the tracked hand is and what it is doing.</dd>
+        <dt>Use</dt><dd>48px by default, 64px in gesture mode. A short label sits under it while grabbing, resizing or lost.</dd>
+        <dt>Do not use</dt><dd>As a replacement for the mouse pointer. It only appears while tracking.</dd>
+        <dt>Accessibility</dt><dd>Each state has a different outline, not just a different colour. The ink underlay keeps yellow visible over any content. The held-palm arc fills over 1.5 seconds and can be cancelled by lowering the hand.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <div class="doc-row">
+          <div class="doc-cell"><div class="doc-cur"><span class="bl-cursor"><svg><use href="#c-idle"/></svg></span></div><span class="doc-cap">Idle</span></div>
+          <div class="doc-cell"><div class="doc-cur"><span class="bl-cursor"><svg><use href="#c-hover"/></svg></span></div><span class="doc-cap">Over a target</span></div>
+          <div class="doc-cell"><div class="doc-cur"><span class="bl-cursor"><svg><use href="#c-grab"/></svg><span class="bl-cursor__label">Grab</span></span></div><span class="doc-cap">Grabbing</span></div>
+          <div class="doc-cell"><div class="doc-cur"><span class="bl-cursor"><svg><use href="#c-resize"/></svg><span class="bl-cursor__label">Resize</span></span></div><span class="doc-cap">Resizing</span></div>
+          <div class="doc-cell"><div class="doc-cur"><span class="bl-cursor"><svg><use href="#c-lost"/></svg><span class="bl-cursor__label">Lost</span></span></div><span class="doc-cap">Lost</span></div>
+          <div class="doc-cell"><div class="doc-cur"><span class="bl-cursor"><svg><use href="#c-hold"/></svg></span></div><span class="doc-cap">Palm held, progress</span></div>
+          <div class="doc-cell"><div class="doc-cur"><span class="bl-cursor bl-cursor--gesture"><svg><use href="#c-idle"/></svg></span></div><span class="doc-cap">Gesture size 64</span></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============================ PRIORITY D ============================ -->
+  <section id="d">
+    <div class="doc-eb"><b>07</b><span class="bl-label">Priority D · shell and the rest</span></div>
+    <h2>Shell, dialogs, <span>export and page states</span></h2>
+
+    <article class="doc-c">
+      <div><h3>App shell</h3><dl>
+        <dt>Purpose</dt><dd>Frames the canvas with the rules panel on the left and context plus verdicts on the right.</dd>
+        <dt>Use</dt><dd>The canvas always gets the leftover width and is the only dotted surface.</dd>
+        <dt>Accessibility</dt><dd>Each resizer is a focusable <code class="bl-value">separator</code>; arrow keys move it by 16px. Collapse buttons report <code class="bl-value">aria-expanded</code>. Works at 200% zoom by falling into the tablet layout.</dd>
+        <dt>Responsive</dt><dd>See the table. Both examples are live shells: resize the window, drag a divider, collapse a panel.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <table class="doc-t">
+          <tr><th>State</th><th>What changes</th></tr>
+          <tr><td>Default</td><td>Rules 300px, canvas fluid, verdicts 400px.</td></tr>
+          <tr><td>Panel collapsed</td><td>The panel becomes a 48px rail holding only its expand button.</td></tr>
+          <tr><td>Narrow width</td><td>Canvas on top at about half the viewport; rules and verdicts side by side below.</td></tr>
+          <tr><td>Phone reduced view</td><td>Context, then the layout, then verdicts. Rules, toolbar, selection and gestures are hidden, with a one-line notice.</td></tr>
+        </table>
+        <div class="doc-row"><a class="bl-btn bl-btn--secondary" href="examples/context-change.html">Open example 1</a><a class="bl-btn bl-btn--secondary" href="examples/rejected-edit.html">Open example 2</a></div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Dialog</h3><dl>
+        <dt>Purpose</dt><dd>Stops for a decision that cannot be undone: importing over the current project, or carrying on without storage.</dd>
+        <dt>Use</dt><dd>The safe choice is the default focus. The destructive button names the action.</dd>
+        <dt>Do not use</dt><dd>For anything Undo can reverse.</dd>
+        <dt>Accessibility</dt><dd><code class="bl-value">role="dialog"</code>, labelled by its title, focus trapped, Escape cancels, focus returns to the trigger.</dd>
+        <dt>Responsive</dt><dd>Maximum 440px wide; buttons wrap on phones.</dd>
+      </dl></div>
+      <div class="doc-demo doc-2">
+        <div class="doc-cell" style="justify-items:stretch"><div class="bl-dialog" role="dialog" aria-labelledby="d1" style="box-shadow:none;border:var(--border) solid var(--color-line)"><h3 id="d1">Storage is not available</h3><p>This browser is blocking storage, so your work will be lost when the tab closes. Export to keep it.</p><div class="bl-dialog__actions"><button class="bl-btn bl-btn--secondary">Continue anyway</button><button class="bl-btn bl-btn--primary">Export now</button></div></div><span class="doc-cap">Default</span></div>
+        <div class="doc-cell" style="justify-items:stretch"><div class="bl-dialog" role="alertdialog" aria-labelledby="d2" style="box-shadow:none;border:var(--border) solid var(--color-line)"><h3 id="d2">Replace this project?</h3><p>Importing <span class="bl-value">menu-rules.json</span> replaces your 14 rules and current layout. This cannot be undone.</p><div class="bl-dialog__actions"><button class="bl-btn bl-btn--secondary is-focus">Cancel</button><button class="bl-btn bl-btn--danger">Replace project</button></div></div><span class="doc-cap">Destructive confirmation</span></div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Export action and result</h3><dl>
+        <dt>Purpose</dt><dd>Saves the project as a file and says what to do with it next.</dd>
+        <dt>Accessibility</dt><dd>Progress and result are announced. Failure keeps the button in place with a retry.</dd>
+      </dl></div>
+      <div class="doc-demo doc-2">
+        <div class="doc-cell"><button class="bl-btn bl-btn--secondary"><svg class="bl-icon"><use href="#i-export"/></svg>Export</button><span class="doc-cap">Idle</span></div>
+        <div class="doc-cell"><button class="bl-btn bl-btn--secondary" aria-busy="true"><span class="bl-spin"></span>Exporting</button><span class="doc-cap">In progress</span></div>
+        <div class="doc-cell" style="justify-items:stretch"><div class="bl-msg bl-msg--success" role="status"><svg class="bl-icon"><use href="#i-pass"/></svg><div><b>Exported bricklaw-project.json</b><p>Next: add it to your repository and run the rule check in CI.</p></div></div><span class="doc-cap">Success, with next-step pointer</span></div>
+        <div class="doc-cell" style="justify-items:stretch"><div class="bl-msg bl-msg--error" role="alert"><svg class="bl-icon"><use href="#i-fail"/></svg><div><b>Export did not finish</b><p>The file could not be written.</p></div><button class="bl-btn bl-btn--secondary bl-btn--sm"><svg class="bl-icon"><use href="#i-retry"/></svg>Retry</button></div><span class="doc-cap">Failure, with retry</span></div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Page states and illustration</h3><dl>
+        <dt>Purpose</dt><dd>What the page shows before there is a layout, and when something outside the user's control has failed.</dd>
+        <dt>Use</dt><dd>Isometric plates only on the dark stage, one per state, with a plain title and one action at most.</dd>
+        <dt>Do not use</dt><dd>Illustrations inside panels or rows. They are for empty and whole-page states.</dd>
+        <dt>Accessibility</dt><dd>Illustrations are decorative and hidden from screen readers; the title and text carry the meaning. Skeleton shimmer stops under reduced motion.</dd>
+        <dt>Source</dt><dd>Plate construction from the isometric reference: thin outlined rounded plates, dark stacked layers, small solid motif, dashed for empty.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <div class="doc-2">
+          <div class="doc-cell" style="justify-items:stretch"><div class="bl-stage" style="background-image:none"><div class="bl-state"><div data-ill="loading"></div><b>Loading the first layout</b><p>The sample project is on its way.</p></div></div><span class="doc-cap">Loading first layout</span></div>
+          <div class="doc-cell" style="justify-items:stretch"><div class="bl-stage" style="background-image:none"><div class="bl-state"><div data-ill="error"></div><b>The sample did not load</b><p>Check your connection and try again.</p><button class="bl-btn bl-btn--primary"><svg class="bl-icon"><use href="#i-retry"/></svg>Retry</button></div></div><span class="doc-cap">Sample failed, with retry</span></div>
+        </div>
+        <div class="doc-cell" style="justify-items:stretch"><div class="bl-banner" role="status" style="border-radius:var(--radius-row)"><svg class="bl-icon"><use href="#i-warn"/></svg><span>Storage is unavailable in this browser. Export to keep your work.</span><button class="bl-btn bl-btn--secondary bl-btn--sm">Export</button></div><span class="doc-cap">Storage unavailable notice: a banner above the top bar</span></div>
+        <div class="doc-cell" style="justify-items:stretch"><div class="dc" style="width:260px;border:1px solid var(--dc-line)"><div class="bl-skel" style="height:20px;width:60%"></div><div class="bl-skel" style="height:72px"></div><div class="bl-skel" style="height:14px;width:80%"></div></div><span class="doc-cap">Skeleton on the artboard while the first layout loads</span></div>
+        <div class="bl-stage doc-ills" style="background-image:none">
+          <div><div data-ill="pass"></div><b>All rules pass</b><small>Success</small></div>
+          <div><div data-ill="empty"></div><b>No verdicts yet</b><small>Empty</small></div>
+          <div><div data-ill="reject"></div><b>Edit reverted</b><small>Snap-back</small></div>
+          <div><div data-ill="export"></div><b>Export ready</b><small>Export</small></div>
+          <div><div data-ill="loading"></div><b>Loading layout</b><small>First load</small></div>
+          <div><div data-ill="error"></div><b>Did not load</b><small>Failure</small></div>
+          <div><div data-ill="camera"></div><b>Tracking</b><small>Gesture on</small></div>
+          <div><div data-ill="nocam"></div><b>No camera</b><small>Gesture unavailable</small></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="doc-c">
+      <div><h3>Undo, redo, tooltip and shortcut hint</h3><dl>
+        <dt>Purpose</dt><dd>Undo and redo step through applied layouts. Tooltips name icon-only controls and teach the shortcut.</dd>
+        <dt>Accessibility</dt><dd>Unavailable is the disabled state plus the tooltip text. Tooltips appear on hover and on keyboard focus, and never hold information that is not available elsewhere.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <div class="doc-row" style="align-items:center">
+          <div class="doc-cell"><div class="doc-row"><button class="bl-iconbtn" aria-label="Undo"><svg class="bl-icon"><use href="#i-undo"/></svg></button><button class="bl-iconbtn" aria-label="Redo"><svg class="bl-icon"><use href="#i-redo"/></svg></button></div><span class="doc-cap">Available</span></div>
+          <div class="doc-cell"><div class="doc-row"><button class="bl-iconbtn" aria-label="Undo" disabled><svg class="bl-icon"><use href="#i-undo"/></svg></button><button class="bl-iconbtn" aria-label="Redo" disabled><svg class="bl-icon"><use href="#i-redo"/></svg></button></div><span class="doc-cap">Unavailable</span></div>
+          <div class="doc-cell"><span class="bl-tip" role="tooltip">Undo<span class="bl-kbd">Ctrl</span><span class="bl-kbd">Z</span></span><span class="doc-cap">Tooltip with shortcut</span></div>
+          <div class="doc-cell"><span class="bl-tip" role="tooltip">Nothing to redo</span><span class="doc-cap">Tooltip on an unavailable control</span></div>
+          <div class="doc-cell"><span><span class="bl-kbd">Shift</span> <span class="bl-kbd">→</span></span><span class="doc-cap">Shortcut hint</span></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============================ SAMPLE CATALOG ============================ -->
+  <section id="catalog">
+    <div class="doc-eb"><b>08</b><span class="bl-label">Sample catalog · the thing being checked</span></div>
+    <h2>A delivery app, <span>deliberately not ours</span></h2>
+    <article class="doc-c">
+      <div><h3>Six components, two variants</h3><dl>
+        <dt>Purpose</dt><dd>Gives the rules something to check, and shows a layout adapting to audience level and network tier.</dd>
+        <dt>How it differs</dt><dd>Cool blue-grey against warm paper. System font against Urbanist. 2px corners and 1px borders against 28px borderless cards.</dd>
+        <dt>Left column</dt><dd>Detailed and media-heavy: expert audience, fast network.</dd>
+        <dt>Right column</dt><dd>Simple and light: novice audience, slow network.</dd>
+        <dt>Payload</dt><dd>No images are loaded. A photo is a hatched block that states the weight it stands for.</dd>
+      </dl></div>
+      <div class="doc-demo">
+        <div class="doc-cat">
+          <div class="dc">
+            <div class="dc-head"><h4>Mama Titi's Kitchen</h4><div class="dc-head__meta"><span>4.7 rating</span><span>25–35 min</span><span>₦500 delivery</span><span>Nigerian</span></div></div>
+            <div class="dc-box dc-promo"><div class="dc-photo">64 KB</div><div><b>Free drink today</b><br><span class="dc-2">On orders above ₦5,000</span></div></div>
+            <div class="dc-box dc-dish"><div class="dc-photo">photo · 180 KB</div><b>Jollof rice, large</b><span class="dc-2">Smoky party-style rice with fried plantain</span><div class="dc-dish__foot"><b>₦3,200</b><span class="dc-btn dc-btn--ghost">Add</span></div></div>
+            <div class="dc-box dc-track"><b>Order on its way</b><ol><li class="done"><span>Confirmed</span><small>14:02</small></li><li class="done"><span>Cooking</span><small>14:10</small></li><li class="now"><span>Rider picked up</span><small>14:31</small></li><li><span>Delivered</span><small>about 14:50</small></li></ol></div>
+            <div class="dc-box dc-sum"><div class="dc-row"><span>Jollof rice, large × 1</span><span>₦3,200</span></div><div class="dc-row"><span>Suya wrap × 1</span><span>₦2,700</span></div><div class="dc-row dc-2"><span>Delivery</span><span>₦500</span></div><hr><div class="dc-row"><b>Total</b><b>₦6,400</b></div></div>
+            <div class="dc-box dc-pay"><div class="dc-row"><span class="dc-2">Pay with card ending 4411</span><b>₦6,400</b></div><span class="dc-btn">Place order</span><small>You can cancel within 2 minutes.</small></div>
+          </div>
+          <div class="dc">
+            <div class="dc-head"><h4>Mama Titi's Kitchen</h4><span class="dc-2">25–35 min</span></div>
+            <div class="dc-box dc-promo dc-promo--light"><b>Free drink today</b> <span class="dc-2">above ₦5,000</span></div>
+            <div class="dc-box dc-dish dc-dish--light"><div><b>Jollof rice, large</b><br><span class="dc-2">₦3,200</span></div><span class="dc-btn dc-btn--ghost">Add</span></div>
+            <div class="dc-box dc-track"><b>Rider picked up</b><br><span class="dc-2">Arrives about 14:50</span></div>
+            <div class="dc-box dc-sum"><div class="dc-row"><b>Total, 2 items</b><b>₦6,400</b></div></div>
+            <div class="dc-box dc-pay"><span class="dc-btn">Place order · ₦6,400</span></div>
+          </div>
+        </div>
+        <table class="doc-t">
+          <tr><th>Component</th><th>Detailed or media</th><th>Simple or light</th></tr>
+          <tr><td>Restaurant header</td><td>Name, rating, time, fee, cuisine</td><td>Name and time</td></tr>
+          <tr><td>Promo banner</td><td>Image and two lines</td><td>One dashed text line</td></tr>
+          <tr><td>Dish card</td><td>Photo, description, price, add</td><td>Name, price, add in one row</td></tr>
+          <tr><td>Delivery tracker</td><td>Four timed steps</td><td>Current status and arrival</td></tr>
+          <tr><td>Order summary</td><td>Line items, fee, total</td><td>Total only</td></tr>
+          <tr><td>Checkout bar</td><td>Payment method, total, button, note</td><td>Button with total</td></tr>
+        </table>
+      </div>
+    </article>
+  </section>
+</div>
+
+<script src="system.js"></script>
+<script>
+
+
+/* Motion demos */
+document.getElementById('ease-play').addEventListener('click',()=>document.querySelectorAll('.doc-ease').forEach(e=>e.classList.toggle('is-on')));
+document.querySelectorAll('[data-demo-busy]').forEach(b=>b.addEventListener('click',()=>{const [start,end]=b.dataset.demoBusy.split('|');BL.busy(b,true,start);setTimeout(()=>BL.busy(b,false,end),1600)}));
+document.querySelectorAll('[data-press-toggle]').forEach(b=>b.addEventListener('click',()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')));
+document.getElementById('demo-err').addEventListener('click',e=>{const i=document.getElementById('demo-intent'),f=i.closest('.bl-field');const on=i.getAttribute('aria-invalid')!=='true';
+  i.setAttribute('aria-invalid',on);e.target.textContent=on?'Clear error':'Show error';f.querySelector('.bl-field__error')?.remove();
+  if(on){f.insertAdjacentHTML('beforeend','<span class="bl-field__error" id="intent-err"><svg class="bl-icon"><use href="#i-fail"/></svg>Say what the layout is for.</span>');i.setAttribute('aria-describedby','intent-err')}else i.removeAttribute('aria-describedby')});
+document.getElementById('demo-toast').addEventListener('click',()=>{let host=document.querySelector('.bl-toasts');if(!host){host=document.createElement('div');host.className='bl-toasts';document.body.appendChild(host)}
+  host.insertAdjacentHTML('beforeend','<div class="bl-msg bl-toast" role="status"><svg class="bl-icon" style="color:var(--color-pass)"><use href="#i-pass"/></svg><div><b>Project exported</b><p>bricklaw-project.json is in your downloads.</p></div><button class="bl-iconbtn" aria-label="Dismiss" data-dismiss><svg class="bl-icon"><use href="#i-x"/></svg></button></div>')});
+/* Icon grid reads the sprite, so it always shows the real set. */
+document.getElementById('icons').innerHTML=[...document.querySelectorAll('symbol[id^="i-"]')].map(n=>`<div><svg class="bl-icon"><use href="#${n.id}"/></svg>${n.id.slice(2)}</div>`).join('');
+/* Colour swatches read live from the tokens, so this page cannot drift from tokens.css. */
+const TOK=[['Background','--color-bg'],['Surface','--color-surface'],['Surface raised','--color-surface-raised'],['Line','--color-line'],['Line strong','--color-line-strong'],
+['Text','--color-text'],['Text muted','--color-text-muted'],['Text ghost','--color-text-ghost'],['Accent','--color-accent'],['Accent as text','--color-accent-text'],
+['Pass','--color-pass'],['Pass background','--color-pass-bg'],['Fail','--color-fail'],['Fail background','--color-fail-bg'],['Warning','--color-warn'],['Warning background','--color-warn-bg'],
+['Info','--color-info'],['Info background','--color-info-bg'],['AI-suggested','--color-ai'],['AI background','--color-ai-bg'],['Focus ring','--color-focus'],['Floating panel','--color-float'],['Inset track','--color-inset'],['Emphasis tile','--color-emph'],['Active','--color-active'],
+['Canvas','--color-canvas'],['Selection','--color-select'],['Selection edge','--color-select-edge'],['Drag fill','--color-drag'],['Camera','--color-cam'],['Stage','--stage']];
+const sw=document.getElementById('sw');
+function swatches(){const cs=getComputedStyle(document.documentElement);
+  sw.innerHTML=TOK.map(([n,v])=>`<div><i style="background:var(${v})"></i>${n}<code>${v}</code><code>${cs.getPropertyValue(v).trim().replace('var(--color-accent)','#FFD12E').replace('var(--color-ink)','#0B0A0A')}</code></div>`).join('')}
+swatches();
+new MutationObserver(swatches).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>
+</body>
+</html>

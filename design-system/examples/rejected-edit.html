@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example 2: rejected edit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="../catalog.css">
+<style>
+/* Example wiring only: positions for the replayed gesture. */
+.ex-stage{display:grid;justify-items:center;align-content:start;padding:var(--space-24) var(--space-6);min-height:100%}
+.ex-move{transition:transform var(--dur-slow) var(--ease-out)}
+.ex-move.is-held{transform:translate(36px,22px);z-index:5}
+.ex-move.is-back{transition:transform var(--dur-snap) var(--ease-spring)}
+#ghost{inset:0;transform:translate(36px,22px);display:none}
+#hand{left:calc(100% - 20px);top:50%;transition:transform var(--dur-slow) var(--ease-out)}
+#hand.is-held{transform:translate(-50%,-50%) translate(36px,22px)}
+</style>
+</head>
+<body>
+<div class="bl-shell">
+  <header class="bl-bar">
+    <a class="bl-tile" href="../index.html" aria-label="Back to the library"><svg class="bl-icon"><use href="#i-left"/></svg></a>
+    <h1 class="bl-name bl-hide-phone" style="font-size:18px;line-height:1.25;margin-left:var(--space-2)">Mama Titi<br>menu</h1>
+    <span class="bl-bar__sp"></span>
+    <div class="bl-runpill"><button class="bl-runpill__go bl-hide-phone" id="replay" type="button"><svg class="bl-icon"><use href="#i-play"/></svg>Replay gesture</button><span class="bl-name bl-name--sm">8 rules</span><span class="bl-lstate bl-lstate--applied"><svg class="bl-icon"><use href="#i-pass"/></svg>Applied</span></div>
+    <span class="bl-bar__sp"></span>
+    <div class="bl-tilegroup"><button class="bl-tile" type="button" data-theme-toggle aria-label="Switch light or dark"><svg class="bl-icon"><use href="#i-sun"/></svg></button><button class="bl-tile bl-hide-phone" type="button" aria-label="Undo"><svg class="bl-icon"><use href="#i-undo"/></svg></button><button class="bl-tile bl-hide-phone" type="button" aria-label="Redo" disabled><svg class="bl-icon"><use href="#i-redo"/></svg></button></div>
+    <button class="bl-tile bl-tile--emph bl-hide-phone" type="button" aria-label="Export"><svg class="bl-icon"><use href="#i-export"/></svg></button>
+  </header>
+
+  <aside class="bl-panel bl-panel--left" aria-label="Rules">
+    <div class="bl-panel__head"><span class="bl-label">Rules</span><button class="bl-iconbtn" data-collapse="left" aria-expanded="true" aria-label="Collapse rules panel"><svg class="bl-icon"><use href="#i-panel"/></svg></button></div>
+    <ul class="bl-rlist" id="rules"></ul>
+  </aside>
+  <button class="bl-resizer" role="separator" aria-orientation="vertical" aria-label="Resize rules panel" data-side="left"></button>
+
+  <main class="bl-canvas" aria-label="Canvas">
+    <div class="bl-canvas__status"><span class="bl-cam" role="status">Camera on<button type="button">Turn off</button></span></div>
+    <div class="ex-stage">
+      <div class="bl-artboard" data-state="applied">
+        <div class="dc">
+          <div class="dc-head"><h4>Mama Titi's Kitchen</h4><span class="dc-2">25–35 min</span></div>
+          <div class="dc-dishes">
+            <div class="dc-box dc-dish dc-dish--light" data-id="dish-1"><div><b>Jollof rice, large</b><br><span class="dc-2">₦3,200</span></div><span class="dc-btn dc-btn--ghost">Add</span></div>
+            <div class="bl-el">
+              <span class="bl-ghost bl-ghost--bad" id="ghost"></span>
+              <div class="dc-box dc-dish dc-dish--light bl-el ex-move" data-id="dish-2" id="el" tabindex="0"><div><b>Suya wrap</b><br><span class="dc-2">₦2,700</span></div><span class="dc-btn dc-btn--ghost">Add</span>
+                <span class="bl-sel bl-sel--gesture" id="sel"><i></i><i></i><i></i><i></i><span class="bl-sel__chip" id="chip" hidden></span></span>
+                <span class="bl-cursor bl-cursor--gesture" id="hand"><svg><use id="handuse" href="#c-idle"/></svg><span class="bl-cursor__label" id="handlabel" hidden></span></span>
+              </div>
+            </div>
+            <div class="dc-box dc-dish dc-dish--light" data-id="dish-3"><div><b>Puff puff, 6</b><br><span class="dc-2">₦900</span></div><span class="dc-btn dc-btn--ghost">Add</span></div>
+          </div>
+          <div class="dc-box dc-sum" data-id="total"><div class="dc-row"><b>Total, 2 items</b><b>₦6,400</b></div></div>
+          <div class="dc-box dc-pay" data-id="checkout"><span class="dc-btn">Place order · ₦6,400</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="bl-toolbar"><button class="bl-iconbtn" aria-label="Select"><svg class="bl-icon"><use href="#i-pointer"/></svg></button><button class="bl-iconbtn" aria-pressed="true" aria-label="Gesture mode, on"><svg class="bl-icon"><use href="#i-hand"/></svg></button><i></i><button class="bl-iconbtn" aria-label="Undo"><svg class="bl-icon"><use href="#i-undo"/></svg></button><button class="bl-iconbtn" aria-label="Redo" disabled><svg class="bl-icon"><use href="#i-redo"/></svg></button><i></i><span>100%</span></div>
+  </main>
+
+  <button class="bl-resizer" role="separator" aria-orientation="vertical" aria-label="Resize verdicts panel" data-side="right"></button>
+  <aside class="bl-panel bl-panel--right" aria-label="Gesture mode and verdicts">
+    <div class="bl-panel__head"><span class="bl-label">Gesture mode</span><button class="bl-iconbtn" data-collapse="right" aria-expanded="true" aria-label="Collapse verdicts panel"><svg class="bl-icon"><use href="#i-panel"/></svg></button></div>
+    <section class="bl-gesture bl-hide-phone" aria-label="Gesture mode">
+      <div class="bl-gesture__head"><b>Gesture mode</b><button class="bl-toggle" role="switch" aria-checked="true" aria-label="Gesture mode"></button></div>
+      <div class="bl-gesture__state"><svg class="bl-icon" style="color:var(--color-pass)"><use href="#i-pass"/></svg><div><b>Tracking your hand</b>Pinch to grab. Spread to resize. Hold an open palm to ask for a suggestion.</div></div>
+    </section>
+    <section aria-label="Verdicts">
+      <div class="bl-hist bl-hist--compact" id="hist"><div class="bl-hist__track" role="list" aria-label="Check history" style="background:var(--color-surface-raised)"></div></div>
+      <div id="alert" aria-live="assertive"></div>
+      <div><div class="bl-verdicts__head"><span id="sumlabel">Rules passing</span><span class="bl-figure" id="sum"></span></div><div class="bl-ruler" id="ruler" role="img"></div></div>
+      <ul class="bl-verdicts" id="verdicts" aria-live="polite"></ul>
+    </section>
+    <div class="bl-msg bl-msg--info bl-only-phone" style="order:4;margin:var(--space-4)"><svg class="bl-icon"><use href="#i-info"/></svg><div><p>Rule editing, canvas editing and gestures are available on a larger screen.</p></div></div>
+  </aside>
+</div>
+
+<script src="../system.js"></script>
+<script src="example.js"></script>
+<script>
+renderRules(document.getElementById('rules'));
+const $=id=>document.getElementById(id),el=$('el'),sel=$('sel'),chip=$('chip'),hand=$('hand'),ghost=$('ghost');
+const rest=[['pass','one-primary-action','1 primary action in view, limit 1','#checkout'],['pass','required-part','Every dish has a price','#dish-1'],
+  ['pass','no-heavy-media','No photos on a slow network','canvas'],['pass','order-before','Total comes before checkout','#total'],
+  ['pass','allowed-radius','All corners are 2px','canvas'],['pass','tap-target-min','Smallest target is 32px','#dish-1'],['pass','one-promo','No promo in view, limit 1','canvas']];
+const cursor=(k,label)=>{$('handuse').setAttribute('href','#c-'+k);$('handlabel').hidden=!label;$('handlabel').textContent=label||''};
+const V=$('verdicts');
+
+function applied(){            /* before the gesture: the last valid layout */
+  el.className='dc-box dc-dish dc-dish--light bl-el ex-move';hand.classList.remove('is-held');ghost.style.display='none';
+  sel.className='bl-sel bl-sel--gesture';chip.hidden=true;cursor('hover');$('alert').innerHTML='';$('sumlabel').textContent='Rules passing';
+  renderVerdicts(V,[['pass','spacing-scale-only','All gaps are 16px','canvas'],...rest]);setSummary(8,8);
+  BL.hist($('hist'),'p s p a p s p p','<b>Check 8 · all 8 pass</b><small>14:30</small>')}
+function held(){               /* pinch and move */
+  el.classList.add('is-held');sel.className='bl-sel bl-sel--gesture bl-sel--dragging';
+  chip.hidden=false;chip.textContent='x 36 · y 22';cursor('grab','You · grab')}
+function checking(){           /* release: the edit is checked before it can apply */
+  cursor('idle');$('sumlabel').textContent='Checking the move';
+  renderVerdicts(V,[['checking','spacing-scale-only','Checking',''],...rest.map(r=>['checking',r[1],'Checking',''])])}
+function rejected(){           /* a rule says no: snap back, name the rule */
+  el.classList.remove('is-held');el.classList.add('is-back');hand.classList.add('is-held');ghost.style.display='block';
+  sel.className='bl-sel bl-sel--reverting';chip.hidden=false;chip.textContent='Reverted · spacing-scale-only';cursor('idle');
+  $('sumlabel').textContent='The attempted move';
+  $('alert').innerHTML=`<div class="bl-msg bl-msg--error" role="alert">${icon('fail')}<div><b>Move reverted</b><p>It broke <code class="bl-value">spacing-scale-only</code>. The applied layout is unchanged and still passes all 8 rules.</p></div></div>`;
+  renderVerdicts(V,[['fail','spacing-scale-only','Gap of 38px is not on the scale','#dish-2','Accepted: <code>4 8 12 16 24 32</code>. Got <code>38</code> between <code>#dish-1</code> and <code>#dish-2</code>. Nearest allowed: <code>32</code>.'],...rest]);
+  setSummary(7,8);
+  BL.hist($('hist'),'p s p a p s p p f','<b>Check 9 · move reverted</b><small>Spacing scale only failed</small>')}
+
+const quick=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('replay').onclick=()=>{applied();const t=quick?[0,0,0]:[500,1500,2100];
+  setTimeout(held,t[0]);setTimeout(checking,t[1]);setTimeout(rejected,t[2])};
+/* the same edit by keyboard: arrows move the selected element, Enter releases it */
+el.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){e.preventDefault();applied();held();sel.classList.add('bl-sel--kbd');cursor('idle')}
+  if(e.key==='Enter'&&el.classList.contains('is-held')){checking();setTimeout(rejected,quick?0:450)}
+  if(e.key==='Escape')applied()});
+rejected();   /* the page opens on the moment the rule said no */
+</script>
+</body>
+</html>

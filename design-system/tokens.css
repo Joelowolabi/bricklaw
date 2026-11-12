@@ -1,0 +1,209 @@
+/* ==========================================================================
+   Bricklaw design tokens (working name)
+   Source key in comments:
+     D   = dark AI image-generator dashboard (yellow accent, floating panels)
+     A   = orange canvas-tool case study      B = cream and yellow dashboard
+     C   = dark wellness dashboard            ISO = isometric plate illustrations
+     PROPOSAL = not taken from a reference; reason given
+   Themes: light is the default. Dark applies when the OS asks for it, or when
+   <html data-theme="dark"> is set. <html data-theme="light"> forces light.
+   ========================================================================== */
+
+:root{
+  /* ---- Typography ------------------------------------------------------ */
+  /* A, C: light geometric sans. PROPOSAL: Urbanist replaces proprietary Gilroy. */
+  --font-ui:"Urbanist",ui-sans-serif,system-ui,"Segoe UI",sans-serif;
+  /* One family only. Rule ids, parameters and values use Urbanist Medium, and
+     sit in fixed-width, right-aligned slots wherever they are compared, because
+     Urbanist has no equal-width figures. */
+  --font-value:var(--font-ui);
+
+  --text-display:300 clamp(44px,8vw,96px)/1 var(--font-ui);   /* A: thin display */
+  --text-h1:300 clamp(32px,5vw,56px)/1.04 var(--font-ui);     /* A */
+  --text-h2:400 28px/1.15 var(--font-ui);                     /* B */
+  --text-title:400 22px/1.3 var(--font-ui);
+  --text-body:400 16px/1.5 var(--font-ui);
+  --text-ui:400 14px/1.45 var(--font-ui);
+  --text-small:400 13px/1.4 var(--font-ui);
+  --text-caption:400 12px/1.35 var(--font-ui);
+  --text-label:500 12px/1.3 var(--font-ui);                   /* A: spaced caps label */
+  --text-name:500 17px/1.25 var(--font-ui);                   /* project and rule-set names */
+  --text-name-sm:500 14px/1.25 var(--font-ui);
+  --text-panel-title:400 18px/1.3 var(--font-ui);             /* D: floating panel title */
+  --text-figure:200 44px/1 var(--font-ui);                    /* B, C: thin numerals */
+  --text-value:500 13px/1.4 var(--font-value);
+  --text-value-sm:500 12px/1.35 var(--font-value);
+  --tracking-display:-.035em;
+  --tracking-label:.16em;
+  /* PROPOSAL: weights 200 and 300 are for 28px and larger only. Below that the
+     minimum is 400, so text survives scaled-down screen recordings. */
+
+  /* ---- Spacing: 4px base (PROPOSAL; A reads as an 8px rhythm) ---------- */
+  --space-0-5:2px; --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px;
+  --space-6:24px;  --space-8:32px; --space-12:48px; --space-16:64px; --space-24:96px;
+
+  /* ---- Sizing and targets ---------------------------------------------- */
+  --size-row-compact:32px;      /* PROPOSAL: verdict and rule rows */
+  --size-control-sm:32px;
+  --size-control:40px;          /* A: standard control height */
+  --size-target-min:24px;       /* WCAG 2.2 AA minimum pointer target */
+  --size-target-gesture:64px;   /* PROPOSAL: hand input is imprecise */
+  --size-tile:48px;            /* D: square icon tiles */
+  --size-tile-sm:32px;
+  --size-icon:16px;
+  --size-cursor:48px;
+  --size-cursor-gesture:64px;
+  --panel-left:300px;  --panel-left-min:240px;  --panel-left-max:440px;
+  --panel-right:400px; --panel-right-min:280px; --panel-right-max:480px;
+  --panel-rail:48px;            /* width of a collapsed panel */
+  --bar-height:56px;
+
+  /* ---- Radii (A: big soft cards and pills; scaled down for dense rows) -- */
+  /* One rule: every control on one line (button, field, dropdown, segmented
+     track, slider, tile) uses --radius-control. Small 32px controls use -sm.
+     Full pills are only for status: tags, layout state, camera, name pills, switches. */
+  --radius-xs:4px; --radius-row:8px; --radius-control:14px; --radius-control-sm:10px; --radius-tile:14px; --radius-in:16px;
+  --radius-card:24px; --radius-pill:999px;
+
+  /* ---- Borders and elevation ------------------------------------------- */
+  --border:1px; --border-strong:1.5px; --focus-width:2px; --focus-offset:2px;
+  /* A, B: surfaces separate by tone, not shadow. One shadow, for things that
+     float above the canvas (toolbar, toast, dialog, tooltip). PROPOSAL. */
+  --shadow-float:0 12px 32px rgba(11,10,10,.18),0 2px 6px rgba(11,10,10,.10);
+
+  /* ---- Motion ----------------------------------------------------------
+     Productive motion only: fast, functional, out of the way.
+     Durations follow a short non-linear scale (after Carbon's productive set);
+     nothing in the tool runs longer than --dur-snap. Exits run at 0.75x.
+     Easing: enter and interactive moves ease out (after Emil Kowalski's
+     guidance); elements that move across the screen ease in and out; exits
+     ease in; the snap-back uses a spring. Every component reads these tokens. */
+  --dur-instant:80ms;   /* press-down feedback */
+  --dur-fast:120ms;     /* hover, colour, border, opacity of small things */
+  --dur-base:200ms;     /* toggles, tab indicator, accordion, caret, verdict refresh */
+  --dur-slow:320ms;     /* dialog and toast entry, layout adapting on the canvas */
+  --dur-snap:480ms;     /* snap back of a reverted edit */
+  --dur-exit:calc(var(--dur-slow) * .75);   /* dialog and toast exit */
+  --ease-out:cubic-bezier(.23,1,.32,1);     /* enter, hover, press, most UI */
+  --ease-in-out:cubic-bezier(.65,0,.35,1);  /* things moving from A to B on screen */
+  --ease-exit:cubic-bezier(.4,0,1,1);       /* leaving the screen */
+  --ease-snap:cubic-bezier(.3,1.5,.5,1);    /* fallback for the spring below */
+  --ease-spring:var(--ease-snap);           /* replaced by a linear() spring where supported */
+  --press-scale:.97;        /* buttons and tiles while pressed */
+  --enter-scale:.96;        /* dialogs start here, never from 0 */
+  --enter-distance:8px;     /* toasts and dialogs rise this far */
+  /* Reduced-motion values are at the end of this file. */
+
+  /* ---- Layers ----------------------------------------------------------- */
+  --z-canvas:1; --z-select:10; --z-cursor:20; --z-float:30; --z-toast:40; --z-dialog:50;
+
+  /* ---- Breakpoints (reference only; media queries cannot read tokens) ---
+     desktop  >= 1100px  three resizable panels
+     tablet   700-1099px canvas on top, panels as tabs below
+     phone    <  700px   reduced view: context, layout, verdicts. No editing. */
+
+  /* ---- Colour: fixed across themes -------------------------------------- */
+  --color-accent:#FFD12E;            /* D: signal yellow */
+  --color-accent-hover:#FFDB57;
+  --color-accent-press:#F2C200;
+  --color-on-accent:#0B0A0A;         /* yellow never carries light text */
+  --color-ink:#0B0A0A;               /* outline that keeps yellow visible on any background */
+  --color-cam:#FF6F91;               /* C: pink. Camera indicator, same in both themes */
+  --color-on-cam:#22040C;
+
+  /* The stage is dark in both themes. ISO illustrations and floating tools sit on it. */
+  --stage:#0E0E0E; --stage-line:#2A2A2A; --stage-text:#F5F5F5; --stage-text-muted:#9A9A9A;
+  --stage-glow:radial-gradient(70% 90% at 92% 105%,#5C4508 0%,#241B03 34%,transparent 68%); /* A's glow card, in yellow */
+  --iso-line:#FFD12E; --iso-line-bright:#FFE27A; --iso-side:#1F1802; --iso-top:#2E2404; --iso-hole:#120E01;
+  --iso-motif-top:#FFE680; --iso-motif-right:#B38F0F; --iso-motif-left:#FFD12E;
+  --iso-under-fill:#121114; --iso-under-line:#47434C; --iso-dash:#5C5861;
+
+  /* Sample catalog: deliberately cool, square and bordered. See catalog.css. */
+
+  /* ---- Colour: light theme (A's paper, B's cream) ----------------------- */
+  --color-bg:#F2F2F2;                     /* Axis: neutral grey, not cream */
+  --color-surface:#FFFFFF;
+  --color-surface-raised:#F4F4F4;
+  --color-float:rgba(255,255,255,.94);   /* D: floating panels over the canvas */
+  --color-inset:#EBEBEB;                 /* D: slider tracks and recessed fields */
+  --color-seg-on:#FFFFFF;                /* D: the chosen half of a segmented track */
+  --color-emph:#111111; --color-on-emph:#FFFFFF;
+  --color-active:#111111; --color-on-active:#FFFFFF;   /* Axis: black marks what is active */   /* D: the single highest-emphasis tile (white in dark) */
+  --color-line:#E4E4E4;
+  --color-line-strong:#8C8C8C;       /* 3:1 on surface, for control borders */
+  --color-text:#111111;
+  --color-text-muted:#646464;        /* 4.5:1 or better on bg and surface */
+  --color-text-ghost:#8C8C8C;        /* 3:1, second tone of display headings only */
+  --color-accent-text:#7A5A00;       /* yellow as text on light surfaces, 6.4:1 */
+  --color-pass:#0F7A4D;  --color-pass-bg:#E3F5EC;   /* mint, kept apart from the yellow accent */
+  --color-fail:#C4204F;  --color-fail-bg:#FCE9EE;  --color-on-fail:#FFFFFF;   /* C: pink */
+  --color-warn:#9A4A00;  --color-warn-bg:#FFEBD9;   /* orange: yellow now belongs to the accent */
+  --color-info:#2F5D8C;  --color-info-bg:#E8F0F8;   /* PROPOSAL */
+  --color-ai:#5B45C9;    --color-ai-bg:#ECE8FB;     /* ISO: violet */
+  --color-focus:#111111;
+  --color-canvas:#EAEAEA; --color-canvas-dot:#CFCFCF;                 /* A: dotted canvas */
+  --color-select:var(--color-accent); --color-select-edge:var(--color-ink);
+  --color-drag:rgba(255,209,46,.24);
+  --color-scrim:rgba(0,0,0,.5);
+}
+
+/* ---- Colour: dark theme (C and D: neutral near-black) ---------------------------------- */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --color-bg:#0E0E0E; --color-surface:#1F1F1F; --color-surface-raised:#2B2B2B;
+    --color-float:rgba(31,31,31,.92); --color-inset:#141414; --color-seg-on:#0E0E0E;
+    --color-line:#333333; --color-line-strong:#6B6B6B;
+    --color-text:#F5F5F5; --color-text-muted:#9A9A9A; --color-text-ghost:#6E6E6E;
+    --color-emph:#F5F5F5; --color-on-emph:#0E0E0E; --color-active:#F5F5F5; --color-on-active:#0E0E0E;
+    --color-accent-text:#FFD12E;
+    --color-pass:#4FE0A0; --color-pass-bg:#0E2A1E;
+    --color-fail:#FF6F91; --color-fail-bg:#2B1219; --color-on-fail:#22040C;
+    --color-warn:#FF9F43; --color-warn-bg:#2B1A08;
+    --color-info:#8FBCEB; --color-info-bg:#101E2C;
+    --color-ai:#B9A6FF;   --color-ai-bg:#1C1733;
+    --color-focus:#FFD12E;
+    --color-canvas:#0A0A0A; --color-canvas-dot:#262626;
+    --color-scrim:rgba(0,0,0,.6);
+    --shadow-float:0 12px 32px rgba(0,0,0,.5),0 0 0 1px #333333;
+  }
+}
+:root[data-theme=dark]{
+  --color-bg:#0E0E0E; --color-surface:#1F1F1F; --color-surface-raised:#2B2B2B;
+  --color-float:rgba(31,31,31,.92); --color-inset:#141414; --color-seg-on:#0E0E0E;
+  --color-line:#333333; --color-line-strong:#6B6B6B;
+  --color-text:#F5F5F5; --color-text-muted:#9A9A9A; --color-text-ghost:#6E6E6E;
+  --color-emph:#F5F5F5; --color-on-emph:#0E0E0E; --color-active:#F5F5F5; --color-on-active:#0E0E0E;
+  --color-accent-text:#FFD12E;
+  --color-pass:#4FE0A0; --color-pass-bg:#0E2A1E;
+  --color-fail:#FF6F91; --color-fail-bg:#2B1219; --color-on-fail:#22040C;
+  --color-warn:#FF9F43; --color-warn-bg:#2B1A08;
+  --color-info:#8FBCEB; --color-info-bg:#101E2C;
+  --color-ai:#B9A6FF;   --color-ai-bg:#1C1733;
+  --color-focus:#FFD12E;
+  --color-canvas:#0A0A0A; --color-canvas-dot:#262626;
+  --color-scrim:rgba(0,0,0,.6);
+  --shadow-float:0 12px 32px rgba(0,0,0,.5),0 0 0 1px #333333;
+}
+
+/* Spring for the snap-back, as a linear() curve (Chrome/Edge 113, Firefox 112,
+   Safari 17.2). Older browsers keep the cubic-bezier fallback above. */
+@supports (transition-timing-function:linear(0, 1)){
+  :root{--ease-spring:linear(0, .009, .035 2.1%, .141 4.4%, .281 6.7%, .723 12.9%, .938 16.7%, 1.017 19.4%, 1.077, 1.121 24.6%, 1.149 27.1%, 1.159 29.6%, 1.151 32.2%, 1.112 37.1%, 1.012 47.5%, .989 52.7%, .981 56.5%, .984 62.1%, 1.002 77%, 1.003 87.3%, 1)}
+}
+
+/* ---- Reduced motion --------------------------------------------------------
+   Movement is removed; feedback is kept. Colour, border and opacity changes
+   still happen (at --dur-fast or --dur-base), because they carry state and do
+   not move anything. Specifically:
+     press scale, dialog scale and rise -> none (fade only)
+     tab indicator, switch knob, accordion height, caret -> jump to the end state
+     snap back    -> no travel; the fail outline and the rule label stay visible
+     layout adapt -> instant; the change note carries the meaning
+     spinner      -> static dotted ring, text says what is happening
+     camera dot, skeleton shimmer -> static
+   Component rules for this live at the end of components.css.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion:reduce){
+  :root{--dur-slow:var(--dur-fast);--dur-snap:.01ms;--dur-exit:var(--dur-fast);
+    --press-scale:1;--enter-scale:1;--enter-distance:0px;--ease-spring:var(--ease-out)}
+}

@@ -1,0 +1,41 @@
+# Bricklaw (working name)
+
+An open-source rule layer and browser playground for generated interfaces. Write the rules a layout must obey; every layout, whether resolved by code, suggested by AI or edited by hand, is checked before it is applied.
+
+## What is here
+
+| Folder | What it is | Status |
+|---|---|---|
+| `packages/core` | `@bricklaw/core`: rule format, validator, deterministic resolver, the single `apply()` gate, CLI. Zero dependencies | MS-1 done |
+| `apps/playground` | The hosted playground: context controls, verdicts, rule editing, undo, local saving | MS-2 done |
+| `design-system` | Tokens, components, micro-interactions, sample catalog, examples, `CHECKLIST.md` | Done |
+| `docs/spikes` | Time-boxed spike write-ups (S-4 json-render) | S-4 desk research done |
+| `BRD.md` · `PRD.md` · `TRD.md` · `handoff.md` | Business, product and technical requirements | Reference |
+
+## Run it
+
+```bash
+npm install
+npm run dev          # playground at http://localhost:5173
+npm test             # core and playground tests
+npm run build        # builds core and the playground
+```
+
+Command line, after `npm run build`:
+
+```bash
+node packages/core/dist/cli.js validate packages/core/fixtures/mama-titi.json --network slow
+```
+
+## Milestones (TRD §8)
+
+- [x] MS-1 Core validator: five rule types, CLI, 41 tests, validation 0.2 ms median for 50 elements × 20 rules
+- [x] MS-2 Playground with resolver and context: context change, change note, verdicts, rule editing, undo/redo, local saving, 15 tests
+- [ ] MS-3 Manual editing and export
+- [ ] MS-4 AI suggestions
+- [ ] MS-5 Gesture mode
+- [ ] MS-6 Launch readiness
+
+## Open decisions
+
+Name and domain, analytics tool (OD-5), LLM provider (OD-4), font self-hosting. Events are queued in memory (`window.__bricklawEvents`) until an analytics tool is chosen.

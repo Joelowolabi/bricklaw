@@ -1,0 +1,45 @@
+/* Playground-only layout. Everything visual comes from the design system;
+   this file only places things and uses tokens. */
+.pg-brand{display:flex;align-items:center;gap:var(--space-2);padding-left:var(--space-2)}
+.pg-mark{width:22px;height:14px;border-radius:3px;background:var(--color-accent);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),0 0 0 1px var(--color-ink)}
+.pg-tag{font:var(--text-caption);color:var(--color-text-muted)}
+.pg-help{margin:0;font:var(--text-small);color:var(--color-text-muted)}
+
+.pg-stage{display:grid;justify-items:center;align-content:start;gap:var(--space-4);min-height:100%;padding:var(--space-4) var(--space-6) var(--space-24)}
+.pg-board{display:grid;justify-items:center;width:100%}
+.pg-note:empty{display:none}
+.pg-state{width:min(420px,100%);border-radius:var(--radius-card);background-image:none}
+.bl-artboard{transition:outline-color var(--dur-slow) var(--ease-in-out),opacity var(--dur-slow) var(--ease-in-out)}
+.bl-artboard[data-state=rejected]{opacity:1}
+.pg-bad{outline:2px dashed var(--color-fail);outline-offset:2px}
+
+.pg-note{width:min(440px,100%)}
+.pg-note__card p{margin:0}
+.pg-note__actions{display:flex;gap:var(--space-2);margin-top:var(--space-3);flex-wrap:wrap}
+
+.bl-ritem .pg-rule-open{display:block;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.bl-ritem .pg-rule-open:hover b{text-decoration:underline;text-underline-offset:3px}
+.pg-ed-wrap{list-style:none}
+.pg-ed{background:var(--color-surface-raised);margin:var(--space-1) 0 var(--space-2)}
+.pg-ed .bl-ed__row{grid-template-columns:96px minmax(0,1fr)}
+.pg-ed .bl-ed__err{margin-left:calc(96px + var(--space-3))}
+.pg-ed .bl-ed__head .bl-ritem__icon{background:var(--color-surface)}
+.pg-ed .bl-order li{background:var(--color-surface)}
+.pg-ed .bl-numfield .bl-input{width:72px}
+.pg-ed .bl-scale{gap:var(--space-1)}
+.pg-ed .bl-scale button{min-width:0}
+.bl-panel--left{overflow-x:hidden}
+
+.bl-runpill__go.pg-attn{box-shadow:0 0 0 2px var(--color-surface),0 0 0 4px var(--color-accent)}
+.pg-metric{background:var(--color-surface-raised)}
+.pg-detect:empty{display:none}
+.pg-detect{margin-top:var(--space-2)}
+.bl-verdict__detail .bl-ref{margin-left:var(--space-1)}
+button.bl-ref{font:var(--text-value-sm)}
+
+@media (max-width:699px){
+  .pg-stage{padding:var(--space-6) var(--space-3) var(--space-12)}
+  .pg-note{width:100%}
+}
+
+.bl-panel h2.bl-label{margin:0}

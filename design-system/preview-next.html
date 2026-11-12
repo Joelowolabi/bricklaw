@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en" data-radius="a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bricklaw: next look preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Self-contained preview of the proposed changes. Nothing here touches the live system yet. */
+:root{
+  --font:"Urbanist",ui-sans-serif,system-ui,"Segoe UI",sans-serif;
+  --accent:#FFD12E;--on-accent:#0B0A0A;--ink:#0B0A0A;
+  --r-card:24px;--r-ctl:14px;--r-tile:14px;--r-area:14px;
+  /* light: neutral greys (Axis balance) */
+  --bg:#F2F2F2;--surface:#FFFFFF;--raised:#F4F4F4;--inset:#EBEBEB;--line:#E4E4E4;--line-strong:#8C8C8C;
+  --text:#111111;--muted:#6B6B6B;--ghost:#8C8C8C;
+  --active:#111111;--on-active:#FFFFFF;
+  --pass:#0F7A4D;--fail:#C4204F;--fail-bg:#FCE9EE;--ai:#5B45C9;--warn:#9A4A00;
+  --canvas:#EAEAEA;--dot:#CFCFCF;--focus:#111111;
+}
+:root[data-radius=b]{--r-ctl:999px;--r-tile:999px;--r-area:24px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0E0E0E;--surface:#1F1F1F;--raised:#2B2B2B;--inset:#141414;--line:#333333;--line-strong:#6B6B6B;
+  --text:#F5F5F5;--muted:#9A9A9A;--ghost:#6E6E6E;--active:#F5F5F5;--on-active:#0E0E0E;
+  --pass:#4FE0A0;--fail:#FF6F91;--fail-bg:#2B1219;--ai:#B9A6FF;--warn:#FF9F43;--canvas:#0A0A0A;--dot:#262626;--focus:#FFD12E}}
+:root[data-theme=dark]{
+  --bg:#0E0E0E;--surface:#1F1F1F;--raised:#2B2B2B;--inset:#141414;--line:#333333;--line-strong:#6B6B6B;
+  --text:#F5F5F5;--muted:#9A9A9A;--ghost:#6E6E6E;--active:#F5F5F5;--on-active:#0E0E0E;
+  --pass:#4FE0A0;--fail:#FF6F91;--fail-bg:#2B1219;--ai:#B9A6FF;--warn:#FF9F43;--canvas:#0A0A0A;--dot:#262626;--focus:#FFD12E}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.45 var(--font);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+button{font:inherit;color:inherit}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.page{max-width:1240px;margin:0 auto;padding:var(--g,24px) 16px 96px}
+
+/* preview controls (not part of the design) */
+.pv{position:sticky;top:12px;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:0 auto 32px;width:max-content;max-width:100%;padding:6px;border-radius:999px;background:#111;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:13px}
+.pv span{padding:0 6px 0 10px;color:#aaa}
+.pv button{height:32px;padding:0 14px;border-radius:999px;border:0;background:#2a2a2a;color:#fff;cursor:pointer}
+.pv button[aria-pressed=true]{background:var(--accent);color:var(--ink)}
+
+h1{font:300 clamp(36px,6vw,64px)/1 var(--font);letter-spacing:-.035em;margin:0 0 8px}
+h1 span,h2 span{color:var(--ghost)}
+h2{font:300 clamp(26px,3.4vw,38px)/1.1 var(--font);letter-spacing:-.03em;margin:72px 0 6px}
+.note{color:var(--muted);margin:0 0 20px;max-width:70ch}
+.note b{color:var(--text);font-weight:500}
+
+/* shared controls */
+.card{background:var(--surface);border-radius:var(--r-card);padding:20px;min-width:0}
+.tile{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border-radius:var(--r-tile);border:0;background:var(--raised);cursor:pointer}
+.tile:hover{background:var(--line)}
+.tile.sm{width:32px;height:32px;border-radius:min(var(--r-tile),10px)}
+:root[data-radius=b] .tile.sm{border-radius:999px}
+.tile.emph{background:var(--active);color:var(--on-active)}
+.tile[aria-pressed=true]{background:var(--active);color:var(--on-active)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:var(--r-ctl);border:1px solid transparent;background:var(--raised);cursor:pointer;font-weight:500;white-space:nowrap}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:transparent;color:var(--muted)}
+.btn.sm{height:36px;padding:0 14px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.input{height:44px;width:100%;padding:0 14px;border-radius:var(--r-ctl);border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font:inherit}
+textarea.input{height:auto;padding:12px 14px;border-radius:var(--r-area);resize:none}
+.select{position:relative}
+.select select{appearance:none;width:100%;height:44px;padding:0 36px 0 14px;border-radius:var(--r-ctl);border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font:inherit}
+.select .ic{position:absolute;right:12px;top:14px;pointer-events:none}
+.seg{display:flex;padding:4px;gap:2px;border-radius:var(--r-ctl);background:var(--raised)}
+.seg button{flex:1;height:36px;border:0;background:transparent;border-radius:calc(var(--r-ctl) - 4px);color:var(--muted);cursor:pointer;padding:0 12px}
+:root[data-radius=b] .seg button{border-radius:999px}
+.seg button[aria-checked=true]{background:var(--active);color:var(--on-active);font-weight:500}
+.switch{position:relative;width:40px;height:24px;flex:none;border-radius:999px;border:1px solid var(--line-strong);background:var(--raised);cursor:pointer;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .2s}
+.switch[aria-checked=true]{background:var(--active);border-color:var(--active)}
+.switch[aria-checked=true]::after{transform:translateX(16px);background:var(--on-active)}
+.ref{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;background:var(--raised);color:var(--text);font-size:12px;font-weight:500;white-space:nowrap}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;letter-spacing:.06em}
+.tag.pass{color:var(--pass)}.tag.fail{color:var(--fail)}
+
+/* bar */
+.bar{display:flex;align-items:center;gap:8px;padding:12px;border-radius:var(--r-card);background:var(--canvas);background-image:radial-gradient(var(--dot) 1px,transparent 1.3px);background-size:16px 16px}
+.bar .name{font:500 17px/1.2 var(--font);margin:0 8px}
+.bar .name small{display:block;font:400 13px var(--font);color:var(--muted)}
+.sp{flex:1}
+.run{display:inline-flex;align-items:center;gap:10px;padding:4px 12px 4px 4px;border-radius:calc(var(--r-tile) + 4px);background:var(--surface)}
+:root[data-radius=b] .run{border-radius:999px}
+.run .btn{height:40px}
+.run b{font-weight:500}
+.state{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 8px;border-radius:999px;background:var(--active);color:var(--on-active);font-size:12px;font-weight:500}
+.group{display:inline-flex;gap:4px;padding:4px;border-radius:calc(var(--r-tile) + 4px);background:var(--surface)}
+:root[data-radius=b] .group{border-radius:999px}
+
+/* radius comparison strip */
+.strip{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.strip>*{flex:none}
+
+/* history strip */
+.hist{display:flex;align-items:center;gap:12px}
+.hist__track{position:relative;flex:1;display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 24px;border-radius:999px;background:var(--surface);overflow:hidden}
+.hist__track svg{width:10px;height:10px;flex:none}
+.hist__now{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;padding:6px 26px;border-radius:999px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(0,0,0,.08);white-space:nowrap}
+.hist__now b{font:500 16px/1.2 var(--font)}
+.hist__now small{color:var(--muted);font-size:12px}
+.hist__now::before{content:"";position:absolute;top:-1px;width:6px;height:6px;border-radius:50%;background:var(--fail)}
+.hist__legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:10px}
+.hist__legend span{display:inline-flex;align-items:center;gap:6px}
+.hist__legend svg{width:10px;height:10px}
+
+/* metric cards */
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.m{display:grid;gap:8px;align-content:start;position:relative}
+.m__head{display:flex;justify-content:space-between;align-items:flex-start}
+.m__label{color:var(--muted);font-size:14px}
+.m__big{font:300 44px/1 var(--font);letter-spacing:-.03em}
+.m__big small{font:400 15px var(--font);color:var(--muted);letter-spacing:0;margin-left:4px}
+.m__sub{color:var(--muted);font-size:13px}
+.spark{display:flex;align-items:flex-end;gap:3px;height:56px;margin-top:6px}
+.spark i{flex:1;background:var(--line-strong);border-radius:2px;opacity:.55}
+.spark i.f{background:var(--fail);opacity:1}
+.spark i.now{opacity:1;background:repeating-linear-gradient(135deg,var(--text) 0 2px,transparent 2px 5px);outline:1.5px solid var(--text);outline-offset:-1.5px;position:relative}
+.spark i.now::after{content:"Now";position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--accent);color:var(--ink);font:600 10px/1 var(--font);padding:3px 5px;border-radius:4px}
+.gauge{display:grid;justify-items:center}
+.gauge svg{width:100%;max-width:220px;height:auto;overflow:visible}
+
+/* rules list (Axis style) */
+.rl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.rl-bar .seg{flex:0 1 300px}
+.rlist{display:grid;gap:4px}
+.ritem{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto 32px;gap:12px;align-items:center;padding:8px 8px 8px 8px;border-radius:calc(var(--r-tile) + 4px);background:var(--surface);cursor:pointer;border:0;text-align:left;width:100%}
+:root[data-radius=b] .ritem{border-radius:28px}
+.ritem:hover{background:var(--raised)}
+.ritem .tile{pointer-events:none;background:var(--raised)}
+.ritem b{display:block;font-weight:500}
+.ritem small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ritem.is-fail{box-shadow:inset 3px 0 0 var(--fail)}
+.ritem.is-off b{color:var(--muted);text-decoration:line-through}
+
+/* rule editor cards */
+.editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.ed{display:grid;gap:16px}
+.ed__head{display:flex;align-items:flex-start;gap:12px}
+.ed__head div{flex:1;min-width:0}
+.ed__head b{display:block;font:500 16px/1.3 var(--font)}
+.ed__head small{display:block;color:var(--muted);font-size:13px}
+.ed__row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;min-height:44px}
+.ed__row>label,.ed__row>span{color:var(--muted);font-size:14px}
+.ed__err{display:flex;gap:6px;align-items:center;color:var(--fail);font-size:13px;margin:-8px 0 0 132px}
+.ed__foot{display:flex;justify-content:space-between;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.ed__foot div{display:flex;gap:8px}
+.range{position:relative;display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 14px;border-radius:var(--r-ctl);background:var(--raised);color:var(--muted);font-size:13px;isolation:isolate;--v:30%;overflow:hidden}
+.range::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:var(--inset);z-index:-1;border-radius:inherit}
+.range::after{content:"";position:absolute;top:50%;left:calc(var(--v) - 16px);width:5px;height:14px;transform:translateY(-50%);border-left:2px solid var(--text);border-right:2px solid var(--text)}
+.range output{color:var(--text);font-weight:600;font-size:15px}
+.range input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.range:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.range.bad{box-shadow:inset 0 0 0 1.5px var(--fail)}
+.scale{display:flex;align-items:flex-end;gap:6px;padding:4px 0 0}
+.scale button{display:grid;justify-items:center;gap:6px;border:0;background:transparent;padding:0;cursor:pointer;min-width:24px;flex:1}
+.scale i{display:block;width:100%;max-width:26px;border-radius:5px;border:1.5px dashed var(--line-strong);background:transparent}
+.scale button[aria-pressed=true] i{border:0;background:var(--active)}
+.scale span{font-size:12px;color:var(--muted)}
+.scale button[aria-pressed=true] span{color:var(--text);font-weight:600}
+.scale-sum{font-size:13px;color:var(--muted)}
+.scale-sum b{color:var(--text);font-weight:500}
+.order{display:grid;gap:4px;list-style:none;margin:0;padding:0;counter-reset:o}
+.order li{counter-increment:o;display:flex;align-items:center;gap:10px;height:48px;padding:0 6px 0 14px;border-radius:var(--r-ctl);background:var(--raised)}
+.order li::before{content:counter(o);color:var(--muted);font-size:13px;width:10px}
+.order li span{flex:1;font-weight:500}
+
+@media (max-width:900px){.metrics,.editors{grid-template-columns:1fr}.hist__track{padding:0 16px}.ed__row{grid-template-columns:1fr}.ed__err{margin-left:0}}
+@media (max-width:640px){.bar{flex-wrap:wrap}.bar .sp{display:none}.run{order:5;width:100%}.ritem{grid-template-columns:44px minmax(0,1fr) 32px}.ritem .ref,.ritem .switch{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-left" viewBox="0 0 16 16"><path d="M10 4L6 8l4 4"/></symbol>
+  <symbol id="i-right" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.5v9l7-4.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pass" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.2l2 2 4-4.4"/></symbol>
+  <symbol id="i-fail" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 5.5l5 5m0-5l-5 5" stroke="var(--surface)"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5.5 3.5l-3 3 3 3M2.5 6.5h7a3.5 3.5 0 010 7H8"/></symbol>
+  <symbol id="i-export" viewBox="0 0 16 16"><path d="M8 10V2.5M5 5.5l3-3 3 3M3 10v3.5h10V10"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M5 11l6-6M6 5h5v5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-down" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 16 16"><path d="M4 10l4-4 4 4"/></symbol>
+  <symbol id="i-count" viewBox="0 0 16 16"><path d="M3 4h10M3 8h6M3 12h3"/></symbol>
+  <symbol id="i-part" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M2.5 7h11"/></symbol>
+  <symbol id="i-values" viewBox="0 0 16 16"><path d="M3 13V9M6.5 13V6M10 13V8M13.5 13V3"/></symbol>
+  <symbol id="i-cond" viewBox="0 0 16 16"><path d="M2 12h1.5M6 12V9.5M10 12V7M14 12V4"/></symbol>
+  <symbol id="i-order" viewBox="0 0 16 16"><path d="M4 3v10M2 11l2 2 2-2M9 4h5M9 8h4M9 12h3"/></symbol>
+  <symbol id="d-pass" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3" fill="var(--text)"/></symbol>
+  <symbol id="d-fail" viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" stroke="var(--fail)" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="d-ai" viewBox="0 0 10 10"><path d="M5 0c.4 2.4 2.1 4.2 5 5-2.9.8-4.6 2.6-5 5-.4-2.4-2.1-4.2-5-5 2.9-.8 4.6-2.6 5-5z" fill="var(--ai)"/></symbol>
+  <symbol id="d-small" viewBox="0 0 10 10"><circle cx="5" cy="5" r="1.4" fill="var(--line-strong)"/></symbol>
+</svg>
+
+<div class="page">
+  <div class="pv" role="toolbar" aria-label="Preview controls">
+    <span>Preview only</span>
+    <button type="button" id="th">Light / dark</button>
+    <span>Corners</span>
+    <button type="button" data-r="a" aria-pressed="true">A · 14px everywhere</button>
+    <button type="button" data-r="b" aria-pressed="false">B · pills everywhere</button>
+  </div>
+
+  <h1>Next look, <span>at a glance</span></h1>
+  <p class="note">Urbanist only, no mono or pixel font. Neutral greys like Axis. <b>Black</b> marks what is active; <b>yellow</b> is kept for running a check and for the result you pick.</p>
+
+  <!-- 1 corners -->
+  <h2>Corners, <span>one rule for every control</span></h2>
+  <p class="note">Buttons, fields, dropdowns, segmented tracks and tiles all share one radius. Switch A and B at the top to compare.</p>
+  <div class="card strip">
+    <button class="btn primary"><svg class="ic"><use href="#i-play"/></svg>Check</button>
+    <button class="btn">Export</button>
+    <div style="width:220px"><input class="input" placeholder="Describe the layout"></div>
+    <div class="select" style="width:150px"><select aria-label="Part"><option>Price</option></select><svg class="ic"><use href="#i-down"/></svg></div>
+    <div class="seg" role="radiogroup" aria-label="Network" style="width:200px"><button role="radio" aria-checked="false">Fast</button><button role="radio" aria-checked="true">Slow</button></div>
+    <button class="tile" aria-label="Undo"><svg class="ic"><use href="#i-undo"/></svg></button>
+    <button class="tile emph" aria-label="Export"><svg class="ic"><use href="#i-export"/></svg></button>
+    <span class="tag pass"><svg class="ic" style="width:12px;height:12px"><use href="#i-pass"/></svg>PASS</span>
+  </div>
+
+  <!-- 2 top bar -->
+  <h2>Top bar, <span>no pixel font</span></h2>
+  <div class="bar">
+    <button class="tile" aria-label="Back" style="background:var(--surface)"><svg class="ic"><use href="#i-left"/></svg></button>
+    <div class="name">Mama Titi menu<small>Delivery app sample</small></div>
+    <span class="sp"></span>
+    <div class="run"><button class="btn primary"><svg class="ic"><use href="#i-play"/></svg>Check</button><b>8 rules</b><span class="state"><svg class="ic" style="width:14px;height:14px"><use href="#i-pass"/></svg>Applied</span></div>
+    <span class="sp"></span>
+    <div class="group"><button class="tile" aria-label="Light or dark"><svg class="ic"><use href="#i-sun"/></svg></button><button class="tile" aria-label="Undo"><svg class="ic"><use href="#i-undo"/></svg></button></div>
+    <button class="tile emph" aria-label="Export"><svg class="ic"><use href="#i-export"/></svg></button>
+  </div>
+
+  <!-- 3 history -->
+  <h2>Check history, <span>one dot per check</span></h2>
+  <p class="note">From the timeline strip in your screenshot. Each dot is one time the layout was checked. Click a dot to see that layout and its verdicts.</p>
+  <div class="hist">
+    <button class="tile" aria-label="Earlier checks" style="background:var(--surface)"><svg class="ic"><use href="#i-left"/></svg></button>
+    <div class="hist__track" id="track" role="list" aria-label="Check history"></div>
+    <button class="tile" aria-label="Later checks" style="background:var(--surface)"><svg class="ic"><use href="#i-right"/></svg></button>
+  </div>
+  <div class="hist__legend"><span><svg><use href="#d-pass"/></svg>All rules pass</span><span><svg><use href="#d-fail"/></svg>A rule failed, edit reverted</span><span><svg><use href="#d-ai"/></svg>AI suggestion</span></div>
+
+  <!-- 4 metrics -->
+  <h2>Summary cards, <span>above the verdicts</span></h2>
+  <p class="note">The card style and ↗ tile from Axis, the thin bars and the gauge from your other screenshots.</p>
+  <div class="metrics">
+    <div class="card m">
+      <div class="m__head"><span class="m__label">Rules passing</span><button class="tile sm" aria-label="Open verdicts"><svg class="ic"><use href="#i-arrow"/></svg></button></div>
+      <div class="m__big">8<small>/ 8</small></div>
+      <span class="m__sub">All rules pass on the applied layout</span>
+    </div>
+    <div class="card m">
+      <div class="m__head"><span class="m__label">Checks this session</span><button class="tile sm" aria-label="Open history"><svg class="ic"><use href="#i-arrow"/></svg></button></div>
+      <div class="m__big">24<small>3 reverted</small></div>
+      <div class="spark" aria-label="24 checks, 3 failed" role="img" id="spark"></div>
+    </div>
+    <div class="card m">
+      <div class="m__head"><span class="m__label">Page weight on Slow</span><button class="tile sm" aria-label="Open weight details"><svg class="ic"><use href="#i-arrow"/></svg></button></div>
+      <div class="gauge" role="img" aria-label="38 of 250 kilobytes used">
+        <svg viewBox="0 0 200 118" aria-hidden="true">
+          <path d="M20 108 A80 80 0 1 1 180 108" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M20 108 A80 80 0 0 1 37.3 58.4" fill="none" stroke="var(--text)" stroke-width="5" stroke-linecap="round"/>
+          <line x1="100" y1="108" x2="37.3" y2="58.4" stroke="var(--text)" stroke-width="1.2"/>
+          <circle cx="37.3" cy="58.4" r="4" fill="var(--surface)" stroke="var(--text)" stroke-width="1.5"/>
+          <circle cx="100" cy="108" r="3" fill="var(--text)"/>
+        </svg>
+      </div>
+      <div class="m__big" style="text-align:center;margin-top:-34px">38<small>/ 250 KB</small></div>
+      <span class="m__sub" style="text-align:center">Photos removed: 552 KB saved</span>
+    </div>
+  </div>
+
+  <!-- 5 rules list -->
+  <h2>Rules list, <span>like the Axis detail list</span></h2>
+  <div class="rl-bar">
+    <button class="tile" aria-label="Search rules" style="background:var(--surface)"><svg class="ic"><use href="#i-search"/></svg></button>
+    <div class="seg" role="radiogroup" aria-label="Show" style="background:var(--surface)"><button role="radio" aria-checked="true">All · 8</button><button role="radio" aria-checked="false">Failing · 1</button><button role="radio" aria-checked="false">Off · 1</button></div>
+    <span class="sp"></span>
+    <button class="btn primary"><svg class="ic"><use href="#i-plus"/></svg>New rule</button>
+  </div>
+  <div class="rlist">
+    <button class="ritem"><span class="tile"><svg class="ic"><use href="#i-count"/></svg></span><span><b>One primary action</b><small>At most 1 primary button per view</small></span><span class="ref">#checkout</span><span class="switch" role="switch" aria-checked="true" aria-label="On"></span><svg class="ic"><use href="#i-right"/></svg></button>
+    <button class="ritem is-fail"><span class="tile" style="color:var(--fail)"><svg class="ic"><use href="#i-values"/></svg></span><span><b>Spacing scale only</b><small style="color:var(--fail)">Failing: a gap of 18px is not on the scale</small></span><span class="ref">#dish-2</span><span class="switch" role="switch" aria-checked="true" aria-label="On"></span><svg class="ic"><use href="#i-right"/></svg></button>
+    <button class="ritem"><span class="tile"><svg class="ic"><use href="#i-part"/></svg></span><span><b>Dish has a price</b><small>Every dish card shows its price</small></span><span class="ref">#dish-1</span><span class="switch" role="switch" aria-checked="true" aria-label="On"></span><svg class="ic"><use href="#i-right"/></svg></button>
+    <button class="ritem is-off"><span class="tile"><svg class="ic"><use href="#i-cond"/></svg></span><span><b>No heavy media</b><small>Off · when the network is slow, no photos</small></span><span class="ref">canvas</span><span class="switch" role="switch" aria-checked="false" aria-label="Off"></span><svg class="ic"><use href="#i-right"/></svg></button>
+  </div>
+
+  <!-- 6 editors -->
+  <h2>Rule editor, <span>one layout for every type</span></h2>
+  <p class="note">Same header, same label-left rows, same footer. The count limit uses the slider track. Allowed values become the spacing scale itself: click a bar to allow or disallow it.</p>
+  <div class="editors">
+    <div class="card ed">
+      <div class="ed__head"><span class="tile"><svg class="ic"><use href="#i-count"/></svg></span><div><b>One primary action</b><small>Count limit</small></div><button class="switch" role="switch" aria-checked="true" aria-label="Rule on"></button></div>
+      <div class="ed__row"><span>Element</span><div class="select"><select aria-label="Element"><option>Primary button</option></select><svg class="ic"><use href="#i-down"/></svg></div></div>
+      <div class="ed__row"><span>At most, per view</span><div class="range" style="--v:30%"><output>1</output><span>5</span><input type="range" min="1" max="5" value="1" aria-label="At most per view"></div></div>
+      <div class="ed__foot"><button class="btn ghost sm" disabled>Reset</button><div><button class="btn sm">Cancel</button><button class="btn primary sm">Apply</button></div></div>
+    </div>
+    <div class="card ed">
+      <div class="ed__head"><span class="tile" style="color:var(--fail)"><svg class="ic"><use href="#i-count"/></svg></span><div><b>One primary action</b><small>Count limit · not saved</small></div><button class="switch" role="switch" aria-checked="true" aria-label="Rule on"></button></div>
+      <div class="ed__row"><span>Element</span><div class="select"><select aria-label="Element"><option>Primary button</option></select><svg class="ic"><use href="#i-down"/></svg></div></div>
+      <div class="ed__row"><span>At most, per view</span><div style="display:flex;gap:8px"><input class="input" value="0" aria-invalid="true" style="width:80px;text-align:center;border:1.5px solid var(--fail)"><span style="align-self:center;color:var(--muted);font-size:13px">from 1 to 5</span></div></div>
+      <div class="ed__err"><svg class="ic" style="width:14px;height:14px"><use href="#i-fail"/></svg>Enter a whole number from 1 to 5.</div>
+      <div class="ed__foot"><button class="btn ghost sm">Reset to 1</button><div><button class="btn sm">Cancel</button><button class="btn primary sm" disabled>Apply</button></div></div>
+    </div>
+    <div class="card ed">
+      <div class="ed__head"><span class="tile"><svg class="ic"><use href="#i-values"/></svg></span><div><b>Spacing scale only</b><small>Allowed values · gaps in px</small></div><button class="switch" role="switch" aria-checked="true" aria-label="Rule on"></button></div>
+      <div class="scale" id="scale" role="group" aria-label="Allowed gaps"></div>
+      <div class="scale-sum" id="scalesum" aria-live="polite"></div>
+      <div class="ed__foot"><button class="btn ghost sm">Reset</button><div><button class="btn sm">Cancel</button><button class="btn primary sm">Apply</button></div></div>
+    </div>
+    <div class="card ed">
+      <div class="ed__head"><span class="tile"><svg class="ic"><use href="#i-order"/></svg></span><div><b>Total before checkout</b><small>Ordering · top to bottom</small></div><button class="switch" role="switch" aria-checked="true" aria-label="Rule on"></button></div>
+      <ol class="order">
+        <li><span>Order total</span><button class="tile sm" aria-label="Move order total up" disabled style="opacity:.35"><svg class="ic"><use href="#i-up"/></svg></button><button class="tile sm" aria-label="Move order total down"><svg class="ic"><use href="#i-down"/></svg></button></li>
+        <li><span>Checkout button</span><button class="tile sm" aria-label="Move checkout up"><svg class="ic"><use href="#i-up"/></svg></button><button class="tile sm" aria-label="Move checkout down" disabled style="opacity:.35"><svg class="ic"><use href="#i-down"/></svg></button></li>
+      </ol>
+      <div class="ed__foot"><button class="btn ghost sm" disabled>Reset</button><div><button class="btn sm">Cancel</button><button class="btn primary sm">Apply</button></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const root=document.documentElement;
+document.getElementById('th').onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;root.dataset.theme=dark?'light':'dark'};
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{root.dataset.radius=b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+
+/* history strip */
+const H='p p s p a p s p f p p s p p p a p s f p p p s p p'.split(' ');
+const t=document.getElementById('track');
+t.innerHTML=H.map(k=>`<svg role="listitem" aria-label="${{p:'Passed',f:'Failed',a:'AI suggestion',s:'Passed'}[k]}"><use href="#d-${{p:'pass',f:'fail',a:'ai',s:'small'}[k]}"/></svg>`).join('')+
+  '<div class="hist__now"><b>Check 24 · 7 of 8 pass</b><small>14:32 · move reverted</small></div>';
+
+/* spark bars */
+const S=[30,42,38,55,40,62,48,35,70,52,44,58,66,40,50,75,46,38,60,54,48,72,64,58];
+document.getElementById('spark').innerHTML=S.map((h,i)=>`<i style="height:${h}%" class="${[8,18,23].includes(i)?(i===23?'now':'f'):''}"></i>`).join('');
+
+/* spacing scale picker */
+const V=[2,4,8,12,16,24,32,48,64],on=new Set([4,8,12,16,24,32]),sc=document.getElementById('scale');
+function draw(){sc.innerHTML=V.map(v=>`<button type="button" aria-pressed="${on.has(v)}" aria-label="${v} pixels, ${on.has(v)?'allowed':'not allowed'}"><i style="height:${Math.round(10+Math.sqrt(v)*7)}px"></i><span>${v}</span></button>`).join('');
+  document.getElementById('scalesum').innerHTML=`<b>${on.size} allowed:</b> ${[...on].sort((a,b)=>a-b).join(', ')} px`}
+sc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.querySelector('span').textContent;on.has(v)?on.delete(v):on.add(v);draw();sc.querySelectorAll('button')[V.indexOf(v)].focus()});
+sc.addEventListener('keydown',e=>{const bs=[...sc.querySelectorAll('button')],i=bs.indexOf(document.activeElement);if(i<0)return;
+  if(e.key==='ArrowRight')bs[Math.min(i+1,bs.length-1)].focus();if(e.key==='ArrowLeft')bs[Math.max(i-1,0)].focus()});
+draw();
+
+/* small interactions */
+document.addEventListener('click',e=>{
+  const s=e.target.closest('button.switch');if(s){s.setAttribute('aria-checked',s.getAttribute('aria-checked')!=='true');return}
+  const r=e.target.closest('.seg [role=radio]');if(r)r.parentElement.querySelectorAll('[role=radio]').forEach(x=>x.setAttribute('aria-checked',x===r));
+});
+document.querySelectorAll('.range input').forEach(i=>i.addEventListener('input',()=>{const r=i.parentElement,v=(i.value-i.min)/(i.max-i.min)*100;r.style.setProperty('--v',`clamp(40px, ${v}%, calc(100% - 44px))`);r.querySelector('output').textContent=i.value}));
+</script>
+</body>
+</html>
