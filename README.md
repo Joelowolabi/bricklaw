@@ -5,7 +5,7 @@
 *Bricklaw is a working name. This is a portfolio project: finished, tested and open source. No new features are planned.*
 
 **Live demo:** *coming soon*
-**Case study:** *coming soon*
+**Case study:** [docs/case-study/case-study.md](docs/case-study/case-study.md)
 
 ---
 
@@ -65,6 +65,8 @@ This project went through real research and testing, and changed direction twice
 | [S-5 Figma access](docs/spikes/S-5-figma-access.md) | Can gestures and voice work inside Figma? Tested in Figma desktop: no inside plugins, so the Figma direction was stopped |
 | [UT-1](docs/research/UT-1-playground-session.md) · [UT-2](docs/research/UT-2-gesture-session.md) | Two recorded usability sessions, eight and five findings, and the fixes |
 | [MS-6 checks](docs/research/MS-6-launch-checks.md) | Accessibility and analytics checks |
+| [Case study](docs/case-study/case-study.md) | The whole story in one page, with before and after screenshots |
+| [docs/launch](docs/launch) | Demo video shot list and launch post drafts |
 | [docs/archive](docs/archive) | The original v1 plan, playbook and design directions |
 
 ## Repository layout

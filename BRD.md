@@ -73,3 +73,4 @@ These are signals that the portfolio piece is doing its job, not business target
 | OD-4 | Live AI on the public site | Prepared examples only at first. Optionally add the suggest handler as a serverless function that accepts the visitor's own key only ($0) |
 | OD-5 | Analytics | None for the portfolio release; the event queue stays in the code |
 | OD-9 | Case study format | A shareable page, plus a Markdown copy for the owner's portfolio site |
+| OD-10 | Public repository history | **Decided 2026-11-13: keep the full history.** One early screenshot in the history shows part of the webcam preview (a hand, not a face); the current files have it covered |
