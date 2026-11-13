@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bricklaw side window</title>
+<style>
+  :root { color-scheme: light dark; --ok:#1f9d55; --no:#d64545; --muted:#888; }
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 560px; margin: 24px auto; padding: 0 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; } h2 { font-size: 15px; margin: 22px 0 6px; }
+  p { color: var(--muted); margin: 0 0 10px; }
+  button { font: inherit; padding: 8px 12px; margin: 0 6px 6px 0; border-radius: 8px; border: 1px solid #8884; background: #8881; cursor: pointer; }
+  .ok { color: var(--ok); font-weight: 600; } .no { color: var(--no); font-weight: 600; }
+  video { width: 240px; border-radius: 8px; background: #0003; display: block; margin-top: 8px; transform: scaleX(-1); }
+  #heard { font-size: 18px; min-height: 1.5em; }
+</style>
+</head>
+<body>
+<h1>Bricklaw side window</h1>
+<p>This is the workaround: a normal browser window with camera and microphone access, sending commands to Figma. Keep Figma open beside it, with one layer selected and the plugin listening.</p>
+
+<h2>1. Buttons</h2>
+<p>Each press should move or resize the selected layer in Figma.</p>
+<button data-c="up">Up</button><button data-c="down">Down</button><button data-c="left">Left</button><button data-c="right">Right</button><button data-c="bigger">Bigger</button><button data-c="smaller">Smaller</button>
+<div id="sent"></div>
+
+<h2>2. Voice</h2>
+<p>Press Start, then say: "up", "down", "left", "right", "bigger" or "smaller".</p>
+<button id="voice">Start voice</button>
+<div id="heard"></div>
+<div id="vstate"></div>
+
+<h2>3. Camera</h2>
+<p>Only checks that the camera opens here. Hand tracking would run in this window too.</p>
+<button id="cam">Test camera</button> <span id="camstate"></span>
+<video id="v" playsinline muted></video>
+
+<script>
+const $ = id => document.getElementById(id);
+async function send(cmd, via) {
+  try {
+    const r = await fetch("/cmd", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ cmd, via }) });
+    $("sent").innerHTML = r.ok ? `<span class="ok">Sent "${cmd}"</span> (${via})` : `<span class="no">Relay refused "${cmd}"</span>`;
+  } catch { $("sent").innerHTML = `<span class="no">Relay not running</span>`; }
+}
+document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => send(b.dataset.c, "button"));
+
+const WORDS = { up: "up", down: "down", left: "left", right: "right", bigger: "bigger", larger: "bigger", grow: "bigger", smaller: "smaller", shrink: "smaller" };
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+$("voice").onclick = () => {
+  if (!SR) { $("vstate").innerHTML = `<span class="no">This browser has no speech recognition. Try Chrome.</span>`; return; }
+  if (rec) { rec.stop(); rec = null; $("voice").textContent = "Start voice"; return; }
+  rec = new SR(); rec.lang = "en-US"; rec.continuous = true; rec.interimResults = false;
+  rec.onresult = e => {
+    const said = e.results[e.results.length - 1][0].transcript.trim().toLowerCase();
+    $("heard").textContent = `"${said}"`;
+    for (const w of said.split(/\s+/)) if (WORDS[w]) send(WORDS[w], "voice");
+  };
+  rec.onerror = e => { $("vstate").innerHTML = `<span class="no">Voice error: ${e.error}</span>`; };
+  rec.onend = () => { if (rec) rec.start(); };   // keep listening until stopped
+  rec.start();
+  $("voice").textContent = "Stop voice";
+  $("vstate").innerHTML = `<span class="ok">Listening</span> (Chrome sends audio to Google for recognition)`;
+};
+
+$("cam").onclick = async () => {
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video: true });
+    $("v").srcObject = s; await $("v").play();
+    $("camstate").innerHTML = `<span class="ok">Camera works here</span>`;
+    setTimeout(() => { s.getTracks().forEach(t => t.stop()); $("camstate").innerHTML += " (turned off after 5 s)"; }, 5000);
+  } catch (e) { $("camstate").innerHTML = `<span class="no">Blocked (${e.name})</span>`; }
+};
+</script>
+</body>
+</html>

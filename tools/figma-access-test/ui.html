@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { color-scheme: light dark; --ok:#1f9d55; --no:#d64545; --muted:#888; }
+  body { font: 13px/1.45 system-ui, sans-serif; margin: 0; padding: 12px 14px 16px; }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  h2 { font-size: 13px; margin: 16px 0 6px; }
+  p { margin: 0 0 8px; color: var(--muted); }
+  button { font: inherit; padding: 6px 10px; margin: 0 6px 6px 0; border-radius: 6px; border: 1px solid #8884; background: #8881; cursor: pointer; }
+  .row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid #8882; }
+  .ok { color: var(--ok); font-weight: 600; } .no { color: var(--no); font-weight: 600; } .wait { color: var(--muted); }
+  video { width: 120px; border-radius: 6px; background: #0003; display: none; margin-top: 6px; }
+  #log { font: 12px/1.4 ui-monospace, monospace; max-height: 110px; overflow: auto; background: #8881; padding: 6px; border-radius: 6px; }
+  textarea { width: 100%; box-sizing: border-box; height: 120px; font: 11px/1.35 ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<h1>Bricklaw access test</h1>
+<p>Checks whether gestures and voice could work with Figma. Nothing leaves this computer.</p>
+
+<h2>1. Inside the plugin window</h2>
+<p>Press each button. If your browser or Figma asks for permission, allow it.</p>
+<button id="t-cam">Test camera</button><button id="t-mic">Test microphone</button><button id="t-speech">Test speech</button>
+<div id="inside"></div>
+<video id="v" playsinline muted></video>
+
+<h2>2. Side window</h2>
+<p>First start the relay on your computer (see the README). Then open the side window, select any layer in Figma, and send commands from the side window.</p>
+<button id="open-ext">Open side window</button><button id="open-win">Try window.open</button><button id="listen">Start listening</button>
+<div id="side"></div>
+<div id="log">No commands yet.</div>
+
+<h2>3. Results</h2>
+<p>Copy this and paste it back to Claude.</p>
+<textarea id="out" readonly></textarea>
+
+<script>
+const R = {};                       // results
+const env = { ua: navigator.userAgent, inFigmaDesktop: /Figma/i.test(navigator.userAgent), origin: String(location.origin) };
+const RELAY = "http://localhost:5174";
+const $ = id => document.getElementById(id);
+const send = m => parent.postMessage({ pluginMessage: m }, "*");
+
+function show(host, key, label, value, ok) {
+  R[key] = value;
+  let row = host.querySelector(`[data-k="${key}"]`);
+  if (!row) { row = document.createElement("div"); row.className = "row"; row.dataset.k = key; host.appendChild(row); }
+  row.innerHTML = `<span>${label}</span><span class="${ok === true ? "ok" : ok === false ? "no" : "wait"}">${value}</span>`;
+  $("out").value = JSON.stringify({ env, results: R }, null, 1);
+}
+
+// Static facts first
+const fp = document.featurePolicy || document.permissionsPolicy;
+show($("inside"), "mediaDevices", "Camera/mic API present", navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? "yes" : "no", !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia));
+if (fp && fp.allowsFeature) {
+  show($("inside"), "policyCamera", "Camera allowed by page policy", fp.allowsFeature("camera") ? "yes" : "no", fp.allowsFeature("camera"));
+  show($("inside"), "policyMic", "Microphone allowed by page policy", fp.allowsFeature("microphone") ? "yes" : "no", fp.allowsFeature("microphone"));
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+show($("inside"), "speechApi", "Speech recognition API present", SR ? "yes" : "no", !!SR);
+
+async function media(kind) {
+  const key = kind === "video" ? "camera" : "microphone";
+  show($("inside"), key, kind === "video" ? "Camera" : "Microphone", "asking…", null);
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw { name: "NoMediaDevices" };
+    const s = await navigator.mediaDevices.getUserMedia(kind === "video" ? { video: true } : { audio: true });
+    if (kind === "video") { const v = $("v"); v.srcObject = s; v.style.display = "block"; await v.play().catch(() => {}); setTimeout(() => { s.getTracks().forEach(t => t.stop()); v.style.display = "none"; }, 3000); }
+    else s.getTracks().forEach(t => t.stop());
+    show($("inside"), key, kind === "video" ? "Camera" : "Microphone", "works", true);
+  } catch (e) {
+    show($("inside"), key, kind === "video" ? "Camera" : "Microphone", "blocked (" + (e && e.name || e) + ")", false);
+  }
+}
+$("t-cam").onclick = () => media("video");
+$("t-mic").onclick = () => media("audio");
+
+$("t-speech").onclick = () => {
+  if (!SR) return show($("inside"), "speech", "Speech (say a word)", "no API", false);
+  show($("inside"), "speech", "Speech (say a word)", "listening…", null);
+  try {
+    const r = new SR(); r.lang = "en-US"; r.interimResults = false;
+    r.onresult = e => show($("inside"), "speech", "Speech (say a word)", "heard: " + e.results[0][0].transcript, true);
+    r.onerror = e => show($("inside"), "speech", "Speech (say a word)", "error (" + e.error + ")", false);
+    r.onend = () => { if (R.speech === "listening…") show($("inside"), "speech", "Speech (say a word)", "nothing heard", false); };
+    r.start();
+  } catch (e) { show($("inside"), "speech", "Speech (say a word)", "error (" + (e && e.name || e) + ")", false); }
+};
+
+// Side window
+$("open-ext").onclick = () => { send({ type: "open", url: RELAY + "/companion.html" }); show($("side"), "openExternal", "Opened with figma.openExternal", "sent", null); };
+$("open-win").onclick = () => {
+  let w = null; try { w = window.open(RELAY + "/companion.html", "bricklaw-side"); } catch (e) {}
+  show($("side"), "windowOpen", "window.open from plugin", w ? "opened" : "blocked", !!w);
+};
+
+let since = 0, polling = 0;
+const log = [];
+function addLog(t) { log.unshift(t); $("log").textContent = log.slice(0, 12).join("\n"); }
+$("listen").onclick = async () => {
+  if (polling) return;
+  try {
+    const r = await fetch(RELAY + "/cmd?since=0"); const j = await r.json(); since = j.last;
+    show($("side"), "relay", "Relay reachable from plugin", "yes", true);
+  } catch (e) { return show($("side"), "relay", "Relay reachable from plugin", "no (" + (e && e.message || e) + ")", false); }
+  $("listen").textContent = "Listening…";
+  polling = setInterval(async () => {
+    try {
+      const j = await (await fetch(RELAY + "/cmd?since=" + since)).json();
+      for (const c of j.cmds) { since = c.n; send({ type: "cmd", cmd: c.cmd, sentAt: c.at, via: c.via }); }
+    } catch (e) {}
+  }, 150);
+};
+
+let applied = 0, lat = [];
+onmessage = e => {
+  const m = e.data && e.data.pluginMessage; if (!m || m.type !== "applied") return;
+  if (!m.ok) { addLog("✗ " + m.cmd + ": " + m.why); return; }
+  const ms = Date.now() - m.sentAt; lat.push(ms); applied++;
+  addLog("✓ " + m.cmd + " on " + m.name + " (" + ms + " ms)");
+  const med = lat.slice().sort((a, b) => a - b)[Math.floor(lat.length / 2)];
+  show($("side"), "commandsApplied", "Commands applied to Figma", applied + " (median " + med + " ms)", true);
+};
+</script>
+</body>
+</html>

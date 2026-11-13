@@ -1,42 +1,84 @@
-# Bricklaw (working name)
+# Bricklaw
 
-An open-source rule layer and browser playground for generated interfaces. Write the rules a layout must obey; every layout, whether resolved by code, suggested by AI or edited by hand, is checked before it is applied.
+**Design rules for generated interfaces.** Write the rules a screen must follow. Every layout, whether it's resolved by code, suggested by AI, or dragged by hand or by mouse, is checked before it's applied. When it fails, you see which rule failed, the element concerned and why.
 
-## What is here
+*Bricklaw is a working name. This is a portfolio project: finished, tested and open source. No new features are planned.*
 
-| Folder | What it is | Status |
-|---|---|---|
-| `packages/core` | `@bricklaw/core`: rule format, validator, deterministic resolver, the single `apply()` gate, CLI. Zero dependencies | MS-1 done |
-| `apps/playground` | The hosted playground: context controls, verdicts, rule editing, undo, local saving | MS-5 done |
-| `design-system` | Tokens, components, micro-interactions, sample catalog, examples, `CHECKLIST.md` | Done |
-| `docs/quickstart.md` | From a playground export to your first verdict, in your own project | MS-6 |
-| `docs/spikes` · `docs/research` | Spike write-ups (S-1 gestures, S-4 json-render) and usability reviews (UT-1) | Reference |
-| `BRD.md` · `PRD.md` · `TRD.md` · `handoff.md` | Business, product and technical requirements | Reference |
+**Live demo:** *coming soon*
+**Case study:** *coming soon*
+
+---
+
+## Why
+
+AI tools can now build screens from a component library. Tools like json-render and Google's A2UI make sure only *allowed components* are used. Nothing checks whether the result is *good by your own design rules*:
+
+- only one primary button per screen
+- spacing from the scale only
+- a price on every product card
+- nothing heavy on a slow connection
+- header on top, checkout at the bottom
+
+Bricklaw is that missing layer. Rules are plain data, so designers can read them. A layout is applied only if every rule passes.
+
+## What's in the box
+
+| Part | What it does |
+|---|---|
+| **Playground** (`apps/playground`) | A sample restaurant screen you can change: switch audience and network, turn rules off or edit them, ask for a suggestion, move and resize elements by mouse, keyboard or **hand gestures through your webcam** (Experimental). Every change is checked, and failures spring back with a reason |
+| **Core package** (`packages/core`) | `@bricklaw/core`: five rule types, the validator, a deterministic resolver and a CLI. Zero dependencies. Runs in the browser, in Node and in CI |
+| **Quickstart** (`docs/quickstart.md`) | From a playground export to the same verdicts on your own machine, and in your build |
 
 ## Run it
+
+Needs Node 20 or newer.
 
 ```bash
 npm install
 npm run dev          # playground at http://localhost:5173
-npm test             # core and playground tests
-npm run build        # builds core and the playground
+npm test             # 118 tests: 41 core, 77 playground
+npm run build
 ```
 
-Command line, after `npm run build`:
+Check a project from the command line (after `npm run build`):
 
 ```bash
 node packages/core/dist/cli.js validate packages/core/fixtures/mama-titi.json --network slow
 ```
 
-## Milestones (TRD §8)
+It exits with `0` if every rule passes, `1` if a rule fails (so it can gate a build), and `2` if the file can't be read.
 
-- [x] MS-1 Core validator: five rule types, CLI, 41 tests, validation 0.2 ms median for 50 elements × 20 rules
-- [x] MS-2 Playground with resolver and context: context change, change note, verdicts, rule editing, undo/redo, local saving, 15 tests
-- [x] MS-3 Manual editing and export: select, drag to move, corner to resize, keyboard path, spring snap-back naming the rule, export that the CLI checks identically, 24 playground tests
-- [x] MS-4 AI suggestions: Claude proposes a layout patch, applied only if every rule passes after one automatic repair; caps, own-key path, cancel, latest-only, prepared examples offline. Run with `ANTHROPIC_API_KEY` set to try live suggestions; 38 playground tests
-- [x] MS-5 Gesture mode (experimental, OD-6): pinch to move, pinch the corner to resize, hold an open palm to ask for a suggestion. On-device hand tracking loaded only when turned on; drops are validated like pointer edits; tracking loss cancels the drag; too slow a frame rate turns it off. Tested on one laptop with one person (see `docs/spikes/S-1-gestures.md`); 57 playground tests
-- [ ] MS-6 Launch readiness: in progress. Quickstart (`docs/quickstart.md`), accessibility and analytics checks done (`docs/research/MS-6-launch-checks.md`); usability round, screen-reader pass and cost projection open; 71 playground tests
+**Gesture mode:** use Chrome or Edge with a webcam and press the hand button. The hand-tracking model (about 7.5 MB) downloads only when you turn it on, and video never leaves your browser.
 
-## Open decisions
+**Live AI suggestions:** set `ANTHROPIC_API_KEY` before `npm run dev`. Without a key, the prepared examples still work offline.
 
-Name and domain, analytics tool (OD-5), LLM provider (OD-4), font self-hosting. Events are queued in memory (`window.__bricklawEvents`) until an analytics tool is chosen.
+## How it was made
+
+This project went through real research and testing, and changed direction twice. The record is in the repository:
+
+| Document | What's in it |
+|---|---|
+| [PRD.md](PRD.md) | What shipped, the usability evidence, and what was explored and set aside |
+| [BRD.md](BRD.md) | Why this is a portfolio piece, and what it should show |
+| [TRD.md](TRD.md) | Architecture, test coverage and the status of every technical requirement |
+| [S-1 gestures](docs/spikes/S-1-gestures.md) | Can a pinch be steady enough to place elements? Measured runs and the decision to ship gestures as Experimental |
+| [S-5 Figma access](docs/spikes/S-5-figma-access.md) | Can gestures and voice work inside Figma? Tested in Figma desktop: no inside plugins, so the Figma direction was stopped |
+| [UT-1](docs/research/UT-1-playground-session.md) · [UT-2](docs/research/UT-2-gesture-session.md) | Two recorded usability sessions, eight and five findings, and the fixes |
+| [MS-6 checks](docs/research/MS-6-launch-checks.md) | Accessibility and analytics checks |
+| [docs/archive](docs/archive) | The original v1 plan, playbook and design directions |
+
+## Repository layout
+
+```
+packages/core           rule format, validator, resolver, CLI
+apps/playground         the web playground (Vite, TypeScript)
+  src/gestures          hand tracking, smoothing, pinch state machine
+  server/suggest.ts     optional AI suggestion handler
+design-system           tokens, components, examples, contrast audit
+docs                    quickstart, spikes, research, archive
+tools/figma-access-test the Figma camera and microphone test (spike S-5)
+```
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
