@@ -1,6 +1,6 @@
 /* Playground-only layout. Everything visual comes from the design system;
    this file only places things and uses tokens. */
-.pg-brand{display:flex;align-items:center;gap:var(--space-2);padding-left:var(--space-2)}
+.pg-brand{margin:0;font:inherit;display:flex;align-items:center;gap:var(--space-2);padding-left:var(--space-2)}
 .pg-mark{width:22px;height:14px;border-radius:3px;background:var(--color-accent);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),0 0 0 1px var(--color-ink)}
 .pg-tag{font:var(--text-caption);color:var(--color-text-muted)}
 .pg-help{margin:0;font:var(--text-small);color:var(--color-text-muted)}
@@ -61,7 +61,7 @@ button.bl-ref{font:var(--text-value-sm)}
 .bl-panel h2.bl-label{margin:0}
 
 /* MS-3 canvas editing */
-#board{outline:none}
+#board{outline:none;-webkit-user-select:none;user-select:none}  /* UT-1: dragging must not select text in the preview */
 #board:focus-visible{outline:2px solid var(--color-focus);outline-offset:8px}
 #board [data-id]{cursor:default}
 #board .bl-sel ~ *, #board [data-id]:has(> .bl-sel){cursor:grab}
@@ -117,3 +117,16 @@ body:has(.pg-dragging) .pg-hint{opacity:0;pointer-events:none}
   .pg-ctx__label small{display:inline}
   .pg-detect{padding-left:0;justify-content:center}
 }
+
+/* UT-1: passing and turned-off verdicts fold into one line each */
+.pg-fold details>summary{display:flex;align-items:center;gap:var(--space-2);min-height:var(--size-row-compact);padding:0 var(--space-3);border-radius:var(--radius-row);font:var(--text-small);color:var(--color-text-muted);cursor:pointer;list-style:none}
+.pg-fold details>summary::-webkit-details-marker{display:none}
+.pg-fold details>summary::after{content:"";margin-left:auto;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform var(--dur-fast) var(--ease-out)}
+.pg-fold details[open]>summary::after{transform:rotate(45deg)}
+.pg-fold details>summary:hover{background:var(--color-surface-raised);color:var(--color-text)}
+.pg-fold details>summary .bl-icon{color:var(--color-pass)}
+.pg-fold details[data-fold=off]>summary .bl-icon{color:var(--color-text-ghost)}
+.pg-fold__list{margin-top:var(--space-0-5)}
+.pg-rules-head{display:grid;gap:var(--space-2)}
+.pg-allrules{display:flex;gap:var(--space-1)}
+.pg-allrules .bl-btn:disabled{opacity:.45;cursor:default}

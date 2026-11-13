@@ -23,6 +23,8 @@ export interface GestureSurface {
   cancel(): { kind: "move" | "resize"; moved: boolean } | null;
   /** Open palm held: ask for a suggestion. */
   suggest(): void;
+  /** Whether a screen point is over the canvas. The palm countdown runs only there (UT-1). Omitted means anywhere. */
+  inArea?(x: number, y: number): boolean;
 }
 
 export type CursorKind = "idle" | "hover" | "grab" | "resize" | "lost" | "hold";
@@ -70,7 +72,8 @@ export class GestureController {
     }
 
     let hold = 0;
-    const r = lm && this.machine.state === "tracking" ? this.palm.step(isOpenPalm(lm), cur, t) : this.palm.step(false, null, t);
+    const overCanvas = !!cur && (this.surface.inArea?.(cur.x, cur.y) ?? true);
+    const r = lm && this.machine.state === "tracking" ? this.palm.step(isOpenPalm(lm) && overCanvas, cur, t) : this.palm.step(false, null, t);
     if (r === "fire") { this.surface.suggest(); event = "suggest"; }
     else hold = r;
 

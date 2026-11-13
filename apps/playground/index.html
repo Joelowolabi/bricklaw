@@ -13,7 +13,7 @@
 <div class="bl-shell" id="shell">
   <div class="bl-shell__banner" id="banner"></div>
   <header class="bl-bar">
-    <div class="pg-brand"><span class="pg-mark" aria-hidden="true"></span><span class="bl-name">Bricklaw</span><span class="pg-tag bl-hide-phone">playground</span></div>
+    <h1 class="pg-brand"><span class="pg-mark" aria-hidden="true"></span><span class="bl-name">Bricklaw</span><span class="pg-tag bl-hide-phone">playground</span></h1>
     <span class="bl-bar__sp"></span>
     <div class="bl-runpill" id="runpill">
       <button class="bl-runpill__go" type="button" id="reresolve" title="Pick the best layout for the current rules and context">
@@ -45,7 +45,8 @@
       <p class="pg-help">Applied only if every rule passes. Prepared examples work offline.</p>
     </section>
     <section aria-label="Rule list">
-      <p class="pg-help">Turn a rule off, or open it to change it. Every change re-checks the layout.</p>
+      <div class="pg-rules-head"><p class="pg-help">Turn a rule off, or open it to change it. Every change re-checks the layout.</p>
+        <span class="pg-allrules" role="group" aria-label="All rules"><button class="bl-btn bl-btn--quiet bl-btn--sm" type="button" id="rules-all-on" data-act="rules-all-on">All on</button><button class="bl-btn bl-btn--quiet bl-btn--sm" type="button" id="rules-all-off" data-act="rules-all-off">All off</button></span></div>
       <ul class="bl-rlist" id="rules"></ul>
     </section>
   </aside>

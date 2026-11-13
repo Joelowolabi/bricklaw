@@ -18,3 +18,10 @@ export function track(name: string, props: Record<string, unknown> = {}) {
 }
 
 export const loadBucket = (ms: number) => (ms < 1000 ? "<1s" : ms < 3000 ? "1-3s" : ms < 8000 ? "3-8s" : "8s+");
+
+/* EV-12: any link marked data-outbound="repo|docs|npm" reports a click. Ready for when the
+   repository and docs URLs exist (blocked on the name and domain decision). */
+document.addEventListener("click", e => {
+  const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>("a[data-outbound]");
+  if (a) track("outbound_clicked", { target: a.dataset.outbound });
+}, true);

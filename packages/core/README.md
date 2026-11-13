@@ -18,7 +18,7 @@ Bricklaw · Mama Titi's Kitchen · network slow, audience regular
 PASS  one-primary-action     1 primary button in view, limit 1.
 FAIL  no-heavy-media         4 media dish cards or promo banners shown while network is slow. Not allowed.  [#promo #dish-1 #dish-2 #dish-3]
 ...
-8 rules: 7 pass, 1 fail.
+10 rules: 9 pass, 1 fail.
 ```
 
 | Option | Does |

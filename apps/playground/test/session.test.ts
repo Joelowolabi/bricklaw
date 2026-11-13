@@ -32,7 +32,7 @@ describe("PR-01 / T-01 opening", () => {
     const s = Session.start(sample());
     expect(s.layoutState).toBe("applied");
     expect(s.report.ok).toBe(true);
-    expect(s.report.counts).toEqual({ pass: 8, fail: 0, off: 0 });
+    expect(s.report.counts).toEqual({ pass: 10, fail: 0, off: 0 });
   });
 });
 
@@ -75,7 +75,7 @@ describe("PR-04 / T-04 rule edits", () => {
     const { ev, track } = tracked();
     const s = Session.start(sample(), { track });
     s.setRuleEnabled("one-promo", false);
-    expect(s.report.counts).toEqual({ pass: 7, fail: 0, off: 1 });
+    expect(s.report.counts).toEqual({ pass: 9, fail: 0, off: 1 });
     expect(ev.find(e => e.name === "rule_edited")!.props).toMatchObject({ rule_type: "count-limit", action: "disabled" });
   });
 

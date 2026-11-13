@@ -83,6 +83,7 @@ export function initGestures(host: GestureHost) {
       return { x: r.left + s.x, y: r.top + s.y };
     },
     hit: (x, y) => host.canvas()?.hit(x, y) ?? null,
+    inArea: (x, y) => { const r = host.area.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; },
     begin: (id, handle, y) => host.canvas()?.begin(id, handle, y) ?? false,
     move: y => host.canvas()?.move(y),
     end: y => host.canvas()?.end(y),

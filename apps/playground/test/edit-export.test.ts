@@ -51,10 +51,10 @@ describe("PR-06 / T-06 manual edits", () => {
     const before = JSON.stringify(s.applied.spec);
     const res = s.proposeEdit(reorder(s.applied.spec, "checkout", 2), "move", "Moved checkout bar #checkout to position 3");
     expect(res.applied).toBe(false);
-    expect(res.failing.map(v => v.ruleId)).toEqual(["total-before-checkout"]);
+    expect(res.failing.map(v => v.ruleId)).toEqual(["total-before-checkout", "checkout-at-bottom"]);
     expect(JSON.stringify(s.applied.spec)).toBe(before);
     expect(s.note!.kind).toBe("reverted");
-    expect(s.note!.body).toMatch(/^It broke Total before checkout: Checkout bar #checkout comes before order summary #total\. The layout is unchanged\.$/);
+    expect(s.note!.body).toMatch(/^It broke Total before checkout, Checkout at the bottom: Checkout bar #checkout comes before order summary #total\. The layout is unchanged\.$/);
     expect(s.canUndo).toBe(false);
     expect(ev.find(e => e.name === "manual_edit_committed")!.props).toEqual({ kind: "move", result: "reverted" });
   });
@@ -102,7 +102,7 @@ describe("PR-08 / T-08 export round trip", () => {
     const r = cli("validate", f, "--json");
     expect(r.code).toBe(0);
     expect(JSON.parse(r.out).report).toEqual(s.report);
-    expect(ev.find(e => e.name === "project_exported")!.props).toEqual({ rule_count: 8, edited_rules_count: 1 });
+    expect(ev.find(e => e.name === "project_exported")!.props).toEqual({ rule_count: 10, edited_rules_count: 1 });
   });
 
   it("a flagged layout exports as it is, and the CLI exits 1 with the same failing rule", () => {

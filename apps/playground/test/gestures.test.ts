@@ -111,6 +111,16 @@ describe("T-07 gesture controller", () => {
     expect(r.calls.filter(c => c === "suggest")).toHaveLength(2);
   });
 
+  it("a palm held outside the canvas does not start the countdown (UT-1)", () => {
+    const r = rig();
+    (r.c as any).surface.inArea = (x: number) => x > 400;           // canvas is the right part of the screen
+    const last = r.feed(palm({ x: 0.2, y: 0.3 }), 80);
+    expect(last.cursor.kind).not.toBe("hold");
+    expect(r.calls).toEqual([]);
+    r.feed(palm({ x: 0.6, y: 0.3 }), 60);                           // over the canvas: it asks
+    expect(r.calls).toEqual(["suggest"]);
+  });
+
   it("a moving palm does not ask", () => {
     const r = rig();
     for (let i = 0; i < 80; i++) r.feed(palm({ x: 0.3 + (i % 20) * 0.02, y: 0.3 }));

@@ -33,6 +33,8 @@ let suggestState: "idle" | "loading" | "repairing" = "idle";
 let lastOutcome: Outcome | null = null;
 let showKeyForm = false;
 let gestures: ReturnType<typeof initGestures> | null = null;
+/** Folded verdict groups: null follows the default (passing open only when nothing fails). */
+const foldOpen: { pass: boolean | null; off: boolean | null } = { pass: null, off: null };
 
 /* ---------------- load (PR-01) ---------------- */
 
@@ -127,16 +129,29 @@ function render() {
   const ruler = $("ruler");
   ruler.style.setProperty("--v", `${total ? (r.counts.pass / total) * 100 : 0}%`);
   ruler.setAttribute("aria-label", `${r.counts.pass} of ${total} active rules pass`);
-  const ordered = [...r.verdicts].sort((a, b) => rank(a.status) - rank(b.status));
-  $("verdicts").innerHTML = ordered.map(v => {
+  // UT-1: failing rules stay open; passing and turned-off rules fold into one line each,
+  // so the panel fits a short window. Passing rules are open by default only when nothing fails.
+  const verdictRow = (v: typeof r.verdicts[number]) => {
     const ic = v.status === "pass" ? "pass" : v.status === "fail" ? "fail" : "off";
     const word = v.status === "pass" ? "PASS" : v.status === "fail" ? "FAIL" : "OFF";
     const refs = v.elements.slice(0, 3).map(id => `<button class="bl-ref" type="button" data-el="${esc(id)}">#${esc(id)}</button>`).join(" ");
     const row = `<div class="bl-verdict bl-verdict--${v.status}">${icon(ic)}<span class="bl-verdict__id">${esc(v.ruleName)}</span><span class="bl-verdict__msg">${v.status === "fail" ? "" : esc(v.reason)}</span><span></span><span class="bl-verdict__st">${word}</span></div>`;
     return `<li>${row}${v.status === "fail" ? `<div class="bl-verdict__detail">${esc(v.reason)} ${refs}</div>` : ""}</li>`;
-  }).join("") || `<li class="bl-verdicts__empty"><b>No rules yet</b>Add a rule to start checking the layout.</li>`;
+  };
+  const byStatus = (st: string) => r.verdicts.filter(v => v.status === st);
+  const fails = byStatus("fail"), passes = byStatus("pass"), offs = r.verdicts.filter(v => v.status !== "fail" && v.status !== "pass");
+  const group = (key: "pass" | "off", label: string, list: typeof r.verdicts) => {
+    if (!list.length) return "";
+    const open = foldOpen[key] ?? (key === "pass" && !fails.length);
+    return `<li class="pg-fold"><details data-fold="${key}"${open ? " open" : ""}><summary>${icon(key === "pass" ? "pass" : "off")}<span>${list.length} ${label}</span></summary><ul class="bl-verdicts pg-fold__list">${list.map(verdictRow).join("")}</ul></details></li>`;
+  };
+  $("verdicts").innerHTML = (fails.map(verdictRow).join("") + group("pass", "passing", passes) + group("off", "turned off", offs))
+    || `<li class="bl-verdicts__empty"><b>No rules yet</b>Add a rule to start checking the layout.</li>`;
 
   // rules
+  const allOn = s.rules.every(x => x.enabled !== false), allOff = s.rules.every(x => x.enabled === false);
+  $<HTMLButtonElement>("rules-all-on").disabled = allOn;
+  $<HTMLButtonElement>("rules-all-off").disabled = allOff;
   $("rules").innerHTML = s.rules.map(rule => ruleRow(rule, s.project, failing.has(rule.id), openRule === rule.id) + (openRule === rule.id ? `<li class="pg-ed-wrap">${editor(rule, s.project, editorIssues)}</li>` : "")).join("");
   const sc = document.querySelector<HTMLElement>("#rules .bl-scale"); if (sc) BL.scale(sc);
 
@@ -207,7 +222,10 @@ function runExample(id: string) {
   if (!x || !session) return;
   lastOutcome = null;
   const { spec } = applyPatch(session.applied.spec, session.project.catalog, x.build(session.applied.spec));
+  // EV-06/EV-07 with trigger "example", so prepared examples and AI suggestions can be told apart (MS-6 analytics check).
+  track("suggestion_requested", { trigger: "example", own_key: false });
   const res = session.applySuggestion(spec, x.build(session.applied.spec).summary, "example", false);
+  track("suggestion_resolved", { outcome: res.applied ? "applied" : "rejected", duration: "<1s" });
   BL.say(res.applied ? `Example applied: ${x.label}.` : `Example rejected. It broke ${res.failing.map(v => v.ruleName).join(", ")}.`);
 }
 
@@ -254,7 +272,6 @@ function setLstate(state: "applied" | "flagged" | "loading" | "error") {
   el.innerHTML = state === "loading" ? `<span class="bl-spin"></span>${word}` : `${icon(ic)}${word}`;
 }
 
-const rank = (s: string) => (s === "fail" ? 0 : s === "pass" ? 1 : 2);
 const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 /* ---------------- interaction ---------------- */
@@ -276,6 +293,7 @@ document.addEventListener("click", e => {
   if (act === "reresolve") return void session.reResolve();
   if (act === "undo") return session.undo();
   if (act === "detect") return detectNetwork();
+  if (act === "rules-all-on" || act === "rules-all-off") { const on = act === "rules-all-on"; session.setAllRulesEnabled(on); BL.say(`All rules turned ${on ? "on" : "off"}.`); return; }
   if (act === "suggest-cancel") { suggester?.cancel(); lastOutcome = { kind: "cancelled" }; renderSuggest(); BL.say("Suggestion cancelled. Your layout is unchanged."); return; }
   if (act === "suggest-retry") return void suggest($<HTMLInputElement>("intent").value);
   if (act === "own-key") { showKeyForm = true; renderSuggest(); $("own-key").focus(); return; }
@@ -336,6 +354,13 @@ function detectNetwork() {
 }
 
 $("reresolve").addEventListener("click", () => session?.reResolve());
+// Remember what the visitor opened or folded in the verdict list across re-renders.
+// Only a visitor's click counts: browsers also fire "toggle" for groups rendered already open.
+$("verdicts").addEventListener("click", e => {
+  const d = (e.target as Element).closest("summary")?.parentElement as HTMLDetailsElement | null;
+  const k = d?.dataset.fold as "pass" | "off" | undefined;
+  if (d && k) foldOpen[k] = !d.open;   // the click is about to flip it
+});
 $("suggest-form").addEventListener("submit", e => { e.preventDefault(); void suggest($<HTMLInputElement>("intent").value); });
 document.addEventListener("submit", e => {
   if ((e.target as HTMLElement).id !== "key-form") return;

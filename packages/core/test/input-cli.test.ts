@@ -52,7 +52,7 @@ describe("T-08 command line (PR-16)", () => {
   it("prints a verdict per rule and exits 0 when all pass", () => {
     const r = cli("validate", FIXTURE);
     expect(r.code).toBe(0);
-    expect(r.out).toMatch(/8 rules: 8 pass, 0 fail\./);
+    expect(r.out).toMatch(/10 rules: 10 pass, 0 fail\./);
   });
   it("exits 1 when a rule fails, and names the elements", () => {
     const r = cli("validate", FIXTURE, "--network", "slow");

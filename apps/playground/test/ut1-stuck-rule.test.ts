@@ -71,6 +71,21 @@ describe("UT-1 stuck rule", () => {
   });
 });
 
+describe("UT-1 finding 5: header and checkout stay in place", () => {
+  it("moving the header down is reverted by Header on top", () => {
+    const s = Session.start(sample());
+    const res = s.proposeEdit(reorder(s.applied.spec, "head", 2), "move", "Moved header", "manual");
+    expect(res.applied).toBe(false);
+    expect(res.failing.map(v => v.ruleId)).toContain("header-on-top");
+  });
+  it("moving checkout above the dishes is reverted by Checkout at the bottom", () => {
+    const s = Session.start(sample());
+    const res = s.proposeEdit(reorder(s.applied.spec, "checkout", 1), "move", "Moved checkout", "manual");
+    expect(res.applied).toBe(false);
+    expect(res.failing.map(v => v.ruleId)).toContain("checkout-at-bottom");
+  });
+});
+
 describe("nearestAllowed", () => {
   const rule = { id: "r", type: "allowed-values" as const, match: {}, prop: "gap", values: [4, 8, 12, 16] };
   it("picks the nearest value, the larger on a tie", () => {

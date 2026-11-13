@@ -49,7 +49,8 @@ Done: the hint sticks to the bottom edge of the canvas view instead of moving wi
 
 ![Hint bar over the selected card](ut-1/hint-bar-overlap.png)
 
-### 4. Gesture precision can't be judged from this run (high, retest)
+### 4. Gesture precision can't be judged from this run (high, retest) — PARTLY FIXED 2026-11-13
+Done: the palm countdown runs only over the canvas. Still to do: a retest with a real camera.
 - **What:** every gesture drop was reverted by finding 1, so it isn't clear whether pinch-moves would have worked.
 - **Signals seen:**
   - The cursor often wandered off the phone screen.
@@ -58,19 +59,22 @@ Done: the hint sticks to the bottom edge of the canvas view instead of moving wi
   - The grab often landed on a neighbouring card.
 - **Fix:** start the palm-hold countdown only over the canvas, and show a clearer "Hold to suggest" label. Retest gestures once finding 1 is fixed.
 
-### 5. With all rules off, anything goes (medium)
+### 5. With all rules off, anything goes (medium) — FIXED 2026-11-13
+Done: added the sample rules "Header on top" and "Checkout at the bottom".
 - **What:** the header could be moved below the order total. That's expected with no rules, but it shows there's no rule keeping the header first and the checkout last.
 - **Fix:** add an "Order stays fixed" rule for the header and checkout (on by default), or lock those two elements.
 
-### 6. The right panel still scrolls on a smaller window (medium)
+### 6. The right panel still scrolls on a smaller window (medium) — FIXED 2026-11-13
+Done: passing and turned-off rules fold into one line each. Failing rules stay open.
 - **What:** in a ~720 px-tall window, History and the last verdicts were cut off (2:52, 3:36). Each failing rule also expands to show its details, which pushes the list down.
 - **Fix:** show failing rules expanded and fold the passing ones into a single "6 passing" line you can open.
 
-### 7. Dragging selects text (low)
+### 7. Dragging selects text (low) — FIXED 2026-11-13
 - **What:** at 2:08 a mouse drag highlighted "Total, 2 items" in blue.
 - **Fix:** stop text selection on the phone screen while dragging.
 
-### 8. Switching rules on and off one at a time (low)
+### 8. Switching rules on and off one at a time (low) — FIXED 2026-11-13
+Done: "All on" and "All off" buttons. Turned-off rules fold into a "turned off" line.
 - **What:** the tester flipped 8 switches to turn everything off, then 8 again to turn them back on. Turned-off rules also stay as 8 grey "OFF" rows in the verdict list.
 - **Fix:** add an "All on / All off" control, and hide turned-off rules behind a "3 off" line. This becomes less needed once finding 1 is fixed.
 

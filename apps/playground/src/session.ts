@@ -135,6 +135,16 @@ export class Session {
     if (r) this.updateRule({ ...r, enabled });
   }
 
+  /** UT-1: turn every rule on or off in one step (one undo step, one re-check). */
+  setAllRulesEnabled(enabled: boolean) {
+    if (this.rules.every(r => (r.enabled !== false) === enabled)) return;
+    this.checkpoint();
+    this.rules = this.rules.map(r => ({ ...r, enabled }));
+    this.track("rule_edited", { rule_type: "all", action: enabled ? "enabled" : "disabled" });
+    this.recheck(`All rules ${enabled ? "on" : "off"}`);
+    this.commit();
+  }
+
   resetRule(id: string) {
     const original = this.project.rules.find(r => r.id === id);
     if (original) this.updateRule(structuredClone(original));
