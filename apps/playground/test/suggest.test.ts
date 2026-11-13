@@ -86,7 +86,7 @@ describe("suggest function (server)", () => {
   });
 
   it("is unavailable without any key, and uses the visitor's own key without counting the cap", async () => {
-    expect(await (await handleSuggest(post(validBody()), env({ apiKey: undefined }))).json()).toEqual({ error: "unavailable" });
+    expect(await (await handleSuggest(post(validBody()), env({ apiKey: undefined }))).json()).toEqual({ error: "unavailable", detail: "own_key_required" });
     const m = fakeModel([{ kind: "patch", patch: CHEAPEST }, { kind: "patch", patch: CHEAPEST }]);
     const e = env({ apiKey: undefined, client: m.client, perClientCap: 0, dailyCap: 0 });
     const r = await handleSuggest(post(validBody(), { "x-user-api-key": "visitor-key" }), e);

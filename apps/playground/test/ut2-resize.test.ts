@@ -55,3 +55,30 @@ describe("Start over", () => {
     expect(s.rules.every(r => r.enabled === false)).toBe(true);
   });
 });
+
+describe("saved sessions built on an older sample", () => {
+  const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), m }; };
+
+  it("an old session without the two newer rules loads the fresh sample, with a note", () => {
+    const store = mem();
+    const a = Session.start(sample(), { storage: store });
+    a.setRuleEnabled("one-promo", false);
+    const saved = JSON.parse(store.getItem("bricklaw:session")!);
+    delete saved.sample;                                              // saved before fingerprints existed
+    saved.rules = saved.rules.filter((r: any) => r.id !== "header-on-top" && r.id !== "checkout-at-bottom");
+    store.setItem("bricklaw:session", JSON.stringify(saved));
+    const b = Session.start(sample(), { storage: store });
+    expect(b.rules).toHaveLength(10);
+    expect(b.rules.every(r => r.enabled !== false)).toBe(true);
+    expect(b.note?.title).toBe("The sample was updated");
+  });
+
+  it("a session saved on the current sample is restored, edits included", () => {
+    const store = mem();
+    const a = Session.start(sample(), { storage: store });
+    a.setRuleEnabled("one-promo", false);
+    const b = Session.start(sample(), { storage: store });
+    expect(b.rules.find(r => r.id === "one-promo")!.enabled).toBe(false);
+    expect(b.note?.kind).not.toBe("reset");
+  });
+});

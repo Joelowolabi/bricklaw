@@ -290,7 +290,7 @@ export class Session {
 
   save() {
     if (!this.storage || !this.storageOk) return;
-    const data = { version: STORE_VERSION, project: this.project.name ?? "", rules: this.rules, context: this.context, spec: this.applied.spec, base: this.base, origin: this.applied.origin };
+    const data = { version: STORE_VERSION, project: this.project.name ?? "", sample: sampleFingerprint(this.project), rules: this.rules, context: this.context, spec: this.applied.spec, base: this.base, origin: this.applied.origin };
     try { this.storage.setItem(STORE_KEY, JSON.stringify(data)); }
     catch { this.storageOk = false; this.note = { kind: "info", title: "Your work will not be saved", body: "This browser is blocking storage, so changes will be lost when the tab closes.", refs: [] }; }
   }
@@ -305,6 +305,16 @@ export class Session {
     try { data = JSON.parse(raw); } catch { return reset("The saved session could not be read, so the sample project was loaded instead."); }
     if (data?.version !== STORE_VERSION) return reset("It was saved by an older version of the playground that this version cannot read.");
     if (data.project !== (this.project.name ?? "")) return;
+    // UT-2: when the sample project itself has changed since this was saved (for example, new rules),
+    // start from the new sample instead of restoring a session built on the old one.
+    const outdated = data.sample !== undefined
+      ? data.sample !== sampleFingerprint(this.project)
+      : !sameIds(data.rules, this.project.rules);
+    if (outdated) {
+      try { this.storage!.removeItem(STORE_KEY); } catch {}
+      this.note = { kind: "reset", title: "The sample was updated", body: "It changed since your last visit, so it was loaded fresh. Your earlier edits were not kept.", refs: [] };
+      return;
+    }
     if (checkRules(data.rules).length || checkSpec(data.spec).length || !data.context) return reset("The saved session was damaged, so the sample project was loaded instead.");
     this.rules = data.rules;
     if (data.base && !checkSpec(data.base).length) this.base = data.base;
@@ -382,6 +392,18 @@ export class Session {
   private commit() { this.save(); this.emit(); }
   private emit() { for (const f of this.listeners) f(); }
 }
+
+/* ---------------- sample fingerprint ---------------- */
+
+/** A short hash of the sample's rules and layout, to tell when a saved session was built on an older sample. */
+export function sampleFingerprint(p: Project): string {
+  const text = JSON.stringify({ rules: p.rules, spec: p.spec });
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+const sameIds = (a: unknown, b: Rule[]) =>
+  Array.isArray(a) && a.length === b.length && a.every((r: any, i) => r?.id === b[i]!.id);
 
 /* ---------------- change note wording ---------------- */
 

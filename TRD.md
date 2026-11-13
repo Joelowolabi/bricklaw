@@ -15,7 +15,7 @@ An npm-workspaces TypeScript monorepo. The playground is static and runs fully i
 | Core package | `packages/core` | Rule format (five types), project parsing with located errors, validator, deterministic resolver, the single `apply()` gate, CLI. Zero runtime dependencies |
 | Playground | `apps/playground` | Session state, renderer for the sample catalog, context controls, verdicts, rule editors, canvas editing, export, undo, local saving |
 | Gestures | `apps/playground/src/gestures` | Camera and hand landmarks (MediaPipe Hand Landmarker, loaded only when turned on), One Euro smoothing, pinch state machine, palm hold, frame-rate guard |
-| Suggestions | `apps/playground/server/suggest.ts` | Server handler that asks Claude for a layout patch, with caps and timeouts. It runs as dev middleware in Vite; in production it would need a serverless function (not deployed yet) |
+| Suggestions | `apps/playground/server/suggest.ts`, `api/suggest.ts` | Server handler that asks Claude for a layout patch, with caps and timeouts. Dev middleware in Vite; on Vercel, `api/suggest.ts` runs it in own-key-only mode |
 | Repair | `apps/playground/src/repair.ts` | Before re-resolving, snaps values that break allowed-values rules to the nearest allowed value |
 | Design system | `design-system` | Tokens, components, examples and the contrast audit script |
 | Figma access test | `tools/figma-access-test` | Development plugin and relay used for spike S-5 (not part of the product) |
@@ -62,12 +62,12 @@ An npm-workspaces TypeScript monorepo. The playground is static and runs fully i
 
 ## 4. Tests
 
-118 automated tests: `npm test` at the repository root.
+121 automated tests: `npm test` at the repository root.
 
 | Area | Tests | Covers |
 |---|---|---|
 | Core (`packages/core/test`) | 41 | Each rule type, project parsing with located errors, resolver determinism, the `apply()` gate, CLI exit codes, a performance benchmark |
-| Playground (`apps/playground/test`) | 77 | Session (opening, context, rule edits, undo, persistence); editing and export round trip to the CLI; suggestions with a mocked provider (applied, repaired, rejected, timeout, cap, cancel, latest-only); gestures from recorded landmark sequences (pinch, smoothing, grace, look-back, palm hold, frame-rate guard); usability fixes (already-failing rules, value snapping, header and checkout rules, resize steps, Start over); analytics events |
+| Playground (`apps/playground/test`) | 80 | Session (opening, context, rule edits, undo, persistence); editing and export round trip to the CLI; suggestions with a mocked provider (applied, repaired, rejected, timeout, cap, cancel, latest-only); gestures from recorded landmark sequences (pinch, smoothing, grace, look-back, palm hold, frame-rate guard); usability fixes (already-failing rules, value snapping, header and checkout rules, resize steps, Start over, outdated saved sessions); analytics events; the public function never using a server key |
 
 ## 5. Spikes
 
@@ -91,6 +91,9 @@ An npm-workspaces TypeScript monorepo. The playground is static and runs fully i
 | MS-7 | Portfolio release | To do: hosting, public repository, case study, demo video (BRD §4) |
 
 ## 7. Deployment (portfolio release)
+
+Step-by-step: [docs/deploy.md](docs/deploy.md).
+
 
 - **Hosting:** the playground's `dist` folder on a free static host (Vercel, Netlify or Cloudflare Pages).
 - **Suggestions:** every live request, including one with the visitor's own key, goes through the `/api/suggest` handler. On a static host without that function, prepared examples still work and live suggestions show their error message. To offer live suggestions, deploy the handler as a serverless function that accepts **own keys only** (no shared key, so $0 cost).

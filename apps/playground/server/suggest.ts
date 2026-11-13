@@ -77,7 +77,8 @@ export async function handleSuggest(req: Request, env: SuggestEnv): Promise<Resp
   // Own key: used for this request only, never stored, never logged, not counted against the shared cap.
   const ownKey = req.headers.get("x-user-api-key")?.trim() || "";
   const key = ownKey || env.apiKey || "";
-  if (!key) return fail(503, "unavailable");
+  // No server key configured (the public demo): only requests that bring their own key are served.
+  if (!key) return fail(503, "unavailable", { detail: "own_key_required" });
   if (!ownKey) {
     const day = (env.now?.() ?? new Date()).toISOString().slice(0, 10);
     const client = clientId(req);

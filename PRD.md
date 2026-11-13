@@ -25,7 +25,7 @@ This document describes behaviour only. Visual design is the founder's work.
 | Part | What it does | Status |
 |---|---|---|
 | **Core package** (`@bricklaw/core`) | Five rule types, validator, deterministic resolver, one `apply()` gate, CLI with exit codes. Zero dependencies | Built; 41 tests |
-| **Web playground** | Sample restaurant screen; context controls (audience, network); verdicts; rule editing; AI suggestions (prepared examples, or live with a key); pointer, keyboard and hand-gesture editing; undo; export; Start over | Built; 77 tests |
+| **Web playground** | Sample restaurant screen; context controls (audience, network); verdicts; rule editing; AI suggestions (prepared examples, or live with a key); pointer, keyboard and hand-gesture editing; undo; export; Start over | Built; 80 tests |
 | **Gesture mode** | Webcam hand tracking: pinch to move, pinch a corner to resize in allowed steps, open palm to ask for a suggestion. Labelled **Experimental** | Built; tested by one person on one laptop |
 | **Quickstart** | From a playground export to a first verdict on your own machine, in code and in CI | Written; every step run in a clean folder |
 
@@ -99,7 +99,7 @@ Both studies were run by the founder, so they show real bugs but not first-time 
 
 ## 9. Done criteria for the portfolio release
 
-1. Every built requirement in §5 passes its tests (currently 118: 41 core, 77 playground).
+1. Every built requirement in §5 passes its tests (currently 121: 41 core, 80 playground).
 2. The playground is live at a public URL and opens clean for a first visitor.
 3. The repository is public with a README a stranger can follow.
 4. A manual screen-reader pass is recorded (the automated and keyboard checks already pass).

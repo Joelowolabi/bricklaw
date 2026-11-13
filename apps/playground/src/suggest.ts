@@ -112,6 +112,7 @@ export class Suggester {
       let err: { error?: SuggestErrorCode; detail?: string } = {};
       try { err = await res.json(); } catch {}
       const code = err.error ?? (res.status === 404 ? "unavailable" : "provider_error");
+      if (res.status === 404 && !err.error) return { kind: "error", code: "unavailable", detail: "no_server" };   // static hosting: no suggest function
       if (code === "provider_error" && attempt === 0 && !signal.aborted) continue;
       return { kind: "error", code, detail: err.detail };
     }
@@ -131,7 +132,11 @@ export function errorMessage(code: SuggestErrorCode, detail?: string): { title: 
   switch (code) {
     case "cap_reached": return { title: "Today's free suggestions are used up", body: "Your layout is unchanged. You can carry on now with your own Anthropic API key, or try a prepared example." };
     case "timeout": return { title: "No answer after 15 seconds", body: "Your layout is unchanged. Try again, or rephrase the intent." };
-    case "unavailable": return { title: detail === "rate_limited" ? "Suggestions are busy right now" : "Suggestions are offline", body: "Your layout is unchanged. Try a prepared example, or keep editing by hand." };
+    case "unavailable":
+      if (detail === "rate_limited") return { title: "Suggestions are busy right now", body: "Your layout is unchanged. Try again in a minute, or try a prepared example." };
+      if (detail === "own_key_required") return { title: "Live suggestions use your own key here", body: "This demo doesn't pay for AI calls. Add your Anthropic key (kept in this tab only), or try a prepared example: they go through the same checks." };
+      if (detail === "no_server") return { title: "Live suggestions aren't part of this demo", body: "The prepared examples go through the same checks. To try live AI, run the project locally (see the README)." };
+      return { title: "Suggestions are offline", body: "Your layout is unchanged. Try a prepared example, or keep editing by hand." };
     case "refused": return { title: "The model declined this request", body: "Your layout is unchanged. Try describing the layout differently." };
     case "bad_input": return { title: "That request could not be sent", body: "Keep the intent under 500 characters and try again." };
     case "forbidden": return { title: "Suggestions are not allowed from this page", body: "Your layout is unchanged." };

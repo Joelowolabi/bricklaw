@@ -179,7 +179,7 @@ function renderSuggest() {
   let html = "";
   if (o?.kind === "error") {
     const m = errorMessage(o.code, o.detail);
-    const keyBtn = o.code === "cap_reached" || o.detail === "own_key_rejected" ? `<button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-act="own-key">${icon("key")}Use my own key</button>` : "";
+    const keyBtn = o.detail === "own_key_rejected" || ((o.code === "cap_reached" || o.detail === "own_key_required") && !suggester?.usingOwnKey) ? `<button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-act="own-key">${icon("key")}Use my own key</button>` : "";
     const retry = o.code === "timeout" || o.code === "provider_error" || o.code === "network" ? `<button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-act="suggest-retry">${icon("retry")}Try again</button>` : "";
     html = `<div class="bl-msg bl-msg--${o.code === "cap_reached" ? "info" : "warn"}" role="alert">${icon(o.code === "cap_reached" ? "info" : "warn")}<div><b>${esc(m.title)}</b><p>${esc(m.body)}</p>${keyBtn || retry ? `<div class="pg-note__actions">${keyBtn}${retry}</div>` : ""}</div></div>`;
   } else if (o?.kind === "cancelled") {

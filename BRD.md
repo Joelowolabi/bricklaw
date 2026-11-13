@@ -24,7 +24,7 @@ The reasons are in PRD §7:
 | G-1 | **Problem framing:** finding a real gap (rules on top of component catalogs) and saying it plainly | PRD §1, case study opening |
 | G-2 | **Evidence-led decisions:** spikes with thresholds, recorded usability studies, a market check, and a decision to stop | S-1, S-5, UT-1, UT-2, PRD §7–8 |
 | G-3 | **Interaction design under hard constraints:** gestures that stay safe (snap-back, cancel on hand loss, allowed-value steps), with keyboard and screen-reader parity | Playground, UT fixes, MS-6 accessibility checks |
-| G-4 | **Design engineering:** a tested open-source package, a CLI and a working product, not only mock-ups | Repository, 118 tests, live playground, quickstart |
+| G-4 | **Design engineering:** a tested open-source package, a CLI and a working product, not only mock-ups | Repository, 121 tests, live playground, quickstart |
 | G-5 | **Clear communication:** writing a stranger can follow | README, quickstart, case study, demo video |
 
 ## 3. Audience

@@ -36,7 +36,7 @@ Needs Node 20 or newer.
 ```bash
 npm install
 npm run dev          # playground at http://localhost:5173
-npm test             # 118 tests: 41 core, 77 playground
+npm test             # 121 tests: 41 core, 80 playground
 npm run build
 ```
 
@@ -50,7 +50,7 @@ It exits with `0` if every rule passes, `1` if a rule fails (so it can gate a bu
 
 **Gesture mode:** use Chrome or Edge with a webcam and press the hand button. The hand-tracking model (about 7.5 MB) downloads only when you turn it on, and video never leaves your browser.
 
-**Live AI suggestions:** set `ANTHROPIC_API_KEY` before `npm run dev`. Without a key, the prepared examples still work offline.
+**Live AI suggestions:** set `ANTHROPIC_API_KEY` before `npm run dev`. Without a key, the prepared examples still work offline. The public demo runs suggestions in own-key-only mode (see [docs/deploy.md](docs/deploy.md)).
 
 ## How it was made
 
@@ -74,6 +74,7 @@ packages/core           rule format, validator, resolver, CLI
 apps/playground         the web playground (Vite, TypeScript)
   src/gestures          hand tracking, smoothing, pinch state machine
   server/suggest.ts     optional AI suggestion handler
+api/suggest.ts          the public demo's own-key-only suggestion function (Vercel)
 design-system           tokens, components, examples, contrast audit
 docs                    quickstart, spikes, research, archive
 tools/figma-access-test the Figma camera and microphone test (spike S-5)
