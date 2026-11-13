@@ -52,8 +52,9 @@ export function initGestures(host: GestureHost) {
     </div>
     <ul class="pg-gesture__help" id="g-help" hidden>
       <li><b>Move:</b> pinch a card, move your hand, open your fingers to drop.</li>
-      <li><b>Resize:</b> pinch the selected element's corner.</li>
-      <li><b>Suggest:</b> hold an open palm still over the canvas.</li>
+      <li><b>Grab the corner:</b> select an element, then pinch its corner square.</li>
+      <li><b>Resize:</b> move down to grow, up to shrink. It steps through allowed sizes.</li>
+      <li><b>Suggest:</b> hold an open palm still for 2 seconds over empty canvas.</li>
     </ul>`;
   (host.area.querySelector(".pg-stage") ?? host.area).prepend(card);
   const help = card.querySelector<HTMLElement>("#g-help")!;

@@ -35,7 +35,8 @@ export class GestureController {
   readonly machine = new PinchMachine();
   readonly filter = new OneEuro2D(1.0, 0.02);
   private trail = new Trail();
-  private palm = new PalmHold();
+  // UT-2: 2 s, not 1.5 s, so an open hand that is about to pinch does not ask for a suggestion.
+  private palm = new PalmHold(2000);
   private cur: Pt | null = null;
   private dragging: "move" | "resize" | null = null;
 
@@ -72,7 +73,8 @@ export class GestureController {
     }
 
     let hold = 0;
-    const overCanvas = !!cur && (this.surface.inArea?.(cur.x, cur.y) ?? true);
+    // The countdown runs only over empty canvas: not outside it (UT-1), not over an element or handle (UT-2).
+    const overCanvas = !!cur && (this.surface.inArea?.(cur.x, cur.y) ?? true) && !this.surface.hit(cur.x, cur.y);
     const r = lm && this.machine.state === "tracking" ? this.palm.step(isOpenPalm(lm) && overCanvas, cur, t) : this.palm.step(false, null, t);
     if (r === "fire") { this.surface.suggest(); event = "suggest"; }
     else hold = r;

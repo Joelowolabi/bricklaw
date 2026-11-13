@@ -130,3 +130,4 @@ body:has(.pg-dragging) .pg-hint{opacity:0;pointer-events:none}
 .pg-rules-head{display:grid;gap:var(--space-2)}
 .pg-allrules{display:flex;gap:var(--space-1)}
 .pg-allrules .bl-btn:disabled{opacity:.45;cursor:default}
+.pg-startover{display:grid;gap:var(--space-1);justify-items:start;padding-top:var(--space-3);border-top:var(--border) solid var(--color-line)}

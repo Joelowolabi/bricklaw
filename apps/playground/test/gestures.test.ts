@@ -99,16 +99,23 @@ describe("T-07 gesture controller", () => {
     expect(r.calls).toEqual(["begin card", "cancel"]);
   });
 
-  it("an open palm held still for 1.5 s asks for one suggestion; dropping and raising it again asks again", () => {
+  it("an open palm held still for 2 s asks for one suggestion; dropping and raising it again asks again", () => {
     const r = rig();
-    let last = r.feed(palm({ x: 0.5, y: 0.3 }), 20);
+    let last = r.feed(palm({ x: 0.5, y: 0.3 }), 25);
     expect(last.cursor.kind).toBe("hold");
     expect(last.cursor.hold).toBeGreaterThan(0.3);
-    r.feed(palm({ x: 0.5, y: 0.3 }), 40);                      // 2 s more: still only one
+    r.feed(palm({ x: 0.5, y: 0.3 }), 60);                      // 2 s more: still only one
     expect(r.calls.filter(c => c === "suggest")).toHaveLength(1);
     r.feed(hand(0.2, { x: 0.5, y: 0.3 }), 3);                  // hand relaxes
-    r.feed(palm({ x: 0.5, y: 0.3 }), 50);
+    r.feed(palm({ x: 0.5, y: 0.3 }), 70);
     expect(r.calls.filter(c => c === "suggest")).toHaveLength(2);
+  });
+
+  it("an open palm over an element does not start the countdown, so getting ready to pinch is safe (UT-2)", () => {
+    const r = rig();
+    const last = r.feed(palm({ x: 0.5, y: 0.5 }), 90);           // screen y about 450: over "card"
+    expect(last.cursor.kind).not.toBe("hold");
+    expect(r.calls).toEqual([]);
   });
 
   it("a palm held outside the canvas does not start the countdown (UT-1)", () => {
@@ -117,7 +124,7 @@ describe("T-07 gesture controller", () => {
     const last = r.feed(palm({ x: 0.2, y: 0.3 }), 80);
     expect(last.cursor.kind).not.toBe("hold");
     expect(r.calls).toEqual([]);
-    r.feed(palm({ x: 0.6, y: 0.3 }), 60);                           // over the canvas: it asks
+    r.feed(palm({ x: 0.6, y: 0.3 }), 80);                           // over the canvas: it asks
     expect(r.calls).toEqual(["suggest"]);
   });
 

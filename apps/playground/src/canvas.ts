@@ -6,7 +6,7 @@
    ========================================================================== */
 import type { Spec } from "@bricklaw/core";
 import type { Session } from "./session";
-import { canMove, indexOf, reorder, resizeProp, setProp, siblingsOf, type EditKind } from "./edit";
+import { canMove, indexOf, reorder, resizeProp, resizeSteps, setProp, siblingsOf, stepValue, type EditKind } from "./edit";
 
 declare const BL: any;
 
@@ -127,7 +127,7 @@ export function initCanvas(host: CanvasHost) {
   }
 
   /* ---------- drag: shared by pointer and hand (MS-5) ---------- */
-  let drag: null | { id: string; mode: EditKind; y0: number; started: boolean; slop: number; v0: number; prop: "gap" | "size" | null; mids: number[]; from: number; target: HTMLElement; value?: number; to?: number } = null;
+  let drag: null | { id: string; mode: EditKind; y0: number; started: boolean; slop: number; v0: number; prop: "gap" | "size" | null; steps: number[]; mids: number[]; from: number; target: HTMLElement; value?: number; to?: number } = null;
 
   /** Start a drag on `id` at screen height y. Selects the element first, like a click. Returns false when nothing can be dragged. */
   function beginDrag(id: string, handle: boolean, y: number, slop: number): boolean {
@@ -138,7 +138,8 @@ export function initCanvas(host: CanvasHost) {
     if (!target) return false;
     const prop = resizeProp(spec(), id);
     const sibs = siblingsOf(spec(), id).filter(x => x !== id).map(x => el(x)!.getBoundingClientRect()).map(r => r.top + r.height / 2);
-    drag = { id, mode: handle && prop ? "resize" : "move", y0: y, started: false, slop, v0: prop ? Number(spec().elements[id]!.props![prop]) : 0, prop, mids: sibs, from: indexOf(spec(), id), target };
+    drag = { id, mode: handle && prop ? "resize" : "move", y0: y, started: false, slop, v0: prop ? Number(spec().elements[id]!.props![prop]) : 0, prop,
+      steps: prop ? resizeSteps(spec(), s().rules, id, prop) : [], mids: sibs, from: indexOf(spec(), id), target };
     return true;
   }
 
@@ -155,9 +156,12 @@ export function initCanvas(host: CanvasHost) {
       drag.to = drag.mids.filter(m => m < y).length;
       setChip(`Move to position ${drag.to + 1} of ${drag.mids.length + 1}`);
     } else if (drag.prop) {
-      drag.value = Math.max(0, drag.v0 + Math.round(dy / 2));
+      // UT-2: one allowed step per stretch of movement (longer for the hand, which is less precise). Down is bigger.
+      const per = drag.slop > 8 ? 36 : 20;
+      drag.value = stepValue(drag.steps, drag.v0, Math.trunc(dy / per));
       drag.target.style[drag.prop === "gap" ? "gap" : "height"] = `${drag.value}px`;
-      setChip(`${drag.prop} ${drag.value}px`);
+      const top = drag.value === drag.steps.at(-1), bottom = drag.value === drag.steps[0];
+      setChip(`${drag.prop} ${drag.value}px · ${top ? "largest allowed" : bottom ? "smallest allowed" : "down: bigger, up: smaller"}`);
     }
   }
 
@@ -203,7 +207,7 @@ export function initCanvas(host: CanvasHost) {
   function hit(x: number, y: number): { id: string; handle: boolean } | null {
     const corner = selected ? board.querySelector<HTMLElement>(".pg-resize") : null;
     if (corner) {
-      const r = corner.getBoundingClientRect(), slack = 16;
+      const r = corner.getBoundingClientRect(), slack = 28;   // UT-2: a hand needs a bigger target than a mouse
       if (x >= r.left - slack && x <= r.right + slack && y >= r.top - slack && y <= r.bottom + slack) return { id: selected!, handle: true };
     }
     const under = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-id]");
@@ -248,7 +252,7 @@ export function initCanvas(host: CanvasHost) {
       e.preventDefault();
       const prop = resizeProp(spec(), selected);
       if (!prop) return BL.say(`${name(selected)} has no size to change.`);
-      const v = Math.max(0, Number(spec().elements[selected]!.props![prop]) + (up ? 1 : -1));
+      const v = stepValue(resizeSteps(spec(), s().rules, selected, prop), Number(spec().elements[selected]!.props![prop]), up ? 1 : -1);
       propose(setProp(spec(), selected, prop, v), "resize", `Set ${prop} of ${name(selected)} to ${v}px`);
       return;
     }

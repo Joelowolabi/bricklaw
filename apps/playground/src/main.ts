@@ -247,7 +247,7 @@ function renderNote() {
   const role = warn ? "alert" : "status";
   // Re-resolve is offered whenever the shown layout fails a rule, so a stuck failure always has a way out (UT-1).
   const fixable = !!session.flagged && warn;
-  const actions = fixable || (n.kind === "kept" && session.canUndo)
+  const actions = fixable || ((n.kind === "kept" || n.kind === "reset") && session.canUndo)
     ? `<div class="pg-note__actions">${fixable ? `<button class="bl-btn bl-btn--primary bl-btn--sm" type="button" data-act="reresolve">${icon("play")}Re-resolve</button>` : ""}${session.canUndo ? `<button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-act="undo">${icon("undo")}Undo</button>` : ""}</div>` : "";
   const refs = [...new Set(n.refs)].slice(0, 6).map(id => `<button class="bl-ref" type="button" data-el="${esc(id)}">#${esc(id)}</button>`).join("");
   host.innerHTML = `<div class="bl-msg bl-msg--${n.kind === "reverted" ? "error" : warn ? "warn" : n.kind === "edited" ? "success" : "info"} bl-note bl-toast pg-note__card" role="${role}">
@@ -293,6 +293,7 @@ document.addEventListener("click", e => {
   if (act === "reresolve") return void session.reResolve();
   if (act === "undo") return session.undo();
   if (act === "detect") return detectNetwork();
+  if (act === "start-over") { openRule = null; editorIssues = []; canvas?.cancel(); session.startOver(); BL.say("Started over with the sample project. Undo to get your work back."); return; }
   if (act === "rules-all-on" || act === "rules-all-off") { const on = act === "rules-all-on"; session.setAllRulesEnabled(on); BL.say(`All rules turned ${on ? "on" : "off"}.`); return; }
   if (act === "suggest-cancel") { suggester?.cancel(); lastOutcome = { kind: "cancelled" }; renderSuggest(); BL.say("Suggestion cancelled. Your layout is unchanged."); return; }
   if (act === "suggest-retry") return void suggest($<HTMLInputElement>("intent").value);

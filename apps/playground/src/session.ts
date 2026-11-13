@@ -145,6 +145,24 @@ export class Session {
     this.commit();
   }
 
+  /** UT-2: back to the project as shipped (rules, context, layout), as one undo step. */
+  startOver() {
+    this.checkpoint();
+    this.rules = structuredClone(this.project.rules);
+    this.context = { ...this.project.context };
+    this.base = structuredClone(this.project.spec);
+    this.suggestedBy = null;
+    const r = resolve(this.input(), this.context);
+    const res = apply(null, r.spec, r.report, "resolve");
+    this.validated("resolve", res.applied, r.report, true);
+    this.applied = res.applied ? res.state : { spec: r.spec, report: r.report, origin: "resolve" };
+    this.flagged = res.applied ? null : r.report;
+    this.track("session_reset", {});
+    this.note = { kind: "reset", title: "Started over", body: "Rules, context and layout are back to the sample project. Undo to get your work back.", refs: [] };
+    this.log("resolve", "Started over");
+    this.commit();
+  }
+
   resetRule(id: string) {
     const original = this.project.rules.find(r => r.id === id);
     if (original) this.updateRule(structuredClone(original));
