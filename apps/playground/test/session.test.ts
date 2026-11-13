@@ -98,7 +98,9 @@ describe("PR-04 / T-04 rule edits", () => {
     expect(JSON.stringify(s.applied.spec)).toBe(spec);                    // nothing silently changed
     expect(s.note!.kind).toBe("flagged");
     expect(s.note!.body).toMatch(/Spacing scale only: .*Re-resolve/);
-    expect(s.reResolve()).toBe(false);                                    // gap is not a variant, so no layout fixes it
+    expect(s.reResolve()).toBe(true);                                     // UT-1: re-resolve snaps 16 to the nearest allowed gap
+    expect(s.layoutState).toBe("applied");
+    expect(s.note!.body).toMatch(/snapped from 16 to 12 px/);
     s.undo(); s.undo();
     expect(s.layoutState).toBe("applied");
   });

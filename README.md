@@ -7,7 +7,7 @@ An open-source rule layer and browser playground for generated interfaces. Write
 | Folder | What it is | Status |
 |---|---|---|
 | `packages/core` | `@bricklaw/core`: rule format, validator, deterministic resolver, the single `apply()` gate, CLI. Zero dependencies | MS-1 done |
-| `apps/playground` | The hosted playground: context controls, verdicts, rule editing, undo, local saving | MS-4 done |
+| `apps/playground` | The hosted playground: context controls, verdicts, rule editing, undo, local saving | MS-5 done |
 | `design-system` | Tokens, components, micro-interactions, sample catalog, examples, `CHECKLIST.md` | Done |
 | `docs/spikes` | Time-boxed spike write-ups (S-4 json-render) | S-4 desk research done |
 | `BRD.md` · `PRD.md` · `TRD.md` · `handoff.md` | Business, product and technical requirements | Reference |
@@ -33,7 +33,7 @@ node packages/core/dist/cli.js validate packages/core/fixtures/mama-titi.json --
 - [x] MS-2 Playground with resolver and context: context change, change note, verdicts, rule editing, undo/redo, local saving, 15 tests
 - [x] MS-3 Manual editing and export: select, drag to move, corner to resize, keyboard path, spring snap-back naming the rule, export that the CLI checks identically, 24 playground tests
 - [x] MS-4 AI suggestions: Claude proposes a layout patch, applied only if every rule passes after one automatic repair; caps, own-key path, cancel, latest-only, prepared examples offline. Run with `ANTHROPIC_API_KEY` set to try live suggestions; 38 playground tests
-- [ ] MS-5 Gesture mode
+- [x] MS-5 Gesture mode (experimental, OD-6): pinch to move, pinch the corner to resize, hold an open palm to ask for a suggestion. On-device hand tracking loaded only when turned on; drops are validated like pointer edits; tracking loss cancels the drag; too slow a frame rate turns it off. Tested on one laptop with one person (see `docs/spikes/S-1-gestures.md`); 57 playground tests
 - [ ] MS-6 Launch readiness
 
 ## Open decisions

@@ -26,6 +26,7 @@
       <button class="bl-tile" type="button" data-theme-toggle aria-label="Switch light or dark"><svg class="bl-icon"><use href="#i-sun"/></svg></button>
       <button class="bl-tile bl-hide-phone" type="button" id="undo" aria-label="Undo (Ctrl+Z)" disabled><svg class="bl-icon"><use href="#i-undo"/></svg></button>
       <button class="bl-tile bl-hide-phone" type="button" id="redo" aria-label="Redo (Ctrl+Shift+Z)" disabled><svg class="bl-icon"><use href="#i-redo"/></svg></button>
+      <button class="bl-tile bl-hide-phone" type="button" id="gesture" aria-pressed="false" aria-label="Gesture mode, experimental. Uses your webcam; video stays on this device." title="Gesture mode (experimental)"><svg class="bl-icon"><use href="#i-hand"/></svg></button>
     </div>
     <button class="bl-tile bl-tile--emph bl-hide-phone" type="button" id="export" aria-label="Export project file"><svg class="bl-icon"><use href="#i-export"/></svg></button>
   </header>
@@ -59,18 +60,17 @@
   <aside class="bl-panel bl-panel--right" aria-label="Context and verdicts">
     <div class="bl-panel__head"><h2 class="bl-label">Context</h2><button class="bl-iconbtn" type="button" data-collapse="right" aria-expanded="true" aria-label="Collapse context panel"><svg class="bl-icon"><use href="#i-panel"/></svg></button></div>
     <section class="bl-phone-first bl-context" aria-label="Context">
-      <div class="bl-acc"><button class="bl-acc__head" type="button" aria-expanded="true"><span><b>Audience level</b><small><span id="val-audience">Regular</span> · Manual</small></span><span class="bl-acc__caret"><svg class="bl-icon"><use href="#i-up"/></svg></span></button>
-        <div class="bl-acc__body"><div class="bl-seg" role="radiogroup" aria-label="Audience level" data-ctx="audience"><button role="radio" aria-checked="false" data-value="novice" type="button">Novice</button><button role="radio" aria-checked="true" data-value="regular" type="button">Regular</button><button role="radio" aria-checked="false" data-value="expert" type="button">Expert</button></div></div></div>
-      <div class="bl-acc"><button class="bl-acc__head" type="button" aria-expanded="true"><span><b>Network tier</b><small><span id="val-network">Fast</span> · <span id="src-network">Manual</span></small></span><span class="bl-acc__caret"><svg class="bl-icon"><use href="#i-up"/></svg></span></button>
-        <div class="bl-acc__body"><div class="bl-seg" role="radiogroup" aria-label="Network tier" data-ctx="network"><button role="radio" aria-checked="true" data-value="fast" type="button">Fast</button><button role="radio" aria-checked="false" data-value="slow" type="button">Slow</button><button role="radio" aria-checked="false" data-value="offline" type="button">Offline</button></div>
-          <div class="pg-detect" id="detect"></div></div></div>
+      <div class="pg-ctx"><span class="pg-ctx__label" id="lbl-audience">Audience</span>
+        <div class="bl-seg" role="radiogroup" aria-labelledby="lbl-audience" data-ctx="audience"><button role="radio" aria-checked="false" data-value="novice" type="button">Novice</button><button role="radio" aria-checked="true" data-value="regular" type="button">Regular</button><button role="radio" aria-checked="false" data-value="expert" type="button">Expert</button></div></div>
+      <div class="pg-ctx"><span class="pg-ctx__label"><span id="lbl-network">Network</span><small id="src-network">Manual</small></span>
+        <div class="bl-seg" role="radiogroup" aria-labelledby="lbl-network" data-ctx="network"><button role="radio" aria-checked="true" data-value="fast" type="button">Fast</button><button role="radio" aria-checked="false" data-value="slow" type="button">Slow</button><button role="radio" aria-checked="false" data-value="offline" type="button">Offline</button></div></div>
+      <div class="pg-detect" id="detect"></div>
     </section>
-    <section aria-label="Summary">
-      <div class="bl-metric pg-metric">
-        <div class="bl-metric__head"><span class="bl-metric__label" id="w-label">Page weight</span></div>
-        <div class="bl-gauge" id="gauge"></div>
-        <div class="bl-metric__big bl-gauge__val"><span id="w-val">0</span><small id="w-max">KB</small></div>
-        <span class="bl-metric__sub" style="text-align:center" id="w-sub"></span>
+    <section aria-label="Page weight">
+      <div class="pg-weight">
+        <div class="pg-weight__head"><span class="bl-label" id="w-label">Page weight</span><span class="pg-weight__val"><b id="w-val">0</b> <small id="w-max">KB</small></span></div>
+        <div class="bl-progress pg-weight__bar" id="w-bar" role="meter" aria-labelledby="w-label" aria-valuemin="0"></div>
+        <span class="pg-weight__sub" id="w-sub"></span>
       </div>
     </section>
     <section aria-label="Verdicts">

@@ -662,3 +662,10 @@ dialog.bl-dialog:not([open])::backdrop{opacity:0}
   .bl-acc__body,.bl-acc__body[data-closed]{transition:opacity var(--dur-fast) var(--ease-out),visibility 0s}
   .bl-acc__caret .bl-icon{transition:none}
 }
+
+/* Quiet scrollbars: the canvas and side panels still scroll by wheel, trackpad,
+   touch and keyboard, but the bar stays hidden until the pointer is over the area,
+   then shows as a thin line with no arrow buttons. */
+.bl-canvas,.bl-panel{scrollbar-width:thin;scrollbar-color:transparent transparent;transition:scrollbar-color var(--dur-base) var(--ease-out)}
+.bl-canvas:hover,.bl-canvas:focus-within,.bl-panel:hover,.bl-panel:focus-within{scrollbar-color:var(--color-line-strong) transparent}
+@media (hover:none){.bl-canvas,.bl-panel{scrollbar-color:auto}}

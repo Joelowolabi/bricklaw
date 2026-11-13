@@ -12,6 +12,7 @@ import { initCanvas } from "./canvas";
 import { Suggester, errorMessage, type Outcome } from "./suggest";
 import { EXAMPLES } from "./examples";
 import { applyPatch } from "./patch";
+import { initGestures } from "./gestures/ui";
 import type { Spec } from "@bricklaw/core";
 
 declare const BL: any;
@@ -31,6 +32,7 @@ let suggester: Suggester | null = null;
 let suggestState: "idle" | "loading" | "repairing" = "idle";
 let lastOutcome: Outcome | null = null;
 let showKeyForm = false;
+let gestures: ReturnType<typeof initGestures> | null = null;
 
 /* ---------------- load (PR-01) ---------------- */
 
@@ -50,6 +52,13 @@ async function load() {
     suggester = new Suggester({ session: () => session, track, onState: st => { suggestState = st; renderSuggest(); } });
     $("examples").innerHTML = EXAMPLES.map(x => `<button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-example="${x.id}" title="${esc(x.intent)}">${esc(x.label)}</button>`).join("");
     render();
+    gestures ??= initGestures({
+      tile: $<HTMLButtonElement>("gesture"),
+      area: document.querySelector<HTMLElement>("main.bl-canvas")!,
+      canvas: () => canvas?.gesture ?? null,
+      suggest: palmSuggest,
+      track,
+    });
     track("playground_ready", { load_time: loadBucket(performance.now() - t0) });
   } catch (e) {
     stage.innerHTML = `<div class="bl-stage pg-state"><div class="bl-state" role="alert"><div data-ill="error"></div><b>The sample did not load</b><p>${esc(e instanceof TypeError ? "Check your connection and try again." : e instanceof Error ? e.message : "Check your connection and try again.")}</p><button class="bl-btn bl-btn--primary" type="button" id="retry">${icon("retry")}Try again</button></div></div>`;
@@ -94,18 +103,22 @@ function render() {
     const seg = document.querySelector<HTMLElement>(`[data-ctx="${k}"]`)!;
     seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.value === s.context[k])));
     BL.placeInd(seg);
-    $(`val-${k}`).textContent = cap(s.context[k]);
   }
   $("src-network").textContent = s.context.networkSource === "detected" ? "Detected" : "Manual";
   renderDetect();
 
-  // weight gauge
+  // page weight bar
   const kb = s.weightKb(), slow = s.context.network !== "fast", budget = slow ? 250 : 1000;
   $("w-label").textContent = `Page weight on ${cap(s.context.network)}`;
   $("w-val").textContent = String(kb);
   $("w-max").textContent = `/ ${budget.toLocaleString()} KB`;
   $("w-sub").textContent = slow ? (kb <= budget ? "Within the slow-network budget" : "Over the slow-network budget") : "Photos shown. No media limit on Fast.";
-  BL.gauge($("gauge"), kb, budget);
+  const bar = $("w-bar");
+  bar.style.setProperty("--v", `${Math.min(100, (kb / budget) * 100)}%`);
+  bar.classList.toggle("pg-weight__bar--over", kb > budget);
+  bar.setAttribute("aria-valuemax", String(budget));
+  bar.setAttribute("aria-valuenow", String(kb));
+  bar.setAttribute("aria-valuetext", `${kb} of ${budget} KB`);
 
   // verdicts
   const r = s.report;
@@ -179,6 +192,16 @@ async function suggest(intent: string) {
   renderSuggest();
 }
 
+/** Open palm held in gesture mode (PRD step 7). Returns a message when nothing could be asked. */
+function palmSuggest(): string | null {
+  if (!session || !suggester) return "The playground is still loading.";
+  if (suggester.busy) return "A suggestion is already on its way.";
+  const intent = $<HTMLInputElement>("intent");
+  if (!intent.value.trim()) { intent.focus(); return "Type what the screen should do under Suggest a layout, then hold your palm up again."; }
+  void suggest(intent.value);
+  return null;
+}
+
 function runExample(id: string) {
   const x = EXAMPLES.find(e => e.id === id);
   if (!x || !session) return;
@@ -204,8 +227,10 @@ function renderNote() {
   const warn = n.kind === "flagged" || n.kind === "kept" || n.kind === "reverted";
   const kindIcon = n.kind === "reverted" ? "fail" : warn ? "warn" : n.kind === "edited" ? "pass" : "info";
   const role = warn ? "alert" : "status";
-  const actions = n.kind === "flagged" || (n.kind === "kept" && session.canUndo)
-    ? `<div class="pg-note__actions">${n.kind === "flagged" ? `<button class="bl-btn bl-btn--primary bl-btn--sm" type="button" data-act="reresolve">${icon("play")}Re-resolve</button>` : ""}<button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-act="undo">${icon("undo")}Undo</button></div>` : "";
+  // Re-resolve is offered whenever the shown layout fails a rule, so a stuck failure always has a way out (UT-1).
+  const fixable = !!session.flagged && warn;
+  const actions = fixable || (n.kind === "kept" && session.canUndo)
+    ? `<div class="pg-note__actions">${fixable ? `<button class="bl-btn bl-btn--primary bl-btn--sm" type="button" data-act="reresolve">${icon("play")}Re-resolve</button>` : ""}${session.canUndo ? `<button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-act="undo">${icon("undo")}Undo</button>` : ""}</div>` : "";
   const refs = [...new Set(n.refs)].slice(0, 6).map(id => `<button class="bl-ref" type="button" data-el="${esc(id)}">#${esc(id)}</button>`).join("");
   host.innerHTML = `<div class="bl-msg bl-msg--${n.kind === "reverted" ? "error" : warn ? "warn" : n.kind === "edited" ? "success" : "info"} bl-note bl-toast pg-note__card" role="${role}">
     ${icon(kindIcon)}<div><b>${esc(n.title)}</b><p>${esc(n.body)}</p>${refs ? `<div class="bl-msg__refs">${refs}</div>` : ""}${actions}</div>

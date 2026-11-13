@@ -1,6 +1,6 @@
-/* S-1 spike logic, with synthetic landmarks (no camera). */
+/* Gesture logic (seeded by spike S-1), with synthetic landmarks (no camera). */
 import { describe, expect, it } from "vitest";
-import { Jitter, OneEuro2D, PinchMachine, pinchRatio, toStage, type Pt } from "../spike/gesture-logic";
+import { Jitter, OneEuro2D, PinchMachine, pinchRatio, toStage, type Pt } from "../src/gestures/logic";
 
 /** A 21-point hand with palm length 0.2 and a chosen thumb-to-index gap. */
 function hand(gap: number, at: Pt = { x: 0.5, y: 0.5 }): Pt[] {
@@ -68,7 +68,7 @@ describe("S-1 gesture logic", () => {
 
 describe("S-1 trail (grab and drop look back in time)", () => {
   it("returns where the cursor was at an earlier moment", async () => {
-    const { Trail } = await import("../spike/gesture-logic");
+    const { Trail } = await import("../src/gestures/logic");
     const tr = new Trail(500);
     expect(tr.at(0)).toBeNull();
     for (let i = 0; i <= 10; i++) tr.push({ x: i * 10, y: 0 }, i * 33);

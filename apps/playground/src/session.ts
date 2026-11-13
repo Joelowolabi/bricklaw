@@ -8,6 +8,7 @@ import {
   type Applied, type Context, type Project, type Report, type Rule, type Spec, type VariantChange, type Issue, type Origin, type Verdict,
 } from "@bricklaw/core";
 import type { EditKind } from "./edit";
+import { describeFixes, snapAllowedValues } from "./repair";
 
 export const STORE_KEY = "bricklaw:session";
 export const STORE_VERSION = 1;
@@ -142,13 +143,20 @@ export class Session {
   /** Offered after a rule edit flags the layout: find a layout that passes the new rules. */
   reResolve(): boolean {
     this.checkpoint();
-    const r = resolve(this.input(), this.context, this.applied.spec);
+    // UT-1: the resolver only swaps variants, so first move off-list values (gap, radius, size) to the nearest allowed one.
+    const snapped = snapAllowedValues(this.base, this.rules, this.context, this.project.catalog);
+    const r = resolve({ ...this.input(), spec: snapped.spec }, this.context, this.applied.spec);
     const res = apply(this.applied, r.spec, r.report, "resolve");
     this.validated("resolve", res.applied, r.report, true);
     if (res.applied) {
-      this.applied = res.state; this.flagged = null;
-      this.note = r.changes.length ? adaptNote(this.context, r.changes, this.weightKb(), this.project, "Re-resolved for the new rules")
-        : { kind: "rule", title: "Re-resolved", body: "All rules pass.", refs: [] };
+      this.applied = res.state; this.flagged = null; this.base = snapped.spec;
+      const fixed = snapped.fixes.length ? describeFixes(snapped.fixes) : "";
+      if (r.changes.length) {
+        const n = adaptNote(this.context, r.changes, this.weightKb(), this.project, "Re-resolved for the new rules");
+        this.note = { ...n, body: `${fixed ? fixed + " " : ""}${n.body}`, refs: [...new Set([...snapped.fixes.map(f => f.id), ...n.refs])] };
+      } else {
+        this.note = { kind: "rule", title: "Re-resolved", body: `${fixed ? fixed + " " : ""}All rules pass.`, refs: snapped.fixes.map(f => f.id) };
+      }
       this.log("resolve", "Re-resolved");
     } else {
       const failing = r.report.verdicts.filter(v => v.status === "fail");
@@ -168,9 +176,25 @@ export class Session {
   proposeEdit(spec: Spec, kind: EditKind, label: string, origin: "manual" | "gesture" = "manual"): EditResult {
     const report = validate(spec, this.rules, { context: this.context, catalog: this.project.catalog });
     const res = apply(this.applied, spec, report, origin);
-    this.validated(origin, res.applied, report, true);
-    this.track(origin === "gesture" ? "gesture_committed" : "manual_edit_committed", { kind, result: res.applied ? "applied" : "reverted" });
     const failing = report.verdicts.filter(v => v.status === "fail");
+    // UT-1: an edit is judged by what it adds. If the layout was already failing a rule,
+    // a move that adds no new failure is kept, and the old failure stays flagged.
+    const before = this.failingIds();
+    const added = failing.filter(v => !before.has(v.ruleId));
+    const keepFlagged = !res.applied && before.size > 0 && !report.structure.length && added.length === 0;
+    this.validated(origin, res.applied, report, true);
+    this.track(origin === "gesture" ? "gesture_committed" : "manual_edit_committed", { kind, result: res.applied || keepFlagged ? "applied" : "reverted" });
+    if (keepFlagged) {
+      this.checkpoint();
+      this.applied = { spec: structuredClone(spec), report, origin }; this.flagged = report; this.suggestedBy = null;
+      this.base = structuredClone(spec);
+      const names = failing.map(v => v.ruleName).join(", ");
+      this.note = { kind: "flagged", title: `${label}`,
+        body: `Kept. ${names} was already failing before this ${kind}, and the ${kind} did not add anything new. Re-resolve to fix ${failing.length === 1 ? "it" : "them"}.`, refs: failing.flatMap(v => v.elements) };
+      this.log(origin, label, false);
+      this.commit();
+      return { applied: true, failing };
+    }
     if (res.applied) {
       this.checkpoint();
       this.applied = res.state; this.flagged = null; this.suggestedBy = null;
@@ -179,8 +203,9 @@ export class Session {
       this.log(origin, label);
       this.commit();
     } else {
+      const blame = added.length ? added : failing;
       this.note = { kind: "reverted", title: `${kind === "move" ? "Move" : "Resize"} reverted`,
-        body: `It broke ${failing.map(v => v.ruleName).join(", ")}: ${failing[0]?.reason ?? report.structure[0] ?? ""} The layout is unchanged.`, refs: failing.flatMap(v => v.elements) };
+        body: `It broke ${blame.map(v => v.ruleName).join(", ")}: ${blame[0]?.reason ?? report.structure[0] ?? ""} The layout is unchanged.${this.alreadyFailing(failing, added)}`, refs: blame.flatMap(v => v.elements) };
       this.log(origin, `${label}: reverted`, false);
       this.emit();
     }
@@ -207,8 +232,15 @@ export class Session {
       this.log("suggest", by === "ai" ? "AI suggestion applied" : "Prepared example applied");
       this.commit();
     } else {
-      this.note = { kind: "reverted", title: by === "ai" ? "Suggestion rejected" : "Example rejected",
-        body: `It broke ${failing.map(v => v.ruleName).join(", ")}: ${failing[0]?.reason ?? report.structure[0] ?? ""} Your layout is unchanged.`, refs: failing.flatMap(v => v.elements) };
+      // Suggestions still apply only when every rule passes (PR-05), but the note says which failures were there already.
+      const before = this.failingIds();
+      const added = failing.filter(v => !before.has(v.ruleId));
+      const onlyOld = !added.length && failing.length > 0 && !report.structure.length;
+      const blame = onlyOld ? failing : added.length ? added : failing;
+      const body = onlyOld
+        ? `${failing.map(v => v.ruleName).join(", ")} was already failing, and this ${by === "ai" ? "suggestion" : "example"} does not fix it. Suggestions apply only when every rule passes, so Re-resolve first. Your layout is unchanged.`
+        : `It broke ${blame.map(v => v.ruleName).join(", ")}: ${blame[0]?.reason ?? report.structure[0] ?? ""} Your layout is unchanged.${this.alreadyFailing(failing, added)}`;
+      this.note = { kind: "reverted", title: by === "ai" ? "Suggestion rejected" : "Example rejected", body, refs: blame.flatMap(v => v.elements) };
       this.log("suggest", by === "ai" ? "AI suggestion rejected" : "Example rejected", false);
       this.emit();
     }
@@ -260,6 +292,18 @@ export class Session {
   }
 
   /* ---------------- internals ---------------- */
+
+  /** Rules the shown layout fails right now (empty when it passes). */
+  private failingIds(): Set<string> {
+    return new Set(this.flagged ? this.flagged.verdicts.filter(v => v.status === "fail").map(v => v.ruleId) : []);
+  }
+
+  /** " Spacing scale only was already failing before; Re-resolve fixes it." when an edit also hit an old failure. */
+  private alreadyFailing(failing: Verdict[], added: Verdict[]): string {
+    const old = failing.filter(v => !added.includes(v));
+    if (!old.length || !added.length) return "";
+    return ` ${old.map(v => v.ruleName).join(", ")} was already failing before; Re-resolve fixes ${old.length === 1 ? "it" : "them"}.`;
+  }
 
   private input() { return { catalog: this.project.catalog, rules: this.rules, spec: this.base }; }
 
