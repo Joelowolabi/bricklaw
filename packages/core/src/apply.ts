@@ -1,7 +1,7 @@
 import { hashSpec } from "./hash.js";
 import type { Report, Spec } from "./types.js";
 
-export type Origin = "resolve" | "suggest" | "manual" | "gesture" | "import";
+export type Origin = "resolve" | "suggest" | "manual" | "gesture" | "voice" | "import";
 
 export interface Applied {
   spec: Spec;

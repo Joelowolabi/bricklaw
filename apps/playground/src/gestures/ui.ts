@@ -192,7 +192,9 @@ export function initGestures(host: GestureHost) {
   }
 
   const LABEL: Record<Cursor["kind"], string> = { idle: "", hover: "Pinch to grab", grab: "Holding", resize: "Resizing", lost: "Lost", hold: "Keep holding" };
+  let lastCursor: Pt | null = null;
   function drawCursor(c: Cursor) {
+    lastCursor = c.p;
     if (!c.p) { cursorEl.hidden = true; return; }
     cursorEl.hidden = false;
     cursorEl.style.left = `${c.p.x}px`; cursorEl.style.top = `${c.p.y}px`;
@@ -237,5 +239,11 @@ export function initGestures(host: GestureHost) {
   // Dev only: feed recorded or scripted landmarks through the real page (the app's browser pane has no camera).
   if (import.meta.env.DEV) (window as any).__gestures = { onFrame, setPhase, controller, guard };
 
-  return { stop, get phase() { return phase; }, controller };
+  /** The element under the hand cursor while tracking, for "this" in voice commands. */
+  function pointed(): string | null {
+    if (!tracker.active || !lastCursor || phase !== "tracking") return null;
+    return host.canvas()?.hit(lastCursor.x, lastCursor.y)?.id ?? null;
+  }
+
+  return { stop, get phase() { return phase; }, controller, pointed };
 }

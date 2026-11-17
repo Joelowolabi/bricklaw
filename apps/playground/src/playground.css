@@ -131,3 +131,18 @@ body:has(.pg-dragging) .pg-hint{opacity:0;pointer-events:none}
 .pg-allrules{display:flex;gap:var(--space-1)}
 .pg-allrules .bl-btn:disabled{opacity:.45;cursor:default}
 .pg-startover{display:grid;gap:var(--space-1);justify-items:start;padding-top:var(--space-3);border-top:var(--border) solid var(--color-line)}
+
+/* Voice commands: live words while you speak, then what happened */
+#voice{position:relative}
+.pg-voice-on #voice::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--color-cam);box-shadow:0 0 0 2px var(--color-surface);animation:bl-pulse 1.2s ease-in-out infinite}
+.bl-canvas>.pg-voice{position:sticky;bottom:calc(var(--space-3) + 48px);z-index:var(--z-float);margin:0 auto var(--space-2);width:max-content;max-width:calc(100% - var(--space-8));display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-2);padding:var(--space-2) var(--space-4);border-radius:calc(var(--radius-control) + 4px);background:var(--stage);color:var(--stage-text);border:var(--border) solid var(--stage-line);box-shadow:var(--shadow-float);font:var(--text-ui)}
+.pg-voice[hidden]{display:none}
+.pg-voice small{flex-basis:100%;font:var(--text-caption);color:var(--color-text-ghost)}
+.pg-voice .pg-voice__note{color:var(--stage-text);opacity:.7}
+.pg-voice__dot{width:10px;height:10px;border-radius:50%;background:var(--color-cam);animation:bl-pulse 1.2s ease-in-out infinite;flex:none}
+.pg-voice__words{font-weight:500;min-width:12ch}
+.pg-voice__icon{font-weight:700}
+.pg-voice.is-ok .pg-voice__icon{color:var(--color-pass)}
+.pg-voice.is-fail .pg-voice__icon,.pg-voice.is-fail b{color:var(--color-fail)}
+.pg-voice.is-ai .pg-voice__icon{color:var(--color-accent)}
+@media (prefers-reduced-motion:reduce){.pg-voice__dot,.pg-voice-on #voice::after{animation:none}}

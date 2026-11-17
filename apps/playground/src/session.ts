@@ -201,7 +201,7 @@ export class Session {
 
   /** PR-06: a move or resize from pointer, keyboard or gesture. Validated on commit;
       a failing edit is never applied and the reason is reported. */
-  proposeEdit(spec: Spec, kind: EditKind, label: string, origin: "manual" | "gesture" = "manual"): EditResult {
+  proposeEdit(spec: Spec, kind: EditKind, label: string, origin: "manual" | "gesture" | "voice" = "manual"): EditResult {
     const report = validate(spec, this.rules, { context: this.context, catalog: this.project.catalog });
     const res = apply(this.applied, spec, report, origin);
     const failing = report.verdicts.filter(v => v.status === "fail");

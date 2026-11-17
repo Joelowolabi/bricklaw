@@ -27,6 +27,16 @@
 
 If a shot keeps failing on camera, it's fine to do it with the mouse and say so in the caption ("by mouse here"). Honesty reads better than a cut that hides it.
 
+## Voice shots (new): add after shot 8, about 15 seconds
+
+| # | On screen | You do | Caption |
+|---|---|---|---|
+| 8a | Canvas, with your hand pointing at an Add button | Hold **V**, point, say "bigger". It grows straight away; the bar shows "size 32 → 36 px · 6 ms" | **Point and say it. Instant, and still on the system.** |
+| 8b | Canvas | Hold V: "move the checkout up". The bar says "Refused: it would break Total before checkout" | **Even your voice can't break the rules.** |
+| 8c | Canvas | Hold V: "slow network", then "tighter spacing" | **Context and spacing, hands-free.** |
+
+Record these live, without cuts, and say so in the caption ("no cuts"). It's the honest contrast with edited "talk to the AI" videos: the instant lane really is instant.
+
 ## Voiceover (optional, about 130 words)
 > AI can now build screens from your components, but nothing checks whether those screens follow your design rules. One primary button. Spacing from the scale. Nothing heavy on a slow connection.
 >

@@ -103,12 +103,13 @@ export function initCanvas(host: CanvasHost) {
   }
 
   /* ---------- commit and cancel ---------- */
-  function commit(next: Spec, kind: EditKind, label: string, dy = 0, origin: "manual" | "gesture" = "manual") {
+  function commit(next: Spec, kind: EditKind, label: string, dy = 0, origin: "manual" | "gesture" | "voice" = "manual") {
     pending = null;
     lastDrop = { id: selected!, kind, dy, at: Date.now() };
     const res = s().proposeEdit(next, kind, label, origin);
     if (!res.applied) BL.say(`${kind === "move" ? "Move" : "Resize"} reverted. It broke ${res.failing.map(v => v.ruleName).join(", ")}.`);
     else BL.say(`${label}. All rules pass.`);
+    return res;
   }
 
   function cancel() {
@@ -262,7 +263,15 @@ export function initCanvas(host: CanvasHost) {
   board.addEventListener("focus", () => decorate());
   board.addEventListener("blur", () => decorate());
 
-  return { decorate, hasPending: () => !!pending, cancel, gesture };
+  /* Voice and typed commands: the same commit path, so edits look and check the same. */
+  const voice = {
+    selected: () => selected,
+    select: (id: string | null) => select(id, false),
+    edit: (next: Spec, kind: EditKind, label: string) => { if (pending) cancel(); return commit(next, kind, label, 0, "voice"); },
+    hit,
+  };
+
+  return { decorate, hasPending: () => !!pending, cancel, gesture, voice };
 }
 
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);

@@ -25,8 +25,9 @@ This document describes behaviour only. Visual design is the founder's work.
 | Part | What it does | Status |
 |---|---|---|
 | **Core package** (`@bricklaw/core`) | Five rule types, validator, deterministic resolver, one `apply()` gate, CLI with exit codes. Zero dependencies | Built; 41 tests |
-| **Web playground** | Sample restaurant screen; context controls (audience, network); verdicts; rule editing; AI suggestions (prepared examples, or live with a key); pointer, keyboard and hand-gesture editing; undo; export; Start over | Built; 80 tests |
+| **Web playground** | Sample restaurant screen; context controls (audience, network); verdicts; rule editing; AI suggestions (prepared examples, or live with a key); pointer, keyboard and hand-gesture editing; undo; export; Start over | Built; 109 tests |
 | **Gesture mode** | Webcam hand tracking: pinch to move, pinch a corner to resize in allowed steps, open palm to ask for a suggestion. Labelled **Experimental** | Built; tested by one person on one laptop |
+| **Voice and point** | Hold V (or press the microphone) and speak. Known commands ("bigger", "move the checkout up", "tighter spacing", "slow network", "calmer", "undo") apply **instantly** (about 3–8 ms, measured) through the same rule checks; anything else goes to the AI. With gesture mode on, the element under your hand is "this". The same commands can be typed in Suggest a layout | Built; 29 tests; not yet tried with a real microphone |
 | **Quickstart** | From a playground export to a first verdict on your own machine, in code and in CI | Written; every step run in a clean folder |
 
 ## 3. Rule types
@@ -66,6 +67,7 @@ This document describes behaviour only. Visual design is the founder's work.
 | PR-13 | Work persists across refresh | Done |
 | PR-14 | Quickstart from install to first verdict | Done; not yet timed with outside developers |
 | PR-16 | One validation call and a CLI that can gate a build | Done |
+| PR-17 | Voice and point commands: an instant lane for known commands, the AI lane for the rest; every result rule-checked; works by typing too | Done (Chrome and Edge for voice) |
 | PR-10 | Follow the browser's real connection quality | Done (Chrome and Edge) |
 | PR-09 | Import a project file | Not built |
 | PR-11 | Share link | Not built |
@@ -99,7 +101,7 @@ Both studies were run by the founder, so they show real bugs but not first-time 
 
 ## 9. Done criteria for the portfolio release
 
-1. Every built requirement in §5 passes its tests (currently 121: 41 core, 80 playground).
+1. Every built requirement in §5 passes its tests (currently 150: 41 core, 109 playground).
 2. The playground is live at a public URL and opens clean for a first visitor.
 3. The repository is public with a README a stranger can follow.
 4. A manual screen-reader pass is recorded (the automated and keyboard checks already pass).

@@ -25,7 +25,7 @@ Bricklaw is that missing layer. Rules are plain data, so designers can read them
 
 | Part | What it does |
 |---|---|
-| **Playground** (`apps/playground`) | A sample restaurant screen you can change: switch audience and network, turn rules off or edit them, ask for a suggestion, move and resize elements by mouse, keyboard or **hand gestures through your webcam** (Experimental). Every change is checked, and failures spring back with a reason |
+| **Playground** (`apps/playground`) | A sample restaurant screen you can change: switch audience and network, turn rules off or edit them, ask for a suggestion, move and resize elements by mouse, keyboard or **hand gestures through your webcam** (Experimental), or **say what you want**: hold V and speak ("bigger", "move the checkout up", "tighter spacing"). Known commands apply instantly; anything else goes to the AI. Every change is checked, and failures spring back with a reason |
 | **Core package** (`packages/core`) | `@bricklaw/core`: five rule types, the validator, a deterministic resolver and a CLI. Zero dependencies. Runs in the browser, in Node and in CI |
 | **Quickstart** (`docs/quickstart.md`) | From a playground export to the same verdicts on your own machine, and in your build |
 
@@ -36,7 +36,7 @@ Needs Node 20 or newer.
 ```bash
 npm install
 npm run dev          # playground at http://localhost:5173
-npm test             # 121 tests: 41 core, 80 playground
+npm test             # 150 tests: 41 core, 109 playground
 npm run build
 ```
 
@@ -75,6 +75,7 @@ This project went through real research and testing, and changed direction twice
 packages/core           rule format, validator, resolver, CLI
 apps/playground         the web playground (Vite, TypeScript)
   src/gestures          hand tracking, smoothing, pinch state machine
+  src/voice             voice and typed commands: instant lane and AI fallback
   server/suggest.ts     optional AI suggestion handler
 api/suggest.ts          the public demo's own-key-only suggestion function (Vercel)
 design-system           tokens, components, examples, contrast audit

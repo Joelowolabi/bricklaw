@@ -13,6 +13,7 @@ import { Suggester, errorMessage, type Outcome } from "./suggest";
 import { EXAMPLES } from "./examples";
 import { applyPatch } from "./patch";
 import { initGestures } from "./gestures/ui";
+import { initVoice } from "./voice/ui";
 import type { Spec } from "@bricklaw/core";
 
 declare const BL: any;
@@ -33,6 +34,7 @@ let suggestState: "idle" | "loading" | "repairing" = "idle";
 let lastOutcome: Outcome | null = null;
 let showKeyForm = false;
 let gestures: ReturnType<typeof initGestures> | null = null;
+let voice: ReturnType<typeof initVoice> | null = null;
 /** Folded verdict groups: null follows the default (passing open only when nothing fails). */
 const foldOpen: { pass: boolean | null; off: boolean | null } = { pass: null, off: null };
 
@@ -59,6 +61,20 @@ async function load() {
       area: document.querySelector<HTMLElement>("main.bl-canvas")!,
       canvas: () => canvas?.gesture ?? null,
       suggest: palmSuggest,
+      track,
+    });
+    voice ??= initVoice({
+      tile: $<HTMLButtonElement>("voice"),
+      area: document.querySelector<HTMLElement>("main.bl-canvas")!,
+      voice: () => (canvas && session ? {
+        session: () => session,
+        selected: canvas.voice.selected,
+        select: canvas.voice.select,
+        pointed: () => gestures?.pointed() ?? null,
+        edit: canvas.voice.edit,
+        runExample,
+        suggest: text => { $<HTMLInputElement>("intent").value = text; void suggest(text); },
+      } : null),
       track,
     });
     track("playground_ready", { load_time: loadBucket(performance.now() - t0) });
@@ -362,7 +378,13 @@ $("verdicts").addEventListener("click", e => {
   const k = d?.dataset.fold as "pass" | "off" | undefined;
   if (d && k) foldOpen[k] = !d.open;   // the click is about to flip it
 });
-$("suggest-form").addEventListener("submit", e => { e.preventDefault(); void suggest($<HTMLInputElement>("intent").value); });
+$("suggest-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const input = $<HTMLInputElement>("intent");
+  // Short known commands ("bigger", "tighter spacing") run instantly; anything else goes to the AI.
+  if (voice?.runTyped(input.value)) { input.value = ""; return; }
+  void suggest(input.value);
+});
 document.addEventListener("submit", e => {
   if ((e.target as HTMLElement).id !== "key-form") return;
   e.preventDefault();
