@@ -92,6 +92,9 @@ A test plugin in Figma desktop showed that plugins can't use the camera or micro
 - **57** controls with a visible focus ring; every action works by keyboard
 - **$0** a month to run; live AI uses the visitor's own key
 
+## After the project: the style became a system
+Bricklaw's interface style outlived the product. I took the brand out and turned it into a personal design system, [Quiet Signal](../../personal-style/quiet-signal.html). It covers tokens in CSS and JSON, every component state, charts where solid means done and hatch means left, two isometric illustration styles and a 55-rule rulebook. A second, shorter system, [Index Signal](../../personal-style/index-signal.html), crosses it with a thin, archival portfolio look and one ember signal colour. Both are single HTML files with light and dark mode; the [style systems page](../../personal-style/index.html) links them.
+
 ## What I learned
 - **Guardrails matter most for imprecise input.** Snapping to the system turned "close enough" into "exactly right".
 - **A rule engine needs a way out.** Judging an edit by what it adds made it strict and livable at the same time.

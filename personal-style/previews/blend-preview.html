@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Index Signal Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@100;200;300;400;500&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"FG";src:url(fonts/FoundersGrotesk-Light.otf) format("opentype");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"FG";src:url(fonts/FoundersGrotesk-LightItalic.otf) format("opentype");font-weight:300;font-style:italic;font-display:swap}
+@font-face{font-family:"FG";src:url(fonts/FoundersGrotesk-Regular.otf) format("opentype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"FG";src:url(fonts/FoundersGrotesk-Medium.otf) format("opentype");font-weight:500;font-style:normal;font-display:swap}
+:root{
+  --font:"FG","Founders Grotesk","Hanken Grotesk",system-ui,sans-serif;
+  --page:#EFEFEC; --card:#FFFFFF; --fill:#F4F4F1; --fill-2:#E6E6E2;
+  --ink:#111111; --ink-2:#4A4A4A; --meta:#7C7C78; --ghost:#A3A3A0; --rule:#E2E2DE;
+  --ember:#E8541C; --ember-soft:#FBE3D8; --on-ember:#111111;
+  --night:#121212; --night-text:#F4F4F1; --night-meta:#9C9C98;
+  --hatch:repeating-linear-gradient(135deg,var(--fill-2) 0 1px,transparent 1px 6px);
+  --r-card:20px; --r-ctl:12px; --r-in:8px;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px;--s8:32px;--s12:48px;--s16:64px;--s24:96px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (prefers-color-scheme:dark){:root{--page:#0C0C0C;--card:#171717;--fill:#1F1F1F;--fill-2:#2C2C2C;--ink:#F2F2EF;--ink-2:#BEBEBA;--meta:#8E8E8A;--ghost:#6A6A67;--rule:#2A2A2A;--ember-soft:#3A1E12;--night:#000}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:300 17px/1.35 var(--font);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px) var(--s24)}
+.meta{font-size:12px;font-weight:400;letter-spacing:.07em;text-transform:uppercase;color:var(--meta)}
+.ghost{color:var(--ghost)}
+.card{background:var(--card);border-radius:var(--r-card);padding:var(--s6)}
+.code{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);padding-bottom:var(--s3);border-bottom:1px solid var(--rule);margin-bottom:var(--s6)}
+header{display:flex;justify-content:space-between;align-items:center;height:88px}
+.mark{display:flex;gap:var(--s3);align-items:center;font-size:20px;font-weight:400}
+.tile{width:36px;height:36px;border-radius:var(--r-ctl);background:var(--ink);color:var(--card);display:grid;place-items:center;font-size:15px;font-weight:400;letter-spacing:-.03em}
+nav{display:flex;gap:var(--s1);background:var(--card);padding:var(--s1);border-radius:var(--r-ctl)}
+nav a{padding:var(--s2) var(--s4);border-radius:var(--r-in);color:var(--ink-2);text-decoration:none;font-size:15px;font-weight:400}
+nav a.on{background:var(--ink);color:var(--card)}
+.hero{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.display{font-size:clamp(46px,6.4vw,84px);font-weight:300;letter-spacing:-.035em;line-height:1.02;margin:0}
+.lead{font-size:clamp(20px,2vw,24px);line-height:1.3;color:var(--ink-2);max-width:38ch;margin:var(--s6) 0 var(--s8)}
+.btn{display:inline-flex;align-items:center;gap:var(--s3);height:48px;padding:0 var(--s6);border-radius:var(--r-ctl);border:0;font:400 16px var(--font);cursor:pointer;text-decoration:none;transition:transform .12s var(--ease),background .2s}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn--ember{background:var(--ember);color:var(--on-ember)}
+.btn--ember:hover{background:#F0682F}
+.btn--ink{background:var(--ink);color:var(--card)}
+.btn--line{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule)}
+.btn--line:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.arrow{width:20px;height:12px;flex:none}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s1);height:100%;min-height:260px;border-radius:var(--r-in);overflow:hidden}
+.strip div{position:relative}
+.p1{background:linear-gradient(160deg,#EFE6DB,#D2BDA7)}.p2{background:radial-gradient(circle at 50% 72%,#F7B32B,#E8541C 42%,#101010 82%)}.p3{background:linear-gradient(130deg,#E3E3E0,#9A9893)}
+.p1 i{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);width:44%;aspect-ratio:1;border-radius:42% 42% 16% 16%/50% 50% 16% 16%;background:linear-gradient(#B4583E,#7A331F);box-shadow:inset 0 -16px 0 rgba(255,236,200,.8)}
+.row{display:grid;gap:var(--s4);margin-top:var(--s4)}
+.r3{grid-template-columns:repeat(3,minmax(0,1fr))}.r2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.index{list-style:none;margin:0;padding:0}
+.index a{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:var(--s4);align-items:center;min-height:60px;border-bottom:1px solid var(--rule);color:inherit;text-decoration:none;transition:padding .3s var(--ease)}
+.index li:last-child a{border-bottom:0}
+.index .t{font-size:clamp(20px,2.2vw,28px);font-weight:300;letter-spacing:-.015em}
+.index .tag{font-size:13px;font-weight:400;padding:2px 10px;border-radius:999px;background:var(--fill);color:var(--ink-2);margin-left:var(--s3);vertical-align:4px}
+.index a:hover{padding-left:var(--s3)}
+.index a:hover .arrow{color:var(--ember)}
+.fig{margin:0;font-size:clamp(48px,5vw,64px);font-weight:300;letter-spacing:-.04em;line-height:1}
+.fig small{font-size:.42em;font-weight:300;color:var(--ghost);letter-spacing:0;margin-left:4px}
+.meter{position:relative;display:flex;gap:var(--s1);height:40px;margin-top:var(--s8)}
+.meter i{flex:0 0 calc(var(--v) - 2px);background:var(--ember);border-radius:var(--r-in)}
+.meter b{flex:1;background:var(--hatch);border-radius:var(--r-in);box-shadow:inset 0 0 0 1px var(--rule)}
+.meter::before{content:"";position:absolute;left:var(--v);top:-12px;width:14px;height:9px;transform:translateX(-50%);background:var(--ink);clip-path:polygon(0 0,100% 0,50% 100%)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:var(--s6);border-bottom:1px solid var(--ink)}
+.bars i{flex:1;background:var(--fill-2);border-radius:4px 4px 0 0}
+.bars i.now{background:var(--ember)}
+.bars i.plan{background:var(--hatch);box-shadow:inset 0 0 0 1px var(--rule)}
+.ticks{display:flex;justify-content:space-between;margin-top:var(--s2)}
+.ticks--bars{gap:6px}.ticks--bars span{flex:1;text-align:center;font-size:11px}
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2)}
+.sw div{display:grid;gap:var(--s2)}.sw b{height:64px;border-radius:var(--r-in);box-shadow:inset 0 0 0 1px var(--rule)}
+.sw span{font-size:14px;font-weight:400}
+.type>div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:var(--s3);align-items:baseline;padding:var(--s3) 0;border-bottom:1px solid var(--rule)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.chip{display:inline-flex;align-items:center;gap:var(--s2);height:32px;padding:0 var(--s3);border-radius:999px;font-size:14px;font-weight:400;background:var(--fill)}
+.chip.on{background:var(--ink);color:var(--card)}
+.chip.sig{background:var(--ember-soft);color:var(--ink)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--ember)}
+.field{display:grid;gap:var(--s2);margin-top:var(--s6)}
+.field input{height:48px;border-radius:var(--r-ctl);border:0;background:var(--fill);padding:0 var(--s4);font:300 17px var(--font);color:var(--ink);outline:0;box-shadow:inset 0 0 0 1px transparent}
+.field input:focus{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.night{background:var(--night);color:var(--night-text);position:relative;overflow:hidden}
+.night .meta{color:var(--night-meta)}
+.night::after{content:"";position:absolute;right:-120px;bottom:-160px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(232,84,28,.45),transparent 65%)}
+.night .code{border-color:#2A2A2A}
+.rules{list-style:none;margin:0;padding:0;counter-reset:r;columns:2;column-gap:var(--s8)}
+.rules li{counter-increment:r;break-inside:avoid;display:grid;grid-template-columns:44px 1fr;padding:var(--s3) 0;border-bottom:1px solid var(--rule);font-size:15px;color:var(--ink-2)}
+.rules li::before{content:"IS." counter(r,decimal-leading-zero);font-size:11px;letter-spacing:.06em;color:var(--meta);padding-top:3px}
+.rules b{color:var(--ink);font-weight:400}
+@media (max-width:980px){.hero,.r3,.r2{grid-template-columns:1fr}.rules{columns:1}}
+@media (max-width:600px){nav{display:none}.index a{grid-template-columns:1fr auto}.index .meta{display:none}.sw{grid-template-columns:repeat(2,minmax(0,1fr))}.type>div{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="mark"><span class="tile">is</span>Index Signal</span>
+    <nav aria-label="Main"><a class="on" href="#">Work</a><a href="#">Notes</a><a href="#">About</a></nav>
+  </header>
+
+  <div class="hero">
+    <div class="card" style="padding:var(--s12) var(--s8)">
+      <div class="code"><span class="meta">IS.00 · Hero</span><span class="meta">YR. 2026</span></div>
+      <h1 class="display">Quiet objects.<br><span class="ghost">One warm signal.</span></h1>
+      <p class="lead">Quiet Signal's calm cards and data grammar, set in a thin archival grotesque, with one ember colour taken from lit product photography.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:var(--s3)">
+        <a class="btn btn--ember" href="#">Start a project <svg class="arrow" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 6h19M14 1l5 5-5 5"/></svg></a>
+        <a class="btn btn--line" href="#">View index</a>
+      </div>
+    </div>
+    <div class="card" style="padding:var(--s3)"><div class="strip" aria-hidden="true"><div class="p1"><i></i></div><div class="p2"></div><div class="p3"></div></div></div>
+  </div>
+
+  <div class="row r2">
+    <div class="card">
+      <div class="code"><span class="meta">IS.01 · Index</span><span class="meta">04 entries</span></div>
+      <ul class="index">
+        <li><a href="#"><span class="meta">UI · 2026</span><span class="t">Field Kit<span class="tag">New</span></span><svg class="arrow" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 6h19M14 1l5 5-5 5"/></svg></a></li>
+        <li><a href="#"><span class="meta">CGI · 2026</span><span class="t">Hollow Lamp</span><svg class="arrow" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 6h19M14 1l5 5-5 5"/></svg></a></li>
+        <li><a href="#"><span class="meta">AM · 2025</span><span class="t">Soil Sensor</span><svg class="arrow" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 6h19M14 1l5 5-5 5"/></svg></a></li>
+        <li><a href="#"><span class="meta">SYS · 2023</span><span class="t">Night Market</span><svg class="arrow" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 6h19M14 1l5 5-5 5"/></svg></a></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="code"><span class="meta">IS.02 · Meter</span><span class="meta">This season</span></div>
+      <p class="fig">72<small>%</small></p>
+      <p style="margin:var(--s2) 0 0;color:var(--ink-2)">Of the build is done. Hatch is what's left.</p>
+      <div class="meter" style="--v:72%"><i></i><b></b></div>
+      <div class="ticks"><span class="meta">0</span><span class="meta">100</span></div>
+    </div>
+  </div>
+
+  <div class="row r3">
+    <div class="card">
+      <div class="code"><span class="meta">IS.03 · Bars</span><span class="meta">Weekly</span></div>
+      <p class="fig">4.2<small>k visits</small></p>
+      <div class="bars" aria-label="Visits: last bar is this week, hatched bar is the forecast"><i style="height:38%"></i><i style="height:52%"></i><i style="height:46%"></i><i style="height:64%"></i><i style="height:58%"></i><i class="now" style="height:80%"></i><i class="plan" style="height:88%"></i></div>
+      <div class="ticks ticks--bars"><span class="meta">W1</span><span class="meta">W2</span><span class="meta">W3</span><span class="meta">W4</span><span class="meta">W5</span><span class="meta">Now</span><span class="meta">Next</span></div>
+    </div>
+    <div class="card">
+      <div class="code"><span class="meta">IS.04 · Colour</span><span class="meta">4 + 1</span></div>
+      <div class="sw">
+        <div><b style="background:var(--page)"></b><span>Page</span><span class="meta">#EFEFEC</span></div>
+        <div><b style="background:var(--card)"></b><span>Card</span><span class="meta">#FFFFFF</span></div>
+        <div><b style="background:var(--ink)"></b><span>Ink</span><span class="meta">#111111</span></div>
+        <div><b style="background:var(--ember)"></b><span>Ember</span><span class="meta">#E8541C</span></div>
+      </div>
+      <div class="chips" style="margin-top:var(--s6)"><span class="chip on">Selected</span><span class="chip">Default</span><span class="chip sig"><span class="dot"></span>Live</span></div>
+    </div>
+    <div class="card">
+      <div class="code"><span class="meta">IS.05 · Type</span><span class="meta">One family</span></div>
+      <div class="type">
+        <div><span class="meta">Display 300</span><span style="font-size:40px;font-weight:300;letter-spacing:-.035em;line-height:1">Aa <span class="ghost">Aa</span></span></div>
+        <div><span class="meta">Title 300</span><span style="font-size:26px;letter-spacing:-.015em">Project title</span></div>
+        <div><span class="meta">Body 300</span><span>Light, calm and readable.</span></div>
+        <div><span class="meta">Meta 400</span><span class="meta">IS.05 · YR. 2026</span></div>
+      </div>
+      <div class="field"><label class="meta" for="em">Email</label><input id="em" placeholder="you@studio.com"></div>
+    </div>
+  </div>
+
+  <div class="row r2">
+    <div class="card">
+      <div class="code"><span class="meta">IS.06 · Rules</span><span class="meta">The short list</span></div>
+      <ol class="rules">
+        <li><span><b>One family.</b> Light 300 for display and text, 400 for meta and buttons.</span></li>
+        <li><span><b>One signal.</b> Ember only for the main action and the data that matters.</span></li>
+        <li><span><b>Ink means on.</b> Selected and active states turn ink, never ember.</span></li>
+        <li><span><b>Code every card.</b> A spaced-caps code line and a hairline open each card.</span></li>
+        <li><span><b>Lists over grids.</b> Collections are index rows: code, title, arrow.</span></li>
+        <li><span><b>Grey page, white cards.</b> 20px card corners; images sit square inside.</span></li>
+        <li><span><b>Solid, hatch, pointer.</b> Done is solid, left is hatched, now is an ink pointer.</span></li>
+        <li><span><b>Slide, don't bounce.</b> Motion is short and eases out.</span></li>
+      </ol>
+    </div>
+    <div class="card night">
+      <div class="code"><span class="meta">IS.07 · Stage</span><span class="meta">Dark in both themes</span></div>
+      <p class="display" style="font-size:clamp(36px,4vw,52px);position:relative">Made slowly. <span style="color:var(--night-meta)">Shown simply.</span></p>
+      <div style="display:flex;gap:var(--s3);margin-top:var(--s8);position:relative"><a class="btn btn--ember" href="#">Get in touch</a></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

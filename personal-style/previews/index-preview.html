@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Index Style Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@100;200;300;400;500&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"FG";src:url(fonts/FoundersGrotesk-Light.otf) format("opentype");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"FG";src:url(fonts/FoundersGrotesk-LightItalic.otf) format("opentype");font-weight:300;font-style:italic;font-display:swap}
+@font-face{font-family:"FG";src:url(fonts/FoundersGrotesk-Regular.otf) format("opentype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"FG";src:url(fonts/FoundersGrotesk-Medium.otf) format("opentype");font-weight:500;font-style:normal;font-display:swap}
+:root{
+  /* Founders Grotesk (Klim trial files, local preview only); Hanken Grotesk is the fallback */
+  --font:"FG","Founders Grotesk","Hanken Grotesk",system-ui,sans-serif;
+  --paper:#FFFFFF; --ink:#111111; --ink-2:#444444; --meta:#8A8A8A; --rule:#E4E4E4; --rule-strong:#111111;
+  --night:#111111; --night-2:#1C1C1C; --night-text:#FAFAFA; --night-meta:#AEAEAE;
+  --fs-display:clamp(44px,6vw,68px); --fs-title:34px; --fs-lead:clamp(22px,2.4vw,30px); --fs-body:17px; --fs-meta:12px;
+  --gutter:clamp(16px,6vw,88px); --row:58px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (prefers-color-scheme:dark){:root{--paper:#0E0E0E;--ink:#F2F2F2;--ink-2:#BDBDBD;--meta:#8C8C8C;--rule:#262626;--rule-strong:#F2F2F2;--night:#1A1A1A;--night-2:#222}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:300 var(--fs-body)/1.3 var(--font);-webkit-font-smoothing:antialiased}
+.wrap{padding:0 var(--gutter)}
+.meta{font-size:var(--fs-meta);font-weight:300;letter-spacing:.06em;text-transform:uppercase;color:var(--meta)}
+header{display:flex;justify-content:space-between;align-items:center;height:96px}
+.mark{font-size:30px;font-weight:300;letter-spacing:-.04em}.mark sup{font-size:11px;vertical-align:-2px;margin-left:1px}
+.burger{width:46px;display:grid;gap:5px}.burger i{display:block;height:1.5px;background:var(--ink)}.burger i:last-child{width:70%;margin-left:30%}
+.strip{display:grid;grid-template-columns:.35fr 1fr 1fr 1fr 1fr .35fr;height:clamp(180px,22vw,280px)}
+.strip>div{position:relative;overflow:hidden}
+.s1{background:#C9CDCB}.s2{background:linear-gradient(160deg,#EFE6DB,#D9C8B6)}.s3{background:radial-gradient(circle at 50% 70%,#F5B400,#E06A00 45%,#0B0B0B 80%)}.s4{background:linear-gradient(140deg,#E9E9E9,#BDBDBD)}.s5{background:linear-gradient(120deg,#D8D6D2,#8F8C88)}.s6{background:#2A2C33}
+.obj{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);border-radius:40% 40% 18% 18%/50% 50% 18% 18%;width:38%;aspect-ratio:1;background:linear-gradient(#B4583E,#7E3622);box-shadow:inset 0 -18px 0 rgba(255,236,200,.75)}
+.intro{margin:20px 0 0;font-size:var(--fs-lead);line-height:1.25;letter-spacing:-.01em;max-width:46ch}
+.display{font-size:var(--fs-display);font-weight:300;letter-spacing:-.02em;line-height:1.1;margin:0}
+section{margin-top:120px}
+.sec-head{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:16px;align-items:baseline;border-top:1px solid var(--rule-strong);padding-top:16px;margin-bottom:40px}
+.sec-head h2{margin:0;font-size:var(--fs-title);font-weight:300;letter-spacing:-.01em}
+.index{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.index a{display:grid;grid-template-columns:minmax(0,220px) 1fr auto;align-items:center;gap:16px;min-height:var(--row);border-bottom:1px solid var(--rule);color:inherit;text-decoration:none;padding:0;transition:padding var(--ease) .3s}
+.index .t{font-size:clamp(22px,2.6vw,var(--fs-title));font-weight:300;letter-spacing:-.01em}
+.arrow{width:22px;height:14px}
+.index a:hover{padding-left:22px}.index a:hover .t{color:var(--ink-2)}
+.index a:focus-visible{outline:1.5px solid var(--ink);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:40px 24px}
+.sw{display:grid;gap:10px}.sw b{display:block;height:84px;border:1px solid var(--rule)}
+.sw span{font-size:15px}
+.scale>div{display:grid;grid-template-columns:minmax(0,180px) 1fr;gap:16px;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--rule)}
+.btns{display:flex;flex-wrap:wrap;gap:28px;align-items:center}
+.link{display:inline-flex;gap:10px;align-items:center;color:var(--ink);text-decoration:none;font-size:20px;font-weight:300;border-bottom:1px solid var(--ink);padding-bottom:2px}
+.box{display:inline-flex;gap:14px;align-items:center;height:52px;padding:0 22px;border:1px solid var(--ink);color:var(--ink);font:300 17px var(--font);background:none}
+.box--fill{background:var(--ink);color:var(--paper)}
+.field{display:grid;gap:8px;max-width:420px}.field input{font:300 22px var(--font);border:0;border-bottom:1px solid var(--ink);padding:8px 0;background:none;color:var(--ink);outline:0}
+.night{background:var(--night);color:var(--night-text);padding:48px var(--gutter);margin:0 calc(var(--gutter) * -1)}
+.night .meta{color:var(--night-meta)}
+.night .index{border-color:#2B2B2B}.night .index a{border-color:#2B2B2B}
+.case{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.case .ph{aspect-ratio:4/3;background:linear-gradient(140deg,#EDEDED,#C7C7C7)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px;align-content:start}
+.facts p{margin:6px 0 0;font-size:20px}
+.rules{columns:2;column-gap:48px;padding:0;margin:0;list-style:none;counter-reset:r}
+.rules li{break-inside:avoid;padding:14px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:52px 1fr;counter-increment:r}
+.rules li::before{content:"R." counter(r,decimal-leading-zero);font-size:12px;letter-spacing:.06em;color:var(--meta);padding-top:4px}
+footer{text-align:center;padding:120px 0 64px;font-size:13px;color:var(--meta);line-height:1.6}
+footer b{display:block;font-weight:300;color:var(--ink);margin-top:24px}
+@media (max-width:700px){.sec-head,.index a,.scale>div{grid-template-columns:1fr}.index a{padding:12px 0;gap:4px}.index .arrow{display:none}.case{grid-template-columns:1fr}.rules{columns:1}.strip{grid-template-columns:1fr 1fr 1fr}.s1,.s6,.s5{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="mark">ix<sup>©</sup></span><span class="burger" aria-label="Menu"><i></i><i></i></span></header>
+
+  <div class="strip" aria-hidden="true"><div class="s1"></div><div class="s2"><span class="obj"></span></div><div class="s3"></div><div class="s4"></div><div class="s5"></div><div class="s6"></div></div>
+  <p class="intro">Hi, this is the Index style. Quiet white paper, one thin typeface, and work listed like an archive. The images do the talking; the type stays out of the way.</p>
+
+  <section>
+    <div class="sec-head"><span class="meta">IX.01 · Type</span><h2>One family, light weights</h2></div>
+    <div class="scale">
+      <div><span class="meta">Display · 68 / 300</span><p class="display">Made for objects.</p></div>
+      <div><span class="meta">Title · 34 / 300</span><span style="font-size:34px;font-weight:300;letter-spacing:-.01em">Project title in the index</span></div>
+      <div><span class="meta">Lead · 30 / 300</span><span style="font-size:var(--fs-lead);letter-spacing:-.01em">An introduction that reads like a sentence, not a slogan.</span></div>
+      <div><span class="meta">Body · 17 / 300</span><span>Body copy is light and calm, with generous line length and no bold in the middle of sentences.</span></div>
+      <div><span class="meta">Meta · 12 / 300 caps</span><span class="meta">IX.04 · UI/WD. YR. 2026. PW</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="meta">IX.02 · Colour</span><h2>Paper, ink, and grey</h2></div>
+    <div class="grid">
+      <div class="sw"><b style="background:#FFFFFF"></b><span>Paper</span><span class="meta">#FFFFFF</span></div>
+      <div class="sw"><b style="background:#111111"></b><span>Ink</span><span class="meta">#111111</span></div>
+      <div class="sw"><b style="background:#444444"></b><span>Ink 2</span><span class="meta">#444444</span></div>
+      <div class="sw"><b style="background:#8A8A8A"></b><span>Meta</span><span class="meta">#8A8A8A</span></div>
+      <div class="sw"><b style="background:#E4E4E4"></b><span>Rule</span><span class="meta">#E4E4E4</span></div>
+      <div class="sw"><b style="background:#1C1C1C"></b><span>Night</span><span class="meta">#1C1C1C</span></div>
+    </div>
+    <p style="margin-top:32px;color:var(--ink-2);max-width:60ch">No accent colour. Colour only comes from the photography, so the work is always the loudest thing on the page.</p>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="meta">IX.03 · Index</span><h2>The signature component</h2></div>
+    <ul class="index">
+      <li><a href="#"><span class="meta">IX.01 · UI/WD. YR. 2026</span><span class="t">Field Kit</span><svg class="arrow" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="1"><path d="M0 7h21M15 1l6 6-6 6"/></svg></a></li>
+      <li><a href="#"><span class="meta">IX.02 · P/A/CGI. YR. 2026</span><span class="t">Hollow Lamp</span><svg class="arrow" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="1"><path d="M0 7h21M15 1l6 6-6 6"/></svg></a></li>
+      <li><a href="#"><span class="meta">IX.03 · S/AM. YR. 2025</span><span class="t">Soil Sensor</span><svg class="arrow" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="1"><path d="M0 7h21M15 1l6 6-6 6"/></svg></a></li>
+      <li><a href="#"><span class="meta">IX.04 · DFS/C. YR. 2023</span><span class="t">Night Market</span><svg class="arrow" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="1"><path d="M0 7h21M15 1l6 6-6 6"/></svg></a></li>
+    </ul>
+    <p class="meta" style="margin-top:16px">Hover slides the row in by 12px and greys the title. Code, title, arrow. Nothing else.</p>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="meta">IX.04 · Actions</span><h2>Lines, not buttons</h2></div>
+    <div class="btns">
+      <a class="link" href="#">View project <svg class="arrow" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="1"><path d="M0 7h21M15 1l6 6-6 6"/></svg></a>
+      <button class="box">Contact</button>
+      <button class="box box--fill">Download CV</button>
+    </div>
+    <div class="field" style="margin-top:48px"><label class="meta" for="em">Email</label><input id="em" placeholder="you@studio.com"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="meta">IX.05 · Case</span><h2>A project page</h2></div>
+    <div class="case">
+      <div class="ph"></div>
+      <div class="facts">
+        <div><span class="meta">Year</span><p>2026</p></div>
+        <div><span class="meta">Role</span><p>Industrial design</p></div>
+        <div><span class="meta">Scope</span><p>Research, CMF, CGI</p></div>
+        <div><span class="meta">Status</span><p>Prototype</p></div>
+        <p style="grid-column:1/-1;color:var(--ink-2);font-size:17px">A short paragraph sets up the problem. Images carry the rest, full width, with no rounded corners and no captions over them.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="night">
+      <span class="meta">IX.06 · Night</span>
+      <p class="display" style="margin:12px 0 32px">Menu, in the dark.</p>
+      <ul class="index">
+        <li><a href="#"><span class="meta">01</span><span class="t">Work</span><svg class="arrow" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="1"><path d="M0 7h21M15 1l6 6-6 6"/></svg></a></li>
+        <li><a href="#"><span class="meta">02</span><span class="t">About</span><svg class="arrow" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="1"><path d="M0 7h21M15 1l6 6-6 6"/></svg></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="meta">IX.07 · Rules</span><h2>Keep it like this</h2></div>
+    <ol class="rules">
+      <li>One typeface. Light 300 for text, Light 300 everywhere; no other weights.</li>
+      <li>No accent colour. Colour comes from images.</li>
+      <li>Square corners on everything, images included.</li>
+      <li>1px hairlines separate; no shadows, no cards.</li>
+      <li>Lists over grids: code, title, arrow.</li>
+      <li>Meta in 12px spaced caps, always grey.</li>
+      <li>Big gaps between sections (120px), tight inside.</li>
+      <li>Motion is a slide, never a bounce.</li>
+    </ol>
+  </section>
+
+  <footer>Industrial design · Speculative design · Systems design<b>© Index style · Preview</b></footer>
+</div>
+</body>
+</html>

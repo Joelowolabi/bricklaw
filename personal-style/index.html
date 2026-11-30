@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Style Systems</title>
+<meta name="description" content="Two personal design systems that grew out of Bricklaw: Quiet Signal and Index Signal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400&family=Urbanist:wght@200;400;500&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"FG";src:url(previews/fonts/FoundersGrotesk-Light.otf) format("opentype");font-weight:300;font-display:swap}
+@font-face{font-family:"FG";src:url(previews/fonts/FoundersGrotesk-Regular.otf) format("opentype");font-weight:400;font-display:swap}
+:root,.theme-light{
+  --font:"FG","Founders Grotesk","Hanken Grotesk",system-ui,sans-serif;
+  --page:#EFEFEC;--surface:#FFFFFF;--fill:#F4F4F1;--ink:#111111;--on-ink:#FFFFFF;
+  --text:#111111;--text-2:#4A4A4A;--meta:#696965;--ghost:#858581;--line:#E2E2DE;
+  --ember:#E8541C;--cobalt:#2D5BFF;
+}
+@media (prefers-color-scheme:dark){:root{--page:#0C0C0C;--surface:#171717;--fill:#1F1F1F;--ink:#F2F2EF;--on-ink:#111111;--text:#F2F2EF;--text-2:#BEBEBA;--meta:#8E8E8A;--ghost:#6E6E6B;--line:#2A2A2A}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font:300 17px/1.4 var(--font);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 96px}
+.meta{font-size:12px;font-weight:400;letter-spacing:.07em;text-transform:uppercase;color:var(--meta)}
+.ghost{color:var(--ghost)}
+header{display:flex;justify-content:space-between;align-items:center;height:80px}
+.mark{display:flex;gap:12px;align-items:center;font-weight:400;font-size:18px}
+.tile{width:34px;height:34px;border-radius:12px;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font-size:14px}
+h1{font-size:clamp(44px,6vw,76px);font-weight:300;letter-spacing:-.035em;line-height:1.02;margin:48px 0 24px}
+.lead{font-size:clamp(19px,1.8vw,22px);line-height:1.35;color:var(--text-2);max-width:52ch;margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:64px}
+.card{background:var(--surface);border-radius:20px;padding:24px;display:grid;gap:24px;text-decoration:none;color:inherit;transition:transform .24s cubic-bezier(.2,.7,.2,1)}
+.card:hover{transform:translateY(-2px)}
+.card:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.code{display:flex;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.well{height:220px;border-radius:8px;position:relative;overflow:hidden}
+.qs{background:#ECECEC;display:grid;place-items:center}
+.qs-in{width:72%;background:#fff;border-radius:16px;padding:18px 20px;display:grid;gap:12px}
+.qs-in b{font:200 34px/1 Urbanist,system-ui,sans-serif;letter-spacing:-.03em;color:#111}
+.qs-in b span{color:#9A9A9A}
+.qs-bar{display:flex;gap:4px;height:20px}
+.qs-bar i{flex:0 0 64%;background:var(--cobalt);border-radius:6px}
+.qs-bar s{flex:1;border-radius:6px;background:repeating-linear-gradient(135deg,#d4d4d4 0 1px,transparent 1px 6px)}
+.is{background:#F4F4F1;display:grid;align-content:center;padding:0 24px}
+.is-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #E2E2DE;color:#111}
+.is-row:last-child{border-bottom:0}
+.is-row small{font:400 10px var(--font);letter-spacing:.07em;color:#696965;width:64px}
+.is-row span{flex:1;font-size:22px;letter-spacing:-.015em}
+.is-row em{width:10px;height:10px;border-radius:50%;background:var(--ember)}
+.title{font-size:clamp(26px,2.6vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+.desc{margin:8px 0 0;color:var(--text-2);font-size:15px}
+.go{display:inline-flex;gap:10px;align-items:center;font-weight:400;font-size:16px}
+.go svg{width:20px;height:12px;transition:transform .24s}
+.card:hover .go svg{transform:translateX(4px)}
+.list{list-style:none;margin:16px 0 0;padding:0;background:var(--surface);border-radius:20px;padding:8px 24px}
+.list a{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr) auto;gap:16px;align-items:center;min-height:56px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.list li:last-child a{border-bottom:0}
+.list a:hover span:nth-child(2){color:var(--text-2)}
+.list a:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+.list span:nth-child(2){font-size:20px;letter-spacing:-.01em}
+.note{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:16px;color:var(--text-2);font-size:15px}
+.note p{margin:0 0 8px;max-width:64ch}
+@media (max-width:760px){.grid,.note{grid-template-columns:1fr}.list a{grid-template-columns:minmax(0,1fr) auto}.list .meta{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="mark"><span class="tile">ss</span>Style systems</span><span class="meta">After Bricklaw · 2026</span></header>
+
+  <h1>One style, <span class="ghost">two systems.</span></h1>
+  <p class="lead">Bricklaw needed a calm, precise interface. Its visual style was strong enough to outlive the product, so it became a personal design system with the brand taken out, and then a second one that crosses it with a thin, archival portfolio look.</p>
+
+  <div class="grid">
+    <a class="card" href="quiet-signal.html">
+      <div class="code"><span class="meta">QS · Full system</span><span class="meta">09 sections</span></div>
+      <div class="well qs" aria-hidden="true"><div class="qs-in"><b>63% <span>done</span></b><div class="qs-bar"><i></i><s></s></div></div></div>
+      <div><p class="title">Quiet Signal</p><p class="desc">The complete system: tokens in CSS and JSON, every component state, dashboards and charts, two isometric illustration styles, a brand-swap demo and a 55-rule rulebook.</p></div>
+      <span class="go">Open Quiet Signal <svg viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h19M14 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span>
+    </a>
+    <a class="card" href="index-signal.html">
+      <div class="code"><span class="meta">IS · Short system</span><span class="meta">07 sections</span></div>
+      <div class="well is" aria-hidden="true"><div class="is-row"><small>UI · 2026</small><span>Field Kit</span><em></em></div><div class="is-row"><small>CGI · 2026</small><span>Hollow Lamp</span></div><div class="is-row"><small>AM · 2025</small><span>Soil Sensor</span></div></div>
+      <div><p class="title">Index Signal</p><p class="desc">Quiet Signal's cards and chart grammar in a thin grotesque, with archive codes, index rows and one ember signal. Short by design: tokens, core components, data, rules.</p></div>
+      <span class="go">Open Index Signal <svg viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h19M14 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span>
+    </a>
+  </div>
+
+  <ul class="list" aria-label="Previews">
+    <li><a href="previews/index-preview.html"><span class="meta">Preview · 01</span><span>Index, the source style on its own</span><svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h19M14 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a></li>
+    <li><a href="previews/blend-preview.html"><span class="meta">Preview · 02</span><span>The first blend that became Index Signal</span><svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h19M14 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a></li>
+  </ul>
+
+  <div class="note">
+    <span class="meta">How they relate</span>
+    <div>
+      <p>Both keep Bricklaw's structure: grey page, white cards, ink for "on", one signal colour for "do", and a chart grammar where solid means done and hatch means left.</p>
+      <p>Quiet Signal is the full reference. Index Signal is a lighter variation for portfolio and editorial work. Each is a single HTML file with light and dark mode and no framework.</p>
+      <p class="meta" style="margin-top:16px">Index Signal is drawn in Founders Grotesk (Klim) and falls back to Hanken Grotesk where the licensed font isn't installed.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

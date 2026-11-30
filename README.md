@@ -79,6 +79,7 @@ apps/playground         the web playground (Vite, TypeScript)
   server/suggest.ts     optional AI suggestion handler
 api/suggest.ts          the public demo's own-key-only suggestion function (Vercel)
 design-system           tokens, components, examples, contrast audit
+personal-style          Quiet Signal and Index Signal, the personal design systems that grew out of Bricklaw
 docs                    quickstart, spikes, research, archive
 tools/figma-access-test the Figma camera and microphone test (spike S-5)
 ```

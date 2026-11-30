@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Index Signal</title>
+<meta name="description" content="Index Signal: a short personal design system. Quiet cards, a thin archival grotesque, and one ember signal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+
+<!-- ================= TOKENS ================= -->
+<style id="tokens">
+/* Founders Grotesk is the intended face. The files below are Klim trial fonts kept only on this computer;
+   anywhere else the stack falls back to Hanken Grotesk, a free near-match. */
+@font-face{font-family:"FG";src:url(previews/fonts/FoundersGrotesk-Light.otf) format("opentype");font-weight:300;font-display:swap}
+@font-face{font-family:"FG";src:url(previews/fonts/FoundersGrotesk-Regular.otf) format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"FG";src:url(previews/fonts/FoundersGrotesk-Medium.otf) format("opentype");font-weight:500;font-display:swap}
+
+:root{
+  /* Layer A: fixed style */
+  --font-sans:"FG","Founders Grotesk","Hanken Grotesk",system-ui,sans-serif;
+  --fw-light:300; --fw-regular:400; --fw-medium:500;
+  --fs-display:clamp(48px,6.4vw,84px); --lh-display:1.02; --ls-display:-0.035em;
+  --fs-h1:clamp(36px,4vw,52px);  --lh-h1:1.05; --ls-h1:-0.03em;
+  --fs-title:clamp(22px,2.2vw,28px); --lh-title:1.15; --ls-title:-0.015em;
+  --fs-lead:clamp(19px,1.8vw,22px); --lh-lead:1.35;
+  --fs-body:17px; --lh-body:1.4;
+  --fs-small:15px; --lh-small:1.4;
+  --fs-meta:12px; --ls-meta:0.07em;
+  --fs-figure:clamp(48px,5vw,64px); --ls-figure:-0.04em;
+
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px;
+  --space-8:32px; --space-12:48px; --space-16:64px; --space-24:96px;
+
+  --radius-card:20px; --radius-control:12px; --radius-inner:8px; --radius-pill:999px;
+  --border-hair:1px; --border-strong:1.5px; --focus:2px;
+  --size-control:48px; --size-control-sm:36px;
+
+  --dur-fast:120ms; --dur-base:240ms; --dur-slow:420ms;
+  --ease-out:cubic-bezier(.2,.7,.2,1);
+  --press:.97;
+}
+
+/* Layer B: colour roles, light */
+:root,.theme-light{
+  --color-page:#EFEFEC; --color-surface:#FFFFFF; --color-fill:#F4F4F1; --color-fill-strong:#E4E4E0;
+  --color-ink:#111111; --color-on-ink:#FFFFFF;
+  --color-text:#111111; --color-text-2:#4A4A4A; --color-meta:#696965; --color-ghost:#858581;
+  --color-line:#E2E2DE; --color-line-strong:#111111;
+  --color-signal:#E8541C; --color-signal-hover:#F0682F; --color-signal-soft:#FBE3D8; --color-on-signal:#111111;
+  --color-success:#1E7A46; --color-warning:#9A6200; --color-danger:#C0352B;
+  --color-stage:#121212; --color-stage-text:#F4F4F1; --color-stage-meta:#9C9C98;
+  --hatch:repeating-linear-gradient(135deg,var(--color-fill-strong) 0 1px,transparent 1px 6px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --color-page:#0C0C0C; --color-surface:#171717; --color-fill:#1F1F1F; --color-fill-strong:#2E2E2E;
+    --color-ink:#F2F2EF; --color-on-ink:#111111;
+    --color-text:#F2F2EF; --color-text-2:#BEBEBA; --color-meta:#8E8E8A; --color-ghost:#6E6E6B;
+    --color-line:#2A2A2A; --color-line-strong:#F2F2EF;
+    --color-signal-soft:#3A1E12;
+    --color-success:#4CC27E; --color-warning:#E0A43A; --color-danger:#F0736A;
+    --color-stage:#000000;
+  }
+}
+:root[data-theme="dark"],.theme-dark{
+  --color-page:#0C0C0C; --color-surface:#171717; --color-fill:#1F1F1F; --color-fill-strong:#2E2E2E;
+  --color-ink:#F2F2EF; --color-on-ink:#111111;
+  --color-text:#F2F2EF; --color-text-2:#BEBEBA; --color-meta:#8E8E8A; --color-ghost:#6E6E6B;
+  --color-line:#2A2A2A; --color-line-strong:#F2F2EF;
+  --color-signal:#E8541C; --color-signal-hover:#F0682F; --color-signal-soft:#3A1E12; --color-on-signal:#111111;
+  --color-success:#4CC27E; --color-warning:#E0A43A; --color-danger:#F0736A;
+  --color-stage:#000000; --color-stage-text:#F4F4F1; --color-stage-meta:#9C9C98;
+}
+/* Brand swap: only the signal changes */
+[data-brand="moss"]{--color-signal:#649C33; --color-signal-hover:#71AA3E; --color-signal-soft:#E4F0D6; --color-on-signal:#111111}
+[data-brand="tide"]{--color-signal:#2F8FA3; --color-signal-hover:#3AA0B5; --color-signal-soft:#D9EEF2; --color-on-signal:#111111}
+:root[data-theme="dark"] [data-brand="moss"],.theme-dark [data-brand="moss"]{--color-signal-soft:#24331A}
+:root[data-theme="dark"] [data-brand="tide"],.theme-dark [data-brand="tide"]{--color-signal-soft:#15292E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) [data-brand="moss"]{--color-signal-soft:#24331A}:root:not([data-theme="light"]) [data-brand="tide"]{--color-signal-soft:#15292E}}
+</style>
+
+<!-- ================= COMPONENTS ================= -->
+<style id="components">
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--color-page);color:var(--color-text);font:var(--fw-light) var(--fs-body)/var(--lh-body) var(--font-sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit}
+code{font:400 .85em/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--color-fill);padding:2px 6px;border-radius:6px}
+.t-display{font-size:var(--fs-display);line-height:var(--lh-display);letter-spacing:var(--ls-display);font-weight:var(--fw-light);margin:0}
+.t-h1{font-size:var(--fs-h1);line-height:var(--lh-h1);letter-spacing:var(--ls-h1);font-weight:var(--fw-light);margin:0}
+.t-title{font-size:var(--fs-title);line-height:var(--lh-title);letter-spacing:var(--ls-title);font-weight:var(--fw-light);margin:0}
+.t-lead{font-size:var(--fs-lead);line-height:var(--lh-lead);color:var(--color-text-2);margin:0}
+.t-small{font-size:var(--fs-small);line-height:var(--lh-small)}
+.t-meta{font-size:var(--fs-meta);font-weight:var(--fw-regular);letter-spacing:var(--ls-meta);text-transform:uppercase;color:var(--color-meta);line-height:1.3}
+.t-ghost{color:var(--color-ghost)}
+.t-2{color:var(--color-text-2)}
+.t-figure{font-size:var(--fs-figure);letter-spacing:var(--ls-figure);font-weight:var(--fw-light);line-height:1;margin:0;font-variant-numeric:tabular-nums}
+.t-figure small{font-size:.4em;letter-spacing:0;color:var(--color-ghost);margin-left:4px}
+
+/* Card with its code line */
+.s-card{background:var(--color-surface);border-radius:var(--radius-card);padding:var(--space-6);min-width:0}
+.s-code{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);padding-bottom:var(--space-3);border-bottom:var(--border-hair) solid var(--color-line);margin-bottom:var(--space-6)}
+.s-stage{background:var(--color-stage);color:var(--color-stage-text);position:relative;overflow:hidden;isolation:isolate}
+.s-stage .t-meta{color:var(--color-stage-meta)}
+.s-stage .s-code{border-color:rgba(255,255,255,.12)}
+.s-stage::after{content:"";position:absolute;right:-140px;bottom:-180px;width:440px;height:440px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--color-signal) 45%,transparent),transparent 65%);z-index:-1}
+
+/* Buttons */
+.s-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-3);height:var(--size-control);padding:0 var(--space-6);border-radius:var(--radius-control);border:0;font:var(--fw-regular) 16px/1 var(--font-sans);cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform var(--dur-fast) var(--ease-out),background var(--dur-base) var(--ease-out),box-shadow var(--dur-base) var(--ease-out)}
+.s-btn:active,.s-btn.is-active{transform:scale(var(--press))}
+.s-btn:focus-visible,.s-btn.is-focus{outline:var(--focus) solid var(--color-ink);outline-offset:2px}
+.s-btn--signal{background:var(--color-signal);color:var(--color-on-signal)}
+.s-btn--signal:hover,.s-btn--signal.is-hover{background:var(--color-signal-hover)}
+.s-btn--ink{background:var(--color-ink);color:var(--color-on-ink)}
+.s-btn--ink:hover,.s-btn--ink.is-hover{background:color-mix(in srgb,var(--color-ink) 84%,var(--color-surface))}
+.s-btn--line{background:transparent;color:var(--color-text);box-shadow:inset 0 0 0 var(--border-hair) var(--color-line)}
+.s-btn--line:hover,.s-btn--line.is-hover{box-shadow:inset 0 0 0 var(--border-hair) var(--color-ink)}
+.s-btn--text{background:none;height:auto;padding:0 0 2px;border-radius:0;color:var(--color-text);box-shadow:inset 0 -1px 0 var(--color-ink);font-size:18px}
+.s-btn--text:hover .s-arrow,.s-btn--text.is-hover .s-arrow{transform:translateX(4px)}
+.s-btn--sm{height:var(--size-control-sm);padding:0 var(--space-4);font-size:14px;border-radius:var(--radius-inner)}
+.s-btn:disabled,.s-btn.is-disabled{background:var(--color-fill);color:var(--color-ghost);box-shadow:none;cursor:not-allowed;transform:none}
+.s-btn.is-loading{color:transparent;position:relative;pointer-events:none}
+.s-btn.is-loading::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--color-on-signal);border-right-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.s-arrow{width:20px;height:12px;flex:none;transition:transform var(--dur-base) var(--ease-out)}
+
+/* Fields */
+.s-field{display:grid;gap:var(--space-2);min-width:0}
+.s-input{height:var(--size-control);border-radius:var(--radius-control);border:0;background:var(--color-fill);padding:0 var(--space-4);font:var(--fw-light) var(--fs-body) var(--font-sans);color:var(--color-text);outline:0;box-shadow:inset 0 0 0 var(--border-hair) transparent;transition:box-shadow var(--dur-base) var(--ease-out);width:100%}
+.s-input::placeholder{color:var(--color-ghost)}
+.s-input:hover,.s-input.is-hover{box-shadow:inset 0 0 0 var(--border-hair) var(--color-line-strong)}
+.s-input:focus,.s-input.is-focus{box-shadow:inset 0 0 0 var(--border-strong) var(--color-ink)}
+.s-input.is-error{box-shadow:inset 0 0 0 var(--border-strong) var(--color-danger)}
+.s-input:disabled{color:var(--color-ghost);cursor:not-allowed}
+.s-help{font-size:13px;color:var(--color-meta);display:flex;gap:var(--space-2);align-items:center}
+.s-help.is-error{color:var(--color-danger)}
+
+/* Chips and tags */
+.s-chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.s-chip{display:inline-flex;align-items:center;gap:var(--space-2);height:32px;padding:0 var(--space-3);border-radius:var(--radius-pill);font:var(--fw-regular) 14px/1 var(--font-sans);background:var(--color-fill);color:var(--color-text);border:0;cursor:pointer}
+.s-chip:hover{background:var(--color-fill-strong)}
+.s-chip[aria-pressed="true"]{background:var(--color-ink);color:var(--color-on-ink)}
+.s-chip--signal{background:var(--color-signal-soft);cursor:default}
+.s-dot{width:7px;height:7px;border-radius:50%;background:var(--color-signal);flex:none}
+.s-tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:var(--radius-pill);font:var(--fw-regular) 13px/1 var(--font-sans);background:var(--color-fill);color:var(--color-text-2)}
+.s-tag svg{width:12px;height:12px}
+.s-tag--ok{color:var(--color-success)}.s-tag--warn{color:var(--color-warning)}.s-tag--bad{color:var(--color-danger)}
+
+/* Segmented control */
+.s-seg{display:inline-flex;gap:var(--space-1);padding:var(--space-1);background:var(--color-fill);border-radius:var(--radius-control)}
+.s-seg button{height:36px;padding:0 var(--space-4);border:0;background:none;border-radius:var(--radius-inner);font:var(--fw-regular) 14px/1 var(--font-sans);color:var(--color-text-2);cursor:pointer}
+.s-seg button[aria-pressed="true"]{background:var(--color-ink);color:var(--color-on-ink)}
+.s-seg button:focus-visible{outline:var(--focus) solid var(--color-ink);outline-offset:1px}
+
+/* Switch */
+.s-switch{display:inline-flex;align-items:center;gap:var(--space-3);cursor:pointer;font-size:var(--fs-small)}
+.s-switch input{appearance:none;width:44px;height:26px;border-radius:var(--radius-pill);background:var(--color-fill-strong);position:relative;margin:0;cursor:pointer;transition:background var(--dur-base) var(--ease-out)}
+.s-switch input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);transition:transform var(--dur-base) var(--ease-out)}
+.s-switch input:checked{background:var(--color-ink)}
+.s-switch input:checked::after{transform:translateX(18px)}
+.s-switch input:focus-visible{outline:var(--focus) solid var(--color-ink);outline-offset:2px}
+
+/* Index list: the signature component */
+.s-index{list-style:none;margin:0;padding:0}
+.s-index a{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr) auto;gap:var(--space-4);align-items:center;min-height:60px;border-bottom:var(--border-hair) solid var(--color-line);text-decoration:none;transition:padding var(--dur-slow) var(--ease-out)}
+.s-index li:last-child a{border-bottom:0}
+.s-index .t-title{transition:color var(--dur-base)}
+.s-index a:hover,.s-index a.is-hover{padding-left:var(--space-3)}
+.s-index a:hover .s-arrow,.s-index a.is-hover .s-arrow{color:var(--color-signal);transform:translateX(4px)}
+.s-index a:focus-visible{outline:var(--focus) solid var(--color-ink);outline-offset:2px;border-radius:4px}
+.s-index .s-tag{margin-left:var(--space-3);vertical-align:5px}
+
+/* Message */
+.s-msg{display:flex;gap:var(--space-3);align-items:flex-start;padding:var(--space-3) var(--space-4);border-radius:var(--radius-control);background:var(--color-fill);font-size:var(--fs-small)}
+.s-msg svg{width:16px;height:16px;flex:none;margin-top:2px}
+.s-msg--signal{background:var(--color-signal-soft)}
+
+/* Data: meter, bars, sparkline */
+.s-meter{position:relative;display:flex;gap:var(--space-1);height:40px;margin-top:var(--space-6);--v:50%}
+.s-meter>i{flex:0 0 calc(var(--v) - 2px);background:var(--color-signal);border-radius:var(--radius-inner)}
+.s-meter>b{flex:1;background:var(--hatch);border-radius:var(--radius-inner);box-shadow:inset 0 0 0 var(--border-hair) var(--color-line)}
+.s-meter::before{content:"";position:absolute;left:var(--v);top:-12px;width:14px;height:9px;transform:translateX(-50%);background:var(--color-ink);clip-path:polygon(0 0,100% 0,50% 100%)}
+.s-meter--sm{height:12px;margin-top:var(--space-4)}
+.s-meter--sm>i,.s-meter--sm>b{border-radius:3px}
+.s-bars{display:flex;align-items:flex-end;gap:6px;height:120px;border-bottom:var(--border-hair) solid var(--color-line-strong)}
+.s-bars>i{flex:1;background:var(--color-fill-strong);border-radius:4px 4px 0 0}
+.s-bars>i.now{background:var(--color-signal)}
+.s-bars>i.plan{background:var(--hatch);box-shadow:inset 0 0 0 var(--border-hair) var(--color-line)}
+.s-ticks{display:flex;gap:6px;margin-top:var(--space-2)}
+.s-ticks>span{flex:1;text-align:center;font-size:11px}
+.s-legend{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-4)}
+.s-legend span{display:inline-flex;align-items:center;gap:var(--space-2);font-size:13px;color:var(--color-text-2)}
+.s-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:1ms!important;animation-duration:1ms!important;scroll-behavior:auto!important}.s-index a:hover{padding-left:0}}
+</style>
+
+<!-- ================= DOCUMENT ================= -->
+<style id="doc">
+.doc{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px) var(--space-24)}
+.doc-head{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);height:72px;background:color-mix(in srgb,var(--color-page) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);margin:0 calc(clamp(16px,4vw,40px) * -1);padding:0 clamp(16px,4vw,40px)}
+.doc-mark{display:flex;gap:var(--space-3);align-items:center;font-weight:var(--fw-regular);font-size:18px;text-decoration:none}
+.doc-tile{width:34px;height:34px;border-radius:var(--radius-control);background:var(--color-ink);color:var(--color-on-ink);display:grid;place-items:center;font-size:14px;letter-spacing:-.03em}
+.doc-sec{margin-top:var(--space-24);scroll-margin-top:88px}
+.doc-sec>header{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:var(--space-4);align-items:baseline;border-top:var(--border-hair) solid var(--color-line-strong);padding-top:var(--space-4);margin-bottom:var(--space-8)}
+.doc-sec>header p{margin:var(--space-4) 0 0;max-width:62ch}
+.g{display:grid;gap:var(--space-4)}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g21{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.row{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center}
+.doc-ul{margin:0;padding:0;list-style:none;display:grid}
+.doc-ul li{padding:var(--space-3) 0;border-bottom:var(--border-hair) solid var(--color-line);font-size:var(--fs-small);color:var(--color-text-2)}
+.doc-ul li:last-child{border-bottom:0}
+.doc-ul b{color:var(--color-text);font-weight:var(--fw-regular)}
+.doc-toc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 var(--space-6)}
+.doc-toc a{display:flex;gap:var(--space-3);align-items:baseline;padding:var(--space-3) 0;border-bottom:var(--border-hair) solid var(--color-line);text-decoration:none;font-size:var(--fs-small)}
+.doc-toc a:hover{color:var(--color-text-2)}
+.doc-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-1);height:100%;min-height:280px;border-radius:var(--radius-inner);overflow:hidden}
+.doc-strip>div{position:relative}
+.ph1{background:linear-gradient(160deg,#EFE6DB,#D2BDA7)}
+.ph1 i{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);width:44%;aspect-ratio:1;border-radius:42% 42% 16% 16%/50% 50% 16% 16%;background:linear-gradient(#B4583E,#7A331F);box-shadow:inset 0 -16px 0 rgba(255,236,200,.8)}
+.ph2{background:radial-gradient(circle at 50% 72%,#F7B32B,#E8541C 42%,#101010 82%)}
+.ph3{background:linear-gradient(130deg,#E3E3E0,#9A9893)}
+.sw{display:grid;gap:var(--space-2)}
+.sw b{height:72px;border-radius:var(--radius-inner);box-shadow:inset 0 0 0 var(--border-hair) var(--color-line)}
+.sw span{font-size:14px;font-weight:var(--fw-regular)}
+.type-row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:var(--space-4);align-items:baseline;padding:var(--space-4) 0;border-bottom:var(--border-hair) solid var(--color-line)}
+.type-row:last-child{border-bottom:0}
+.scale{display:flex;align-items:flex-end;gap:var(--space-3);flex-wrap:wrap}
+.scale div{display:grid;gap:var(--space-2);justify-items:center}
+.scale b{display:block;background:var(--color-signal);border-radius:2px}
+.state-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--space-4) var(--space-3)}
+.state-grid>div{display:grid;gap:var(--space-2);justify-items:start}
+.dd{display:grid;gap:var(--space-2)}
+.dd>div{display:flex;gap:var(--space-3);padding:var(--space-3);border-radius:var(--radius-inner);background:var(--color-fill);font-size:var(--fs-small)}
+.dd svg{width:16px;height:16px;flex:none;margin-top:2px}
+.dd .do svg{color:var(--color-success)}.dd .dont svg{color:var(--color-danger)}
+.rules{list-style:none;margin:0;padding:0;counter-reset:r;columns:2;column-gap:var(--space-8)}
+.rules li{counter-increment:r;break-inside:avoid;display:grid;grid-template-columns:52px minmax(0,1fr);gap:var(--space-2);padding:var(--space-3) 0;border-bottom:var(--border-hair) solid var(--color-line);font-size:var(--fs-small);color:var(--color-text-2)}
+.rules li::before{content:attr(data-id);font-size:12px;letter-spacing:.06em;color:var(--color-meta);padding-top:2px;font-weight:var(--fw-regular)}
+.rules b{color:var(--color-text);font-weight:var(--fw-regular)}
+.rules .never{color:var(--color-danger)}
+pre.code{margin:0;max-height:360px;overflow:auto;background:var(--color-fill);border-radius:var(--radius-control);padding:var(--space-4);font:400 12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--color-text-2)}
+.brand-demo{display:grid;gap:var(--space-4)}
+.doc-foot{margin-top:var(--space-24);padding-top:var(--space-6);border-top:var(--border-hair) solid var(--color-line);display:flex;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:1023px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.doc-toc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.g2,.g3,.g21{grid-template-columns:1fr}.doc-sec>header,.type-row{grid-template-columns:1fr}.rules{columns:1}.s-index a{grid-template-columns:minmax(0,1fr) auto}.s-index .t-meta{display:none}.doc-strip{min-height:200px}}
+@media (max-width:480px){.doc-toc{grid-template-columns:1fr}.doc-head .s-seg button{padding:0 var(--space-3)}.doc-mark span:last-child{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 20 12"><path d="M0 6h19M14 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+  <symbol id="check" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="alert" viewBox="0 0 16 16"><path d="M8 2l6.5 11.5h-13z M8 6.5v3 M8 11.5v.1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v4 M8 4.8v.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="doc">
+  <header class="doc-head">
+    <a class="doc-mark" href="#top"><span class="doc-tile">is</span><span>Index Signal</span></a>
+    <div class="s-seg" role="group" aria-label="Theme" id="theme">
+      <button type="button" data-t="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-t="light" aria-pressed="false">Light</button>
+      <button type="button" data-t="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+
+  <main id="top">
+  <!-- INTRO -->
+  <div class="g g21" style="margin-top:var(--space-6)">
+    <div class="s-card" style="padding:var(--space-12) var(--space-8)">
+      <div class="s-code"><span class="t-meta">IS.00 · Personal design system</span><span class="t-meta">v1 · 2026</span></div>
+      <h1 class="t-display">Quiet objects.<br><span class="t-ghost">One warm signal.</span></h1>
+      <p class="t-lead" style="margin:var(--space-6) 0 var(--space-8);max-width:40ch">A short system that joins two sources: the calm cards and chart grammar of Quiet Signal, and the thin type and archive feel of a product designer's index site. One ember colour, taken from lit product photography, ties them together.</p>
+      <div class="row">
+        <a class="s-btn s-btn--signal" href="#components">See components <svg class="s-arrow"><use href="#arrow"/></svg></a>
+        <a class="s-btn s-btn--line" href="#rules">Read the rules</a>
+      </div>
+    </div>
+    <div class="s-card" style="padding:var(--space-3)"><div class="doc-strip" aria-hidden="true"><div class="ph1"><i></i></div><div class="ph2"></div><div class="ph3"></div></div></div>
+  </div>
+
+  <nav class="s-card" aria-label="Contents" style="margin-top:var(--space-4)">
+    <div class="s-code"><span class="t-meta">Contents</span><span class="t-meta">07 sections</span></div>
+    <div class="doc-toc">
+      <a href="#identity"><span class="t-meta">01</span>Identity</a>
+      <a href="#tokens"><span class="t-meta">02</span>Tokens</a>
+      <a href="#components"><span class="t-meta">03</span>Components</a>
+      <a href="#data"><span class="t-meta">04</span>Data</a>
+      <a href="#imagery"><span class="t-meta">05</span>Imagery and icons</a>
+      <a href="#brand"><span class="t-meta">06</span>Brand swap</a>
+      <a href="#rules"><span class="t-meta">07</span>Rules</a>
+      <a href="#sources"><span class="t-meta">—</span>Sources and choices</a>
+    </div>
+  </nav>
+
+  <!-- 01 IDENTITY -->
+  <section class="doc-sec" id="identity">
+    <header><span class="t-meta">IS.01 · Identity</span><div><h2 class="t-h1">Made slowly. <span class="t-ghost">Shown simply.</span></h2></div></header>
+    <div class="g g2">
+      <div class="s-card">
+        <div class="s-code"><span class="t-meta">How it feels</span></div>
+        <p class="t-title" style="max-width:30ch">Like a well-kept archive of physical things. Grey shelves, white cards, thin labels, and one warm light switched on where you should look.</p>
+        <p class="t-2" style="margin:var(--space-6) 0 0">It is recognisable by three things together: a spaced-caps code line opening every card, collections shown as index rows (code, title, arrow) instead of tiles, and an ember colour used only for the single action or number that matters. Everything else is ink and grey.</p>
+      </div>
+      <div class="s-card">
+        <div class="s-code"><span class="t-meta">Three words, and what they mean</span></div>
+        <ul class="doc-ul">
+          <li><b>Archival.</b> Things are numbered, dated and listed. Codes like <code>IS.04</code> make anything citable.</li>
+          <li><b>Light.</b> One thin grotesque at Light 300. Weight never shouts; size and the ghost tone do the work.</li>
+          <li><b>Warm.</b> The only colour is ember, so it always means "here". Photos bring the rest.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 TOKENS -->
+  <section class="doc-sec" id="tokens">
+    <header><span class="t-meta">IS.02 · Tokens</span><div><h2 class="t-h1">Four greys, <span class="t-ghost">ink, and ember.</span></h2><p class="t-2">Two layers. Layer A (type, space, radius, motion) never changes. Layer B is colour roles, redefined for dark mode and for each brand.</p></div></header>
+
+    <div class="s-card">
+      <div class="s-code"><span class="t-meta">IS.02.1 · Colour roles</span><span class="t-meta">Switch the theme to compare</span></div>
+      <div class="g" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))" id="swatches"></div>
+      <div class="s-msg" style="margin-top:var(--space-6)"><svg><use href="#info"/></svg><span>Text on ember is always ink (<code>--color-on-signal</code>). White on ember is only 3.6:1, too low for button labels.</span></div>
+    </div>
+
+    <div class="g g2" style="margin-top:var(--space-4)">
+      <div class="s-card">
+        <div class="s-code"><span class="t-meta">IS.02.2 · Type</span><span class="t-meta">Founders Grotesk · Light</span></div>
+        <div class="type-row"><span class="t-meta">Display · 84 / 300</span><span class="t-display" style="font-size:clamp(40px,4.4vw,56px)">Aa <span class="t-ghost">Aa</span></span></div>
+        <div class="type-row"><span class="t-meta">H1 · 52 / 300</span><span class="t-h1" style="font-size:36px">Section heading</span></div>
+        <div class="type-row"><span class="t-meta">Title · 28 / 300</span><span class="t-title">Project title in an index</span></div>
+        <div class="type-row"><span class="t-meta">Lead · 22 / 300</span><span class="t-lead">An opening line that reads like a sentence.</span></div>
+        <div class="type-row"><span class="t-meta">Body · 17 / 300</span><span>Light and calm, 45 to 75 characters a line.</span></div>
+        <div class="type-row"><span class="t-meta">Meta · 12 / 400 caps</span><span class="t-meta">IS.05 · CGI. YR. 2026</span></div>
+        <div class="type-row"><span class="t-meta">Figure · 64 / 300</span><span class="t-figure">4.2<small>k</small></span></div>
+      </div>
+      <div class="g" style="align-content:start">
+        <div class="s-card">
+          <div class="s-code"><span class="t-meta">IS.02.3 · Space</span><span class="t-meta">4px base</span></div>
+          <div class="scale" id="space-scale"></div>
+        </div>
+        <div class="s-card">
+          <div class="s-code"><span class="t-meta">IS.02.4 · Shape and motion</span></div>
+          <ul class="doc-ul">
+            <li><b>Radius:</b> card 20, control 12, inner and photo wells 8, pill only for chips and tags. Outer = inner + padding.</li>
+            <li><b>Lines:</b> 1px hairlines everywhere; 1.5px for focus inside fields and errors; 2px focus ring with a 2px gap.</li>
+            <li><b>Depth:</b> none. Tone separates surfaces. No shadows at all, not even on menus; use a hairline instead.</li>
+            <li><b>Motion:</b> 120 / 240 / 420ms, one ease-out curve. Press 0.97. Index rows slide 12px on hover.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="g g2" style="margin-top:var(--space-4)">
+      <div class="s-card">
+        <div class="s-code"><span class="t-meta">IS.02.5 · CSS custom properties</span><button class="s-btn s-btn--line s-btn--sm" type="button" data-copy="css-out">Copy</button></div>
+        <pre class="code" id="css-out" tabindex="0"></pre>
+      </div>
+      <div class="s-card">
+        <div class="s-code"><span class="t-meta">IS.02.6 · W3C design tokens (JSON)</span><button class="s-btn s-btn--line s-btn--sm" type="button" data-copy="json-out">Copy</button></div>
+        <pre class="code" id="json-out" tabindex="0"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 COMPONENTS -->
+  <section class="doc-sec" id="components">
+    <header><span class="t-meta">IS.03 · Components</span><div><h2 class="t-h1">Few parts, <span class="t-ghost">every state.</span></h2></div></header>
+
+    <div class="s-card">
+      <div class="s-code"><span class="t-meta">IS.03.1 · Index row</span><span class="t-meta">Signature component</span></div>
+      <ul class="s-index">
+        <li><a href="#components"><span class="t-meta">UI · 2026</span><span class="t-title">Field Kit<span class="s-tag">New</span></span><svg class="s-arrow"><use href="#arrow"/></svg></a></li>
+        <li><a href="#components" class="is-hover"><span class="t-meta">CGI · 2026</span><span class="t-title">Hollow Lamp <span class="t-meta" style="display:inline;margin-left:var(--space-2)">hover</span></span><svg class="s-arrow"><use href="#arrow"/></svg></a></li>
+        <li><a href="#components"><span class="t-meta">AM · 2025</span><span class="t-title">Soil Sensor</span><svg class="s-arrow"><use href="#arrow"/></svg></a></li>
+        <li><a href="#components"><span class="t-meta">SYS · 2023</span><span class="t-title">Night Market</span><svg class="s-arrow"><use href="#arrow"/></svg></a></li>
+      </ul>
+      <p class="t-meta" style="margin:var(--space-4) 0 0">Code (meta) · title · arrow. Hover slides 12px and the arrow turns ember. On phones the code hides.</p>
+    </div>
+
+    <div class="s-card" style="margin-top:var(--space-4)">
+      <div class="s-code"><span class="t-meta">IS.03.2 · Buttons</span><span class="t-meta">One signal button per view</span></div>
+      <div class="state-grid">
+        <div><span class="t-meta">Signal</span><button class="s-btn s-btn--signal">Start a project</button></div>
+        <div><span class="t-meta">Hover</span><button class="s-btn s-btn--signal is-hover">Start a project</button></div>
+        <div><span class="t-meta">Focus</span><button class="s-btn s-btn--signal is-focus">Start a project</button></div>
+        <div><span class="t-meta">Pressed</span><button class="s-btn s-btn--signal is-active">Start a project</button></div>
+        <div><span class="t-meta">Loading</span><button class="s-btn s-btn--signal is-loading" aria-label="Sending">Start a project</button></div>
+        <div><span class="t-meta">Disabled</span><button class="s-btn s-btn--signal" disabled>Start a project</button></div>
+        <div><span class="t-meta">Ink</span><button class="s-btn s-btn--ink">Download CV</button></div>
+        <div><span class="t-meta">Line</span><button class="s-btn s-btn--line">View index</button></div>
+        <div><span class="t-meta">Line · hover</span><button class="s-btn s-btn--line is-hover">View index</button></div>
+        <div><span class="t-meta">Text link</span><a class="s-btn s-btn--text" href="#components">View project <svg class="s-arrow"><use href="#arrow"/></svg></a></div>
+        <div><span class="t-meta">Small</span><button class="s-btn s-btn--line s-btn--sm">Copy</button></div>
+      </div>
+    </div>
+
+    <div class="g g2" style="margin-top:var(--space-4)">
+      <div class="s-card">
+        <div class="s-code"><span class="t-meta">IS.03.3 · Fields</span></div>
+        <div class="g" style="gap:var(--space-6)">
+          <div class="s-field"><label class="t-meta" for="f1">Email</label><input class="s-input" id="f1" placeholder="you@studio.com"></div>
+          <div class="s-field"><label class="t-meta" for="f2">Focused</label><input class="s-input is-focus" id="f2" value="hello@studio.com"></div>
+          <div class="s-field"><label class="t-meta" for="f3">Error</label><input class="s-input is-error" id="f3" value="hello@studio" aria-invalid="true" aria-describedby="f3e"><span class="s-help is-error" id="f3e"><svg width="14" height="14"><use href="#alert"/></svg>Add the part after the dot, like .com</span></div>
+          <div class="s-field"><label class="t-meta" for="f4">Disabled</label><input class="s-input" id="f4" value="Locked" disabled></div>
+        </div>
+      </div>
+      <div class="s-card">
+        <div class="s-code"><span class="t-meta">IS.03.4 · Selection</span></div>
+        <p class="t-meta" style="margin:0 0 var(--space-3)">Chips: ink means selected</p>
+        <div class="s-chips" id="chips"><button class="s-chip" aria-pressed="true">All work</button><button class="s-chip" aria-pressed="false">Objects</button><button class="s-chip" aria-pressed="false">Interfaces</button><span class="s-chip s-chip--signal"><span class="s-dot"></span>Live</span></div>
+        <p class="t-meta" style="margin:var(--space-6) 0 var(--space-3)">Segmented</p>
+        <div class="s-seg" role="group" aria-label="Period" id="seg-demo"><button type="button" aria-pressed="false">Week</button><button type="button" aria-pressed="true">Season</button><button type="button" aria-pressed="false">Year</button></div>
+        <p class="t-meta" style="margin:var(--space-6) 0 var(--space-3)">Switch</p>
+        <label class="s-switch"><input type="checkbox" checked> Show archive codes</label>
+        <p class="t-meta" style="margin:var(--space-6) 0 var(--space-3)">Status tags: icon plus word, colour last</p>
+        <div class="row"><span class="s-tag s-tag--ok"><svg><use href="#check"/></svg>Shipped</span><span class="s-tag s-tag--warn"><svg><use href="#alert"/></svg>In review</span><span class="s-tag s-tag--bad"><svg><use href="#x"/></svg>Paused</span><span class="s-tag">Draft</span></div>
+      </div>
+    </div>
+
+    <div class="g g2" style="margin-top:var(--space-4)">
+      <div class="s-card s-stage">
+        <div class="s-code"><span class="t-meta">IS.03.5 · Stage card</span><span class="t-meta">Dark in both themes</span></div>
+        <p class="t-h1" style="max-width:14ch">Quiet work. <span style="color:var(--color-stage-meta)">Loud results.</span></p>
+        <div class="row" style="margin-top:var(--space-8)"><a class="s-btn s-btn--signal" href="#components">Get in touch</a></div>
+      </div>
+      <div class="s-card">
+        <div class="s-code"><span class="t-meta">IS.03.6 · Do and don't</span></div>
+        <div class="dd">
+          <div class="do"><svg><use href="#check"/></svg><span>Open every card with a code line, and list collections as index rows.</span></div>
+          <div class="do"><svg><use href="#check"/></svg><span>Use one stage card per page, for the closing call to action.</span></div>
+          <div class="dont"><svg><use href="#x"/></svg><span>Don't fill a selected chip, tab or row with ember. Selected is ink.</span></div>
+          <div class="dont"><svg><use href="#x"/></svg><span>Don't add shadows or bold. Use tone for depth and size for emphasis.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 DATA -->
+  <section class="doc-sec" id="data">
+    <header><span class="t-meta">IS.04 · Data</span><div><h2 class="t-h1">Solid, hatched, <span class="t-ghost">pointed.</span></h2><p class="t-2">Taken whole from Quiet Signal. Solid means it happened, hatch means what's left or not yet, an ink pointer marks now. The figure leads; units sit in the ghost tone.</p></div></header>
+    <div class="g g3">
+      <div class="s-card">
+        <div class="s-code"><span class="t-meta">IS.04.1 · Meter</span><span class="t-meta">This season</span></div>
+        <p class="t-figure">72<small>%</small></p>
+        <p class="t-2 t-small" style="margin:var(--space-2) 0 0">Of the build is done.</p>
+        <div class="s-meter" style="--v:72%" role="img" aria-label="72 percent done, 28 percent left"><i></i><b></b></div>
+        <div class="s-legend"><span><i style="background:var(--color-signal)"></i>Done</span><span><i style="background:var(--hatch);box-shadow:inset 0 0 0 1px var(--color-line)"></i>Left</span></div>
+      </div>
+      <div class="s-card">
+        <div class="s-code"><span class="t-meta">IS.04.2 · Bars</span><span class="t-meta">Weekly</span></div>
+        <p class="t-figure">4.2<small>k visits</small></p>
+        <div class="s-bars" style="margin-top:var(--space-6)" role="img" aria-label="Weekly visits rising from 1.6k to 4.2k this week, forecast 4.6k next week"><i style="height:38%"></i><i style="height:52%"></i><i style="height:46%"></i><i style="height:64%"></i><i style="height:58%"></i><i class="now" style="height:80%"></i><i class="plan" style="height:88%"></i></div>
+        <div class="s-ticks"><span class="t-meta">W1</span><span class="t-meta">W2</span><span class="t-meta">W3</span><span class="t-meta">W4</span><span class="t-meta">W5</span><span class="t-meta">Now</span><span class="t-meta">Next</span></div>
+      </div>
+      <div class="s-card">
+        <div class="s-code"><span class="t-meta">IS.04.3 · Stat with trend</span><span class="s-tag s-tag--ok"><svg><use href="#check"/></svg>+12%</span></div>
+        <p class="t-figure">2,481<small>orders</small></p>
+        <p class="t-2 t-small" style="margin:var(--space-2) 0 var(--space-6)">Up from 2,215 last month.</p>
+        <svg viewBox="0 0 240 64" style="width:100%;height:64px;display:block" role="img" aria-label="Orders trending up over 12 weeks"><line x1="0" y1="63.5" x2="240" y2="63.5" stroke="var(--color-line-strong)" stroke-width="1"/><polyline points="0,46 22,42 44,44 66,34 88,36 110,28 132,30 154,22 176,24 198,14 218,16" fill="none" stroke="var(--color-ink)" stroke-width="1.5" stroke-linejoin="round"/><polyline points="218,16 240,10" fill="none" stroke="var(--color-ink)" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="218" cy="16" r="4" fill="var(--color-signal)"/></svg>
+      </div>
+    </div>
+    <div class="s-card" style="margin-top:var(--space-4)">
+      <div class="s-code"><span class="t-meta">IS.04.4 · Chart rules</span></div>
+      <ul class="doc-ul" style="columns:2;column-gap:var(--space-8);display:block">
+        <li><b>Ember marks the one series or value that matters.</b> Context bars are fill-strong grey.</li>
+        <li><b>Lines are ink, 1.5px.</b> The latest point gets an ember dot; forecasts are dashed.</li>
+        <li><b>Hatch means left, empty or forecast.</b> Never decoration.</li>
+        <li><b>One baseline in ink, no gridlines</b> unless values must be read exactly; then hairlines.</li>
+        <li><b>Labels in meta caps under the chart.</b> Legends only when there are two or more kinds of mark.</li>
+        <li><b>Every chart has a text summary</b> in its label. Hover adds detail, never the only copy.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 05 IMAGERY -->
+  <section class="doc-sec" id="imagery">
+    <header><span class="t-meta">IS.05 · Imagery and icons</span><div><h2 class="t-h1">Let the work <span class="t-ghost">carry the colour.</span></h2></div></header>
+    <div class="g g2">
+      <div class="s-card">
+        <div class="s-code"><span class="t-meta">IS.05.1 · Photography</span></div>
+        <div class="doc-strip" style="height:180px;min-height:0;margin-bottom:var(--space-6)" aria-hidden="true"><div class="ph3"></div><div class="ph1"><i></i></div><div class="ph2"></div></div>
+        <ul class="doc-ul">
+          <li><b>Studio-lit objects</b> on plain grounds: warm key light, deep shadow, one subject.</li>
+          <li><b>Square corners inside an 8px well,</b> butted together in strips with a 4px gap.</li>
+          <li><b>No text on photos.</b> Captions go below as meta.</li>
+        </ul>
+      </div>
+      <div class="s-card">
+        <div class="s-code"><span class="t-meta">IS.05.2 · Icons</span></div>
+        <div class="row" style="gap:var(--space-6);margin-bottom:var(--space-6)">
+          <svg width="24" height="14" aria-hidden="true"><use href="#arrow"/></svg>
+          <svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg>
+          <svg width="20" height="20" aria-hidden="true"><use href="#x"/></svg>
+          <svg width="20" height="20" aria-hidden="true"><use href="#alert"/></svg>
+          <svg width="20" height="20" aria-hidden="true"><use href="#info"/></svg>
+        </div>
+        <ul class="doc-ul">
+          <li><b>Thin outline, 1.2–1.5px,</b> to match Light type. Round caps.</li>
+          <li><b>The long arrow is the house icon:</b> it ends every index row and text link.</li>
+          <li><b>Few icons.</b> Use words first; add an icon for status or when space is tight.</li>
+          <li><b>Illustration:</b> borrow Quiet Signal's Monochrome isometric style when needed; never the accent style.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 BRAND -->
+  <section class="doc-sec" id="brand">
+    <header><span class="t-meta">IS.06 · Brand swap</span><div><h2 class="t-h1">Change the signal, <span class="t-ghost">keep the rest.</span></h2><p class="t-2">A brand changes only four tokens: signal, hover, soft and on-signal. Type, shape, spacing and the code line stay. Each signal must reach 3:1 on the surface and carry ink text at 4.5:1.</p></div></header>
+    <div class="g g3" id="brand-row"></div>
+  </section>
+
+  <!-- 07 RULES -->
+  <section class="doc-sec" id="rules">
+    <header><span class="t-meta">IS.07 · Rules</span><div><h2 class="t-h1">Rules <span class="t-ghost">to keep it like this.</span></h2><p class="t-2"><b>Must</b> and <span class="never">Never</span> are hard rules. <b>Should</b> is the default; break it only with a written reason. Cite them by code in reviews.</p></div></header>
+    <div class="s-card">
+      <ol class="rules">
+        <li data-id="IS.R01"><span><b>Must</b> use one family, Founders Grotesk (Hanken Grotesk in public), at Light 300; Regular 400 only for meta, buttons and controls.</span></li>
+        <li data-id="IS.R02"><span><span class="never">Never</span> use bold or Medium for emphasis. Use size, the ghost tone, or a line break.</span></li>
+        <li data-id="IS.R03"><span><b>Must</b> keep one signal colour per screen, for the main action or the number that matters.</span></li>
+        <li data-id="IS.R04"><span><b>Must</b> show selected and active states in ink, never in the signal colour.</span></li>
+        <li data-id="IS.R05"><span><b>Must</b> put ink text on the signal colour, never white.</span></li>
+        <li data-id="IS.R06"><span><b>Must</b> open every card with a code line: meta on the left, context on the right, a hairline under it.</span></li>
+        <li data-id="IS.R07"><span><b>Should</b> show collections as index rows (code, title, arrow) before reaching for a grid of tiles.</span></li>
+        <li data-id="IS.R08"><span><b>Must</b> use grey page and white cards. Card 20, control 12, inner 8.</span></li>
+        <li data-id="IS.R09"><span><span class="never">Never</span> use shadows. Separate with tone and hairlines.</span></li>
+        <li data-id="IS.R10"><span><b>Must</b> use spacing from the 4px scale only.</span></li>
+        <li data-id="IS.R11"><span><b>Must</b> follow solid, hatch, pointer in charts, with a text summary on every one.</span></li>
+        <li data-id="IS.R12"><span><b>Must</b> pair status colour with an icon and a word.</span></li>
+        <li data-id="IS.R13"><span><b>Should</b> write headings in two tones: the point, then a ghost phrase.</span></li>
+        <li data-id="IS.R14"><span><b>Must</b> meet 4.5:1 for text and 3:1 for marks, in both themes; give every control a visible 2px focus ring.</span></li>
+        <li data-id="IS.R15"><span><span class="never">Never</span> put text on photos, or round the corners of photos inside a well.</span></li>
+        <li data-id="IS.R16"><span><b>Must</b> keep motion to a slide or fade under half a second, and respect reduced motion.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- SOURCES -->
+  <section class="doc-sec" id="sources">
+    <header><span class="t-meta">IS.— · Sources and choices</span><div><h2 class="t-h1">Where it <span class="t-ghost">came from.</span></h2></div></header>
+    <div class="g g2">
+      <div class="s-card">
+        <div class="s-code"><span class="t-meta">Taken</span></div>
+        <ul class="doc-ul">
+          <li><b>From Quiet Signal:</b> grey page and white cards, ink for "on", one signal colour, the chart grammar, two-tone headings, the stage card, the 4px scale.</li>
+          <li><b>From the index site:</b> Founders Grotesk Light everywhere, small spaced-caps codes, index rows with a thin long arrow, hairlines instead of boxes, studio product photography.</li>
+          <li><b>New here:</b> the ember signal (from the warm light in that photography), ink text on the signal, the code line on every card, 20px cards with square photos inside, no shadows at all.</li>
+        </ul>
+      </div>
+      <div class="s-card">
+        <div class="s-code"><span class="t-meta">Defaults and open questions</span></div>
+        <ul class="doc-ul">
+          <li><b>Font licence.</b> Founders Grotesk is commercial (Klim). This file loads local trial files for preview only; buy a licence or ship with Hanken Grotesk.</li>
+          <li><b>Status colours</b> are plain defaults, darkened to pass 4.5:1 as text on white.</li>
+          <li><b>Code format</b> <code>IS.04.2</code> is a suggestion. Any short, stable scheme works if every card uses it.</li>
+          <li><b>No content was copied:</b> names, projects and photos here are placeholders; photos are colour blocks.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer class="doc-foot"><span class="t-meta">Index Signal · v1 · 2026</span><span class="t-meta">Built on Quiet Signal</span></footer>
+</div>
+
+<!-- probes used to read token values for the JSON export -->
+<div id="probe-light" class="theme-light" hidden></div>
+<div id="probe-dark" class="theme-dark" hidden></div>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  /* Theme switch */
+  var seg=document.getElementById('theme');
+  function setTheme(t){
+    if(t==='auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',t);
+    seg.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.t===t))});
+    try{localStorage.setItem('is-theme',t)}catch(e){}
+  }
+  var saved='auto'; try{saved=localStorage.getItem('is-theme')||'auto'}catch(e){}
+  setTheme(saved);
+  seg.addEventListener('click',function(e){var b=e.target.closest('button'); if(b) setTheme(b.dataset.t)});
+
+  /* Pressed toggles for demos */
+  document.getElementById('chips').addEventListener('click',function(e){var b=e.target.closest('button.s-chip'); if(!b) return; this.querySelectorAll('button.s-chip').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})});
+  document.getElementById('seg-demo').addEventListener('click',function(e){var b=e.target.closest('button'); if(!b) return; this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})});
+
+  /* Swatches */
+  var roles=[['Page','--color-page'],['Surface','--color-surface'],['Fill','--color-fill'],['Fill strong','--color-fill-strong'],['Ink','--color-ink'],['Text 2','--color-text-2'],['Meta','--color-meta'],['Ghost','--color-ghost'],['Line','--color-line'],['Signal','--color-signal'],['Signal soft','--color-signal-soft'],['Stage','--color-stage'],['Success','--color-success'],['Warning','--color-warning'],['Danger','--color-danger']];
+  function hex(c){var m=c.match(/[\d.]+/g); if(!m) return c; return '#'+m.slice(0,3).map(function(v){return (+v|0).toString(16).padStart(2,'0')}).join('').toUpperCase()}
+  function resolve(name,scope){var s=document.createElement('span'); s.style.color='var('+name+')'; (scope||document.body).appendChild(s); var v=getComputedStyle(s).color; s.remove(); return hex(v)}
+  var sw=document.getElementById('swatches');
+  function drawSwatches(){sw.innerHTML=roles.map(function(r){return '<div class="sw"><b style="background:var('+r[1]+')"></b><span>'+r[0]+'</span><span class="t-meta">'+resolve(r[1])+'</span></div>'}).join('')}
+  drawSwatches();
+  new MutationObserver(drawSwatches).observe(root,{attributes:true,attributeFilter:['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawSwatches);
+
+  /* Space scale */
+  document.getElementById('space-scale').innerHTML=[1,2,3,4,6,8,12,16,24].map(function(n){var px=n*4; return '<div><b style="width:'+Math.min(px,48)+'px;height:'+px+'px"></b><span class="t-meta">'+px+'</span></div>'}).join('');
+
+  /* CSS export: the token stylesheet itself */
+  document.getElementById('css-out').textContent=document.getElementById('tokens').textContent.trim();
+
+  /* DTCG JSON built from the live values */
+  var pl=document.getElementById('probe-light'), pd=document.getElementById('probe-dark');
+  pl.hidden=pd.hidden=false; pl.style.cssText=pd.style.cssText='position:absolute;visibility:hidden';
+  var col={}; roles.concat([['On signal','--color-on-signal'],['Signal hover','--color-signal-hover'],['Line strong','--color-line-strong'],['On ink','--color-on-ink']]).forEach(function(r){
+    var k=r[1].replace('--color-','');
+    col[k]={$type:'color',$value:resolve(r[1],pl),$extensions:{mode:{dark:resolve(r[1],pd)}}};
+  });
+  pl.hidden=pd.hidden=true;
+  var cs=getComputedStyle(root);
+  function dim(n){return {$type:'dimension',$value:{value:parseFloat(cs.getPropertyValue(n)),unit:'px'}}}
+  var json={
+    color:col,
+    space:{1:dim('--space-1'),2:dim('--space-2'),3:dim('--space-3'),4:dim('--space-4'),6:dim('--space-6'),8:dim('--space-8'),12:dim('--space-12'),16:dim('--space-16'),24:dim('--space-24')},
+    radius:{card:dim('--radius-card'),control:dim('--radius-control'),inner:dim('--radius-inner')},
+    font:{family:{$type:'fontFamily',$value:['Founders Grotesk','Hanken Grotesk','system-ui','sans-serif']},weight:{light:{$type:'fontWeight',$value:300},regular:{$type:'fontWeight',$value:400}}},
+    size:{display:dim('--fs-display'),body:dim('--fs-body'),meta:dim('--fs-meta')},
+    duration:{fast:{$type:'duration',$value:{value:120,unit:'ms'}},base:{$type:'duration',$value:{value:240,unit:'ms'}},slow:{$type:'duration',$value:{value:420,unit:'ms'}}},
+    easing:{out:{$type:'cubicBezier',$value:[.2,.7,.2,1]}}
+  };
+  json.size.display.$value={value:84,unit:'px'};
+  document.getElementById('json-out').textContent=JSON.stringify(json,null,2);
+
+  /* Copy buttons */
+  document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
+    var t=document.getElementById(b.dataset.copy).textContent;
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400)}).catch(function(){b.textContent='Select and copy'});
+  })});
+
+  /* Brand swap demo */
+  var brands=[['','Ember','Default'],['moss','Moss','Agriculture'],['tide','Tide','Water and health']];
+  document.getElementById('brand-row').innerHTML=brands.map(function(b){
+    return '<div class="s-card"'+(b[0]?' data-brand="'+b[0]+'"':'')+'><div class="s-code"><span class="t-meta">'+b[1]+'</span><span class="t-meta">'+b[2]+'</span></div>'+
+      '<p class="t-figure">68<small>%</small></p><p class="t-2 t-small" style="margin:var(--space-2) 0 0">Of the season planted.</p>'+
+      '<div class="s-meter" style="--v:68%" role="img" aria-label="68 percent planted"><i></i><b></b></div>'+
+      '<div class="row" style="margin-top:var(--space-6)"><button class="s-btn s-btn--signal">Plan next step</button><span class="s-chip s-chip--signal"><span class="s-dot"></span>Live</span></div></div>';
+  }).join('');
+})();
+</script>
+</body>
+</html>
