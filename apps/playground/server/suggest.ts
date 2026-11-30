@@ -9,7 +9,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { checkContext, checkRules, checkSpec, describe, walk, type Catalog, type Context, type Rule, type Spec } from "@bricklaw/core";
-import { PATCH_SCHEMA, type LayoutPatch } from "../src/patch";
+import { PATCH_SCHEMA, type LayoutPatch } from "../src/patch.js";
 
 export const LIMITS = { bodyBytes: 96_000, intentChars: 500, failing: 20, timeoutMs: 15_000 } as const;
 

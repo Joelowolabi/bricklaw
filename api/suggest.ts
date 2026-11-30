@@ -3,7 +3,7 @@
    project's environment, so the demo can never spend the owner's money. Visitors who
    add their own Anthropic key get live suggestions; everyone else gets a clear
    "use your own key" message and the prepared examples. */
-import { handleSuggest, MemoryCapStore } from "../apps/playground/server/suggest";
+import { handleSuggest, MemoryCapStore } from "../apps/playground/server/suggest.js";
 
 const store = new MemoryCapStore();
 

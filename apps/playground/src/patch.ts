@@ -4,7 +4,7 @@
    element or variant is ignored and reported; validity is still decided by
    core's validate(), never here. */
 import type { Catalog, Spec } from "@bricklaw/core";
-import { parentOf } from "./edit";
+import { parentOf } from "./edit.js";
 
 export interface LayoutPatch {
   summary: string;
