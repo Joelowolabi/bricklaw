@@ -17,7 +17,7 @@ AI tools can now build screens from a component library. Tools like json-render 
 - spacing from the scale only
 - a price on every product card
 - nothing heavy on a slow connection
-- header on top, checkout at the bottom
+- header on top, nav at the bottom, nothing overlapping, everything on the 8 px grid
 
 Bricklaw is that missing layer. Rules are plain data, so designers can read them. A layout is applied only if every rule passes.
 
@@ -25,8 +25,8 @@ Bricklaw is that missing layer. Rules are plain data, so designers can read them
 
 | Part | What it does |
 |---|---|
-| **Playground** (`apps/playground`) | A sample restaurant screen you can change: switch audience and network, turn rules off or edit them, ask for a suggestion, move and resize elements by mouse, keyboard or **hand gestures through your webcam** (Experimental), or **say what you want**: hold V and speak ("bigger", "move the checkout up", "tighter spacing"). Known commands apply instantly; anything else goes to the AI. Every change is checked, and failures spring back with a reason |
-| **Core package** (`packages/core`) | `@bricklaw/core`: five rule types, the validator, a deterministic resolver and a CLI. Zero dependencies. Runs in the browser, in Node and in CI |
+| **Playground** (`apps/playground`) | A sample finance app home screen on a **free canvas**: drag any card anywhere, even off the phone, and resize it from its corner. Switch audience and network, turn rules off or edit them, ask for a suggestion, move and resize by mouse, keyboard or **hand gestures through your webcam** (Experimental), or **say what you want**: hold V and speak ("bigger", "move the chart up", "tighter spacing"). Known commands apply instantly; anything else goes to the AI. Every change is checked, and failures spring back with a reason |
+| **Core package** (`packages/core`) | `@bricklaw/core`: six rule types, the validator, a deterministic resolver and a CLI. Zero dependencies. Runs in the browser, in Node and in CI |
 | **Quickstart** (`docs/quickstart.md`) | From a playground export to the same verdicts on your own machine, and in your build |
 
 ## Run it

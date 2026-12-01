@@ -1,15 +1,43 @@
-/* Renders a layout spec as the sample delivery app. The look comes from
-   design-system/catalog.css and is deliberately unlike the tool. Every
-   element carries data-id so verdicts can point at it. */
+/* Renders a layout spec as the sample finance app ("Pocket"). The look comes
+   from sample-finance.css and is deliberately unlike the tool. The root is the
+   phone screen; every element with a box (x, y, w, h) is placed absolutely, so
+   it can sit anywhere on the canvas, including outside the screen. Every
+   element carries data-id so verdicts and the canvas can point at it. */
 import { walk, type Spec, type Element } from "@bricklaw/core";
 
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const naira = (n: unknown) => typeof n === "number" ? `₦${n.toLocaleString("en-NG")}` : "";
-const px = (n: unknown) => (typeof n === "number" ? `${n}px` : undefined);
+const num = (v: unknown, d = 0) => (typeof v === "number" && Number.isFinite(v) ? v : d);
+const money = (n: unknown, currency: unknown = "USD") => {
+  if (typeof n !== "number") return "—";
+  const [whole, cents] = n.toFixed(2).split(".");
+  const sym = currency === "USD" ? "$" : currency === "EUR" ? "€" : currency === "GBP" ? "£" : currency === "NGN" ? "₦" : currency ? `${esc(currency)} ` : "";
+  return `${sym}${Number(whole).toLocaleString("en-US")}<span class="fd-cents">.${cents}</span>`;
+};
+
+const ICON: Record<string, string> = {
+  bell: '<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z M10 20a2 2 0 0 0 4 0"/>',
+  home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+  card: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',
+  swap: '<path d="M7 7h12l-3-3 M17 17H5l3 3"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  leaf: '<path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14z M5 19l7-7"/>',
+  cart: '<path d="M4 5h2l2 10h10l2-7H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+  bolt: '<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',
+  coffee: '<path d="M5 9h11v5a5 5 0 0 1-10 0z M16 10h2a2 2 0 0 1 0 4h-2 M8 3v3 M12 3v3"/>',
+  arrowIn: '<path d="M12 5v14 M6 13l6 6 6-6"/>',
+};
+const icon = (k: string) => `<svg class="fd-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k] ?? ""}</svg>`;
 
 export function renderLayout(spec: Spec): string {
-  if (walk(spec).problems.length) return `<div class="dc"><div class="dc-box">This layout is malformed and cannot be shown.</div></div>`;
+  if (walk(spec).problems.length) return `<div class="fd fd--broken"><p>This layout is malformed and cannot be shown.</p></div>`;
   return node(spec, spec.root);
+}
+
+/** Position and size from the element's box, when it has one. */
+function boxStyle(p: Record<string, unknown>): string {
+  const has = ["x", "y", "w", "h"].every(k => typeof p[k] === "number");
+  const r = typeof p.radius === "number" ? `border-radius:${p.radius}px;` : "";
+  return has ? `left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;${r}` : r;
 }
 
 function node(spec: Spec, id: string): string {
@@ -17,33 +45,63 @@ function node(spec: Spec, id: string): string {
   const kids = (el.children ?? []).map(c => node(spec, c)).join("");
   const p = el.props ?? {};
   const v = p.variant;
-  const wrap = (cls: string, inner: string, style = "") => `<div class="${cls} bl-el" data-id="${esc(id)}"${style ? ` style="${style}"` : ""}>${inner}</div>`;
+  const block = (cls: string, inner: string, extra = "") =>
+    `<div class="fd-block ${cls} bl-el" data-id="${esc(id)}" style="${boxStyle(p)}${extra}">${inner}</div>`;
+
   switch (el.type) {
-    case "Screen": return `<div class="dc bl-el" data-id="${esc(id)}" style="gap:${px(p.gap) ?? "16px"}">${kids}</div>`;
-    case "Header": return wrap("dc-head", v === "simple"
-      ? `<h4>${esc(p.title)}</h4><span class="dc-2">25–35 min</span>`
-      : `<h4>${esc(p.title)}</h4><div class="dc-head__meta"><span>4.7 rating</span><span>25–35 min</span><span>₦500 delivery</span></div>`);
-    case "Promo": return v === "light"
-      ? wrap("dc-box dc-promo dc-promo--light", `<b>${esc(p.title)}</b> <span class="dc-2">above ₦5,000</span>`)
-      : wrap("dc-box dc-promo", `<div class="dc-photo">64 KB</div><div><b>${esc(p.title)}</b><br><span class="dc-2">On orders above ₦5,000</span></div>`);
-    case "DishList": return wrap("dc-dishes", kids, `gap:${px(p.gap) ?? "16px"}`);
-    case "DishCard": {
-      const radius = px(p.radius) ? `border-radius:${px(p.radius)}` : "";
-      return v === "light"
-        ? wrap("dc-box dc-dish dc-dish--light", `<div><b>${esc(p.title)}</b><br><span class="dc-2">${naira(p.price) || "No price"}</span></div>${kids}`, radius)
-        : wrap("dc-box dc-dish", `<div class="dc-photo">photo · 180 KB</div><b>${esc(p.title)}</b><div class="dc-dish__foot"><b>${naira(p.price) || "No price"}</b>${kids}</div>`, radius);
+    case "Screen":
+      return `<div class="fd bl-el" data-id="${esc(id)}" style="width:${num(p.w, 360)}px;height:${num(p.h, 760)}px"><div class="fd-status" aria-hidden="true"><span>9:41</span><span class="fd-status__dots"><i></i><i></i><i></i></span></div>${kids}</div>`;
+
+    case "Header":
+      return block("fd-head", v === "simple"
+        ? `<b class="fd-head__hi">Hi, ${esc(String(p.title ?? "").replace(/^.*,\s*/, ""))}</b>`
+        : `<span class="fd-avatar">${esc(String(p.title ?? "A").replace(/^.*,\s*/, "").slice(0, 1))}</span><span class="fd-head__text"><small>${esc(String(p.title ?? "").split(",")[0])},</small><b>${esc(String(p.title ?? "").replace(/^.*,\s*/, ""))}</b></span><span class="fd-iconbtn">${icon("bell")}<i class="fd-dot"></i></span>`);
+
+    case "BalanceCard":
+      return block("fd-balance", v === "simple"
+        ? `<small>Total balance</small><strong>${money(p.amount, p.currency)}</strong>`
+        : `<div class="fd-row"><small>Total balance</small><span class="fd-pill">+$320.40 this week</span></div><strong>${money(p.amount, p.currency)}</strong><div class="fd-row fd-balance__foot"><span>3 accounts</span><span>Visa •• 4411</span></div>`);
+
+    case "QuickActions":
+      return block("fd-actions", kids, typeof p.gap === "number" ? `gap:${p.gap}px;` : "");
+
+    case "Button":
+      return `<span class="fd-btn${v === "primary" ? "" : " fd-btn--soft"} bl-el" data-id="${esc(id)}" style="height:${num(p.size, 40)}px">${v === "primary" ? icon("swap") : icon("arrowIn")}${esc(p.label)}</span>`;
+
+    case "SpendingChart": {
+      if (v === "summary") return block("fd-card fd-spend fd-spend--summary",
+        `<div class="fd-row"><small>Spending this month</small><small>Budget $3,000</small></div><strong>${money(p.total)}</strong><div class="fd-meter"><i style="width:78%"></i></div><small class="fd-muted">78% of budget · 9 days left</small>`);
+      const bars = [42, 64, 38, 80, 56, 92, 30];
+      const days = ["M", "T", "W", "T", "F", "S", "S"];
+      return block("fd-card fd-spend",
+        `<div class="fd-row"><small>Spending this month</small><span class="fd-chip">Week</span></div><strong>${money(p.total)}</strong>
+         <div class="fd-bars">${bars.map((b, i) => `<span class="fd-bar${i === 5 ? " is-now" : ""}"><i style="height:${b}%"></i><em>${days[i]}</em></span>`).join("")}</div>`);
     }
-    case "Button": return `<span class="dc-btn${v === "primary" ? "" : " dc-btn--ghost"} bl-el" data-id="${esc(id)}" style="height:${px(p.size) ?? "32px"}">${esc(p.label)}</span>`;
-    case "OrderSummary": return v === "simple"
-      ? wrap("dc-box dc-sum", `<div class="dc-row"><b>Total, 2 items</b><b>${naira(p.total)}</b></div>`)
-      : wrap("dc-box dc-sum", `<div class="dc-row"><span>Jollof rice, large × 1</span><span>₦3,200</span></div><div class="dc-row"><span>Suya wrap × 1</span><span>₦2,700</span></div><div class="dc-row dc-2"><span>Delivery</span><span>₦500</span></div><hr><div class="dc-row"><b>Total</b><b>${naira(p.total)}</b></div>`, `gap:${px(p.gap) ?? "6px"}`);
-    case "CheckoutBar": return v === "simple"
-      ? wrap("dc-box dc-pay", kids)
-      : wrap("dc-box dc-pay", `<div class="dc-row"><span class="dc-2">Pay with card ending 4411</span><b>₦6,400</b></div>${kids}`);
-    default: return unknown(id, el, kids);
+
+    case "Insight":
+      return block(`fd-card fd-insight${v === "light" ? " fd-insight--light" : ""}`,
+        `${v === "light" ? "" : `<span class="fd-insight__art">${icon("leaf")}</span>`}<span><b>${esc(p.title)}</b><small class="fd-muted">Compared with last month</small></span>`);
+
+    case "Transactions": {
+      const rows = [
+        { i: "cart", n: "Fresh Market", c: "Groceries", a: "-$84.20" },
+        { i: "coffee", n: "Bean & Co.", c: "Coffee", a: "-$5.40" },
+        { i: "bolt", n: "City Power", c: "Bills", a: "-$62.00" },
+      ];
+      const shown = v === "simple" ? rows.slice(0, 2) : rows;
+      return block("fd-card fd-tx",
+        `<div class="fd-row"><b>Recent activity</b><small class="fd-link">See all</small></div>${shown.map(r =>
+          `<div class="fd-tx__row">${v === "simple" ? "" : `<span class="fd-tx__ic">${icon(r.i)}</span>`}<span class="fd-tx__name">${r.n}${v === "simple" ? "" : `<small class="fd-muted">${r.c}</small>`}</span><b>${r.a}</b></div>`).join("")}`);
+    }
+
+    case "NavBar":
+      return block("fd-nav", [["home", "Home"], ["card", "Cards"], ["swap", "Payments"], ["user", "Profile"]]
+        .map(([k, l], i) => `<span class="fd-nav__item${i === 0 ? " is-on" : ""}">${icon(k!)}<small>${l}</small></span>`).join(""));
+
+    default: return unknown(id, el, kids, p);
   }
 }
 
-function unknown(id: string, el: Element, kids: string) {
-  return `<div class="dc-box bl-el" data-id="${esc(id)}"><span class="dc-2">Unknown component “${esc(el.type)}”</span>${kids}</div>`;
+function unknown(id: string, el: Element, kids: string, p: Record<string, unknown>) {
+  return `<div class="fd-block fd-card bl-el" data-id="${esc(id)}" style="${boxStyle(p)}"><small class="fd-muted">Unknown component “${esc(el.type)}”</small>${kids}</div>`;
 }

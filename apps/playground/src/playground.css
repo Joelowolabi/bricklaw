@@ -65,9 +65,17 @@ button.bl-ref{font:var(--text-value-sm)}
 #board:focus-visible{outline:2px solid var(--color-focus);outline-offset:8px}
 #board [data-id]{cursor:default}
 #board .bl-sel ~ *, #board [data-id]:has(> .bl-sel){cursor:grab}
-.pg-dragging{cursor:grabbing!important;box-shadow:var(--shadow-float);position:relative}
+.pg-dragging{cursor:grabbing!important;box-shadow:var(--shadow-float)}
+.pg-dragging:not(.fd-block){position:relative}
 .pg-resize{cursor:ns-resize;pointer-events:auto!important;background:var(--color-accent)!important}
+.pg-resize--box{cursor:nwse-resize}
 #board .bl-sel{pointer-events:none}
+/* Free canvas: the phone is the root; cards may sit anywhere around it. */
+#board.bl-artboard{background:transparent;outline:0;border-radius:36px;margin:var(--space-6) var(--space-24) var(--space-12)}
+#board.bl-artboard[data-state=proposed] .fd{outline:2px dashed var(--color-ai);outline-offset:14px}
+#board.bl-artboard[data-state=rejected] .fd{outline:2px dashed var(--color-fail);outline-offset:14px}
+#board .fd-block.pg-bad{outline:2px dashed var(--color-fail);outline-offset:3px}
+#board .fd-block:hover:not(:has(> .bl-sel)){outline:1.5px solid var(--color-select-edge);outline-offset:2px}
 .pg-hint{gap:var(--space-4);padding:0 var(--space-4);font:var(--text-small);color:var(--color-text-muted);max-width:calc(100% - var(--space-8))}
 .pg-hint b{font-weight:500;color:var(--color-text)}
 .pg-hint span{display:inline-flex;align-items:center;gap:var(--space-1);white-space:nowrap}
@@ -79,6 +87,9 @@ button.bl-ref{font:var(--text-value-sm)}
 .pg-suggest{display:grid;gap:var(--space-3)}
 .pg-suggest .bl-prompt .bl-input{min-width:0;flex:1}
 .pg-examples{display:flex;flex-wrap:wrap;gap:var(--space-1)}
+.pg-keyhint{display:block}
+.pg-keyhint .bl-btn{display:flex;margin-top:var(--space-2)}
+.pg-keyhint .bl-icon,.pg-help .bl-icon{width:14px;height:14px;vertical-align:-2px}
 .pg-keyform{display:grid;gap:var(--space-2);padding:var(--space-3);border-radius:var(--radius-in);background:var(--color-surface-raised)}
 .pg-ai{margin-left:var(--space-1)}
 #suggest-status:empty{display:none}

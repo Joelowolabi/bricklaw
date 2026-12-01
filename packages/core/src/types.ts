@@ -52,7 +52,7 @@ export interface Context {
   networkSource?: "detected" | "manual";
 }
 
-/* ---------- Rules: five declarative types ---------- */
+/* ---------- Rules: six declarative types ---------- */
 
 /** Selects elements by type and, optionally, by exact prop values. */
 export interface Match {
@@ -112,7 +112,22 @@ export interface OrderingRule extends RuleBase {
   relation?: "before" | "inside";
 }
 
-export type Rule = CountLimitRule | RequiredPartRule | AllowedValuesRule | ContextConditionRule | OrderingRule;
+/** Free layouts: an element's box is its numeric props x, y, w and h, measured from the
+    root's top-left corner (the root's own w and h are the screen size). Elements
+    without a full box are skipped.
+    - grid: x, y, w and h are all multiples of `step` (default 8).
+    - inside: the box lies fully within the root's w and h.
+    - no-overlap: no two matching boxes overlap (touching edges is fine).
+    - above: every matching box ends at or above the top of every `other` box. */
+export interface PlacementRule extends RuleBase {
+  type: "placement";
+  match: Match;
+  check: "grid" | "inside" | "no-overlap" | "above";
+  step?: number;
+  other?: Match;
+}
+
+export type Rule = CountLimitRule | RequiredPartRule | AllowedValuesRule | ContextConditionRule | OrderingRule | PlacementRule;
 export type RuleType = Rule["type"];
 
 /* ---------- Project file ---------- */

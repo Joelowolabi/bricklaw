@@ -1,7 +1,7 @@
 import { describe, isAncestor, list, matches, walk, type Tree } from "./tree.js";
 import { hashSpec } from "./hash.js";
 import type {
-  AllowedValuesRule, Catalog, Match, Context, ContextConditionRule, CountLimitRule, OrderingRule,
+  AllowedValuesRule, Catalog, Match, Context, ContextConditionRule, CountLimitRule, OrderingRule, PlacementRule,
   Report, RequiredPartRule, Rule, Spec, Verdict,
 } from "./types.js";
 
@@ -51,6 +51,7 @@ function check(rule: Rule, spec: Spec, tree: Tree, opts: ValidateOptions): Outco
     case "allowed-values": return allowedValues(rule, spec, tree, opts);
     case "context-condition": return contextCondition(rule, spec, tree, opts);
     case "ordering": return ordering(rule, spec, tree, opts);
+    case "placement": return placement(rule, spec, tree, opts);
   }
 }
 
@@ -135,4 +136,62 @@ function ordering(r: OrderingRule, spec: Spec, tree: Tree, { catalog }: Validate
   const early = b.filter(id => pos(id) < pos(lastA) && !isAncestor(tree, id, lastA));
   if (early.length) return fail(`${nB[0]!.toUpperCase()}${nB.slice(1)} ${ref(early)} comes before ${nA} #${lastA}.`, [...early, lastA]);
   return pass(`${nA[0]!.toUpperCase()}${nA.slice(1)} comes before ${nB}.`, [...a, ...b]);
+}
+
+/* ---------- placement: boxes on a free canvas ---------- */
+
+export interface Box { x: number; y: number; w: number; h: number }
+
+/** The element's box, when it has numeric x, y, w and h props. */
+export function boxOf(spec: Spec, id: string): Box | null {
+  const p = spec.elements[id]?.props ?? {};
+  const [x, y, w, h] = [p.x, p.y, p.w, p.h];
+  return [x, y, w, h].every(v => typeof v === "number" && Number.isFinite(v)) ? { x: x as number, y: y as number, w: w as number, h: h as number } : null;
+}
+
+const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+function placement(r: PlacementRule, spec: Spec, tree: Tree, { catalog }: ValidateOptions): Outcome {
+  const ids = select(spec, tree, r.match).filter(id => id !== spec.root && boxOf(spec, id));
+  const noun = describe(r.match, catalog, true);
+  const cap = (t: string) => t[0]!.toUpperCase() + t.slice(1);
+  if (!ids.length) return pass(`No ${noun} with a position.`);
+  switch (r.check) {
+    case "grid": {
+      const step = r.step ?? 8;
+      const off = ids.filter(id => { const b = boxOf(spec, id)!; return [b.x, b.y, b.w, b.h].some(v => v % step !== 0); });
+      if (off.length) {
+        const b = boxOf(spec, off[0]!)!;
+        const bad = (["x", "y", "w", "h"] as const).filter(k => b[k] % step !== 0).map(k => `${k} ${b[k]}`).join(", ");
+        return fail(`${off.length === 1 ? `#${off[0]} is` : `${off.length} elements (${ref(off)}) are`} off the ${step} px grid (${bad}${off.length > 1 ? " on the first" : ""}).`, off);
+      }
+      return pass(`All ${ids.length} elements sit on the ${step} px grid.`, ids);
+    }
+    case "inside": {
+      const root = boxOf(spec, spec.root) ?? (() => { const p = spec.elements[spec.root]!.props ?? {}; return typeof p.w === "number" && typeof p.h === "number" ? { x: 0, y: 0, w: p.w, h: p.h } : null; })();
+      if (!root) return pass("The screen has no size, so nothing to check.");
+      const out = ids.filter(id => { const b = boxOf(spec, id)!; return b.x < 0 || b.y < 0 || b.x + b.w > root.w || b.y + b.h > root.h; });
+      if (out.length) return fail(`${out.length === 1 ? `#${out[0]} is` : `${out.length} elements (${ref(out)}) are`} partly or fully off the ${root.w} × ${root.h} screen.`, out);
+      return pass(`All ${ids.length} elements are on the screen.`, ids);
+    }
+    case "no-overlap": {
+      for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+        const a = ids[i]!, b = ids[j]!;
+        if (isAncestor(tree, a, b) || isAncestor(tree, b, a)) continue;
+        if (overlaps(boxOf(spec, a)!, boxOf(spec, b)!)) return fail(`#${a} and #${b} overlap.`, [a, b]);
+      }
+      return pass(`None of the ${ids.length} elements overlap.`, ids);
+    }
+    case "above": {
+      const others = r.other ? select(spec, tree, r.other).filter(id => id !== spec.root && boxOf(spec, id) && !ids.includes(id)) : [];
+      const nA = describe(r.match, catalog), nB = r.other ? describe(r.other, catalog) : "anything";
+      if (!others.length) return pass(`Nothing to compare: needs both a ${nA} and a ${nB}.`);
+      for (const a of ids) {
+        const bottom = boxOf(spec, a)!.y + boxOf(spec, a)!.h;
+        const below = others.filter(o => boxOf(spec, o)!.y < bottom);
+        if (below.length) return fail(`${cap(nB)} #${below[0]} starts above the bottom of ${nA} #${a}.`, [a, ...below]);
+      }
+      return pass(`${cap(nA)} sits above ${nB}.`, [...ids, ...others]);
+    }
+  }
 }

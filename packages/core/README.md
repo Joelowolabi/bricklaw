@@ -4,7 +4,7 @@ Check a generated layout against your design rules before it is shown.
 Zero dependencies. Works in Node, the browser and CI. *(Bricklaw is a working name.)*
 
 The layout format is json-render's flat spec: `{ root, elements: { [id]: { type, props, children } } }`.
-Rules are plain data in five types. Nothing in a project file is ever executed.
+Rules are plain data in six types. Nothing in a project file is ever executed.
 
 ## Command line
 
@@ -55,6 +55,7 @@ const result = apply(current, next.spec, next.report, "resolve");          // th
 | `allowed-values` | A prop comes from a set or a range | Gaps come from 4, 8, 12, 16, 24, 32 |
 | `context-condition` | When audience or network matches, forbid or require elements | No media cards on a slow network |
 | `ordering` | One kind comes before, or sits inside, another | Order summary before checkout |
+| `placement` | Free layouts: boxes (x, y, w, h) sit on a grid, stay on the screen, never overlap, or sit above other boxes | Header above everything; no overlapping cards |
 
 See `fixtures/mama-titi.json` for a complete project.
 

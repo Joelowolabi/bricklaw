@@ -7,7 +7,7 @@ import { parseProject } from "@bricklaw/core";
 import { Session } from "../src/session";
 import { reorder } from "../src/edit";
 
-const sample = () => parseProject(readFileSync(fileURLToPath(new URL("../public/samples/mama-titi.json", import.meta.url)), "utf8"), "mama-titi.json");
+const sample = () => parseProject(readFileSync(fileURLToPath(new URL("./fixtures/mama-titi.json", import.meta.url)), "utf8"), "mama-titi.json");
 const tracked = () => { const ev: { name: string; props?: Record<string, unknown> }[] = []; return { ev, track: (name: string, props?: Record<string, unknown>) => ev.push({ name, props }) }; };
 
 describe("EV-10 gesture_committed", () => {

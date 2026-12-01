@@ -5,8 +5,8 @@ import { LIMITS, describe, type Project, type Rule, type Issue } from "@bricklaw
 
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const icon = (n: string) => `<svg class="bl-icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-export const ruleIcon: Record<Rule["type"], string> = { "count-limit": "count", "required-part": "part", "allowed-values": "values", "context-condition": "net", ordering: "order" };
-const TYPE_NAME: Record<Rule["type"], string> = { "count-limit": "Count limit", "required-part": "Required part", "allowed-values": "Allowed values", "context-condition": "Context condition", ordering: "Ordering" };
+export const ruleIcon: Record<Rule["type"], string> = { "count-limit": "count", "required-part": "part", "allowed-values": "values", "context-condition": "net", ordering: "order", placement: "move" };
+const TYPE_NAME: Record<Rule["type"], string> = { "count-limit": "Count limit", "required-part": "Required part", "allowed-values": "Allowed values", "context-condition": "Context condition", ordering: "Ordering", placement: "Placement" };
 const SCALE = [0, 2, 4, 8, 12, 16, 24, 32, 48, 64];
 
 /** One-line summary shown under the rule name. */
@@ -18,6 +18,13 @@ export function summarize(r: Rule, p: Project): string {
     case "allowed-values": return r.values ? `${cap(r.prop)}: ${r.values.join(", ")}` : `${cap(r.prop)} ${r.min !== undefined ? `at least ${r.min}` : ""}${r.max !== undefined ? ` at most ${r.max}` : ""}`.trim();
     case "context-condition": return `${r.effect === "forbid" ? "No" : "Must show"} ${what(r.match, r.effect === "forbid")} when ${Object.entries(r.when).map(([k, v]) => `${k} is ${v}`).join(" and ")}`;
     case "ordering": return `${cap(what(r.first))} ${r.relation === "inside" ? "contains" : "before"} ${what(r.then)}`;
+    case "placement":
+      switch (r.check) {
+        case "grid": return `Positions and sizes on a ${r.step ?? 8} px grid`;
+        case "inside": return "Every card stays within the phone screen";
+        case "no-overlap": return "Cards never cover each other";
+        case "above": return `${cap(what(r.match))} sits above ${what(r.other ?? {})}`;
+      }
   }
 }
 
@@ -66,6 +73,10 @@ export function editor(r: Rule, p: Project, issues: Issue[] = []): string {
     case "ordering":
       body = `<ol class="bl-order" data-field="order"><li data-side="first"><span>${esc(cap(describe(r.first, p.catalog)))}</span></li><li data-side="then"><span>${esc(cap(describe(r.then, p.catalog)))}</span></li></ol>
         <button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-swap>${icon("order")}Swap order</button>`;
+      break;
+    case "placement":
+      body = r.check === "grid" ? num("step", "Grid step (px)", r.step ?? 8, 64)
+        : `<div class="bl-ed__row"><span>Checks</span><span>${esc(summarize(r, p))}</span></div>`;
       break;
   }
   return `<div class="bl-ed pg-ed" id="ed-${esc(r.id)}" data-editor="${esc(r.id)}" role="group" aria-label="Edit ${esc(r.name ?? r.id)}">

@@ -103,8 +103,15 @@ export function checkRule(r: unknown, p = "rule"): Issue[] {
       out.push(...checkMatch(r.first, `${p}.first`), ...checkMatch(r.then, `${p}.then`));
       if (r.relation !== undefined && r.relation !== "before" && r.relation !== "inside") bad("relation", 'Use "before" or "inside".');
       break;
+    case "placement":
+      out.push(...checkMatch(r.match, `${p}.match`));
+      if (!["grid", "inside", "no-overlap", "above"].includes(r.check as string)) bad("check", 'Use "grid", "inside", "no-overlap" or "above".');
+      if (r.step !== undefined && !(Number.isInteger(r.step) && (r.step as number) >= 1 && (r.step as number) <= 64)) bad("step", "Enter a whole number from 1 to 64.");
+      if (r.check === "above") { if (r.other === undefined) bad("other", "Set the elements that must sit below."); else out.push(...checkMatch(r.other, `${p}.other`)); }
+      else if (r.other !== undefined) out.push(...checkMatch(r.other, `${p}.other`));
+      break;
     default:
-      bad("type", "Use one of: count-limit, required-part, allowed-values, context-condition, ordering.");
+      bad("type", "Use one of: count-limit, required-part, allowed-values, context-condition, ordering, placement.");
   }
   return out;
 }

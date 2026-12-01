@@ -1,20 +1,20 @@
 /* ==========================================================================
    Voice and typed commands: the instant lane.
-   A short phrase ("bigger", "move up", "tighter spacing", "slow network") is
+   A short phrase ("bigger", "move the chart up", "tighter spacing", "slow network") is
    parsed into a known action and applied locally in milliseconds, through the
    same rule checks as any other edit. Anything not recognised returns null and
    goes to the AI lane instead. No DOM here, so it can be tested directly.
    ========================================================================== */
 import type { Audience, Network } from "@bricklaw/core";
 
-/** An element named in the phrase ("the checkout", "the second dish"). */
+/** An element named in the phrase ("the chart", "the send button"). */
 export interface Target { type: string; nth: number }
 
 export type VoiceAction =
   | { kind: "resize"; dir: 1 | -1; steps: number; target?: Target }
   | { kind: "move"; to: "up" | "down" | "top" | "bottom"; target?: Target }
   | { kind: "spacing"; dir: 1 | -1 }
-  | { kind: "example"; id: "calmer" | "cheapest-first" }
+  | { kind: "example"; id: "calmer" | "chart-first" }
   | { kind: "network"; value: Network }
   | { kind: "audience"; value: Audience }
   | { kind: "select"; type: string; nth: number }
@@ -26,13 +26,15 @@ export type VoiceAction =
 
 /** Words for element types in the sample catalog, longest phrases first. */
 const NOUNS: [RegExp, string][] = [
-  [/\b(place order|checkout( bar| button)?|pay button)\b/, "CheckoutBar"],
-  [/\b(order summary|summary|total)\b/, "OrderSummary"],
-  [/\b(promo( banner)?|banner|offer|free drink)\b/, "Promo"],
-  [/\b(header|title|restaurant name)\b/, "Header"],
-  [/\b(dish list|menu|list)\b/, "DishList"],
-  [/\b(add button|button)\b/, "Button"],
-  [/\b(dish( card)?|card|item|meal)\b/, "DishCard"],
+  [/\b(quick actions|actions( row)?|button row)\b/, "QuickActions"],
+  [/\b(balance( card)?|total balance|wallet|money card)\b/, "BalanceCard"],
+  [/\b(spending( chart)?|chart|graph|budget)\b/, "SpendingChart"],
+  [/\b(transactions?( list)?|activity|recent|history|payments list)\b/, "Transactions"],
+  [/\b(insight( card)?|tip|banner|promo)\b/, "Insight"],
+  [/\b(nav( bar)?|navigation|tab bar|tabs|bottom bar)\b/, "NavBar"],
+  [/\b(header|greeting|title|top bar)\b/, "Header"],
+  [/\b(send( button)?|request( button)?|top up( button)?|button)\b/, "Button"],
+  [/\b(card)\b/, "BalanceCard"],
 ];
 const ORDINALS: Record<string, number> = { first: 0, "1st": 0, one: 0, second: 1, "2nd": 1, two: 1, third: 2, "3rd": 2, three: 2, last: -1 };
 
@@ -74,7 +76,7 @@ export function parseCommand(text: string): VoiceAction | null {
 
   // Prepared examples
   if (has(/\b(calm(er)?|simpler|less busy|less cluttered|first[ -]?timers?)\b/)) return { kind: "example", id: "calmer" };
-  if (has(/\b(cheapest|sort by price|by price)\b/)) return { kind: "example", id: "cheapest-first" };
+  if (has(/\b(chart first|spending first|lead with (the )?(chart|spending))\b/)) return { kind: "example", id: "chart-first" };
 
   // Spacing (all gaps)
   if (has(/\b(tighter|tighten|tight|less space|closer( together)?|more compact|compact|denser|squeeze)\b/)) return { kind: "spacing", dir: -1 };
@@ -92,7 +94,7 @@ export function parseCommand(text: string): VoiceAction | null {
   if (has(/\b(move (it |this |that |the [a-z ]+ )?up|up one|higher|raise( it)?)\b|^up$/)) return { kind: "move", to: "up", target };
   if (has(/\b(move (it |this |that |the [a-z ]+ )?down|down one|lower( it)?)\b|^down$/)) return { kind: "move", to: "down", target };
 
-  // Select by name: "select the checkout", "second dish", "the header"
+  // Select by name: "select the chart", "the send button", "the header"
   const selectVerb = /^(select|pick|choose|go to|grab|take|this is the|the)\b/.test(t);
   if (target && (selectVerb || t.split(" ").length <= 4)) return { kind: "select", ...target };
   return null;

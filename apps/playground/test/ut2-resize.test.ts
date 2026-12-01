@@ -6,7 +6,7 @@ import { parseProject } from "@bricklaw/core";
 import { Session } from "../src/session";
 import { reorder, resizeSteps, stepValue, RESIZE_CAP } from "../src/edit";
 
-const sample = () => parseProject(readFileSync(fileURLToPath(new URL("../public/samples/mama-titi.json", import.meta.url)), "utf8"), "mama-titi.json");
+const sample = () => parseProject(readFileSync(fileURLToPath(new URL("./fixtures/mama-titi.json", import.meta.url)), "utf8"), "mama-titi.json");
 
 describe("resize steps", () => {
   it("a button's size starts at the rule's minimum and stops at the cap", () => {

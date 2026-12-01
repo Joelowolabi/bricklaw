@@ -8,7 +8,7 @@ import { Session } from "../src/session";
 import { reorder, setProp, siblingsOf } from "../src/edit";
 import { nearestAllowed, snapAllowedValues } from "../src/repair";
 
-const sample = () => parseProject(readFileSync(fileURLToPath(new URL("../public/samples/mama-titi.json", import.meta.url)), "utf8"), "mama-titi.json");
+const sample = () => parseProject(readFileSync(fileURLToPath(new URL("./fixtures/mama-titi.json", import.meta.url)), "utf8"), "mama-titi.json");
 const gapIds = (spec: Spec) => Object.entries(spec.elements).filter(([, e]) => typeof e.props?.gap === "number").map(([id]) => id);
 const failing = (s: Session) => s.report.verdicts.filter(v => v.status === "fail").map(v => v.ruleId);
 

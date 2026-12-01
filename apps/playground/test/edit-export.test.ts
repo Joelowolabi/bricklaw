@@ -6,9 +6,10 @@ import { fileURLToPath } from "node:url";
 import { parseProject, validate } from "@bricklaw/core";
 import { run } from "../../../packages/core/src/cli";
 import { Session } from "../src/session";
-import { canMove, indexOf, reorder, resizeProp, setProp, siblingsOf } from "../src/edit";
+import { canMove, column, columnGap, gridStep, indexOf, reorder, resizeProp, respace, setBox, setProp, siblingsOf, snap, swapInColumn } from "../src/edit";
 
-const sample = () => parseProject(readFileSync(fileURLToPath(new URL("../public/samples/mama-titi.json", import.meta.url)), "utf8"));
+const sample = () => parseProject(readFileSync(fileURLToPath(new URL("./fixtures/mama-titi.json", import.meta.url)), "utf8"));
+const finance = () => parseProject(readFileSync(fileURLToPath(new URL("../public/samples/finance.json", import.meta.url)), "utf8"));
 const tracked = () => { const ev: { name: string; props?: Record<string, unknown> }[] = []; return { ev, track: (name: string, props?: Record<string, unknown>) => ev.push({ name, props }) }; };
 
 describe("edit helpers", () => {
@@ -21,13 +22,68 @@ describe("edit helpers", () => {
     expect(JSON.stringify(p.spec)).toBe(before);
   });
   it("knows what can move and what can be resized", () => {
-    const p = sample();
-    expect(canMove(p.spec, "dish-1")).toBe(true);
-    expect(canMove(p.spec, "add-1")).toBe(false);          // the only child of its card
+    const p = sample(), f = finance();
+    expect(canMove(f.spec, "balance")).toBe(true);           // has a box: moves freely
+    expect(canMove(f.spec, "send")).toBe(false);             // sits inside its row
+    expect(canMove(f.spec, "screen")).toBe(false);           // the root never moves
+    expect(canMove(p.spec, "dish-1")).toBe(false);           // a stacked layout has no boxes
     expect(resizeProp(p.spec, "dishes")).toBe("gap");
-    expect(resizeProp(p.spec, "pay")).toBe("size");
+    expect(resizeProp(f.spec, "send")).toBe("size");
     expect(resizeProp(p.spec, "dish-1")).toBeNull();
     expect(setProp(p.spec, "dishes", "gap", 24).elements.dishes!.props!.gap).toBe(24);
+  });
+});
+
+describe("free canvas helpers", () => {
+  it("reads the screen's column top to bottom, leaving out boxes dragged beside the screen", () => {
+    const f = finance();
+    expect(column(f.spec)).toEqual(["head", "balance", "actions", "spending", "insight", "activity", "nav"]);
+    expect(column(setBox(f.spec, "insight", { x: 400 }))).not.toContain("insight");
+  });
+
+  it("swaps neighbours and keeps the gap between them", () => {
+    const f = finance();
+    const up = swapInColumn(f.spec, "spending", -1)!;
+    expect(up.elements.spending!.props).toMatchObject({ y: 232 });
+    expect(up.elements.actions!.props).toMatchObject({ y: 400 });
+    expect(swapInColumn(f.spec, "head", -1)).toBeNull();
+    expect(JSON.stringify(f.spec)).toBe(JSON.stringify(finance().spec));   // never touches the original
+  });
+
+  it("re-spaces the column evenly and leaves a bottom-pinned nav alone", () => {
+    const f = finance();
+    expect(columnGap(f.spec)).toBe(16);
+    const tight = respace(f.spec, 8);
+    expect(columnGap(tight)).toBe(8);
+    expect(tight.elements.head!.props!.y).toBe(16);
+    expect(tight.elements.nav!.props!.y).toBe(704);
+  });
+
+  it("snaps to the grid step of the matching placement rule", () => {
+    const f = finance();
+    expect(gridStep(f.spec, f.rules, "balance")).toBe(8);
+    expect(gridStep(f.spec, f.rules.map(r => (r.type === "placement" && r.check === "grid" ? { ...r, step: 4 } : r)), "balance")).toBe(4);
+    expect(snap(13, 8)).toBe(16);
+    expect(snap(11, 8)).toBe(8);
+  });
+});
+
+describe("free canvas edits through the session", () => {
+  it("a box moved beside the screen is allowed while 'Stays on the screen' is off, and refused once it is on", () => {
+    const s = Session.start(finance());
+    expect(s.proposeEdit(setBox(s.applied.spec, "balance", { x: 400 }), "move", "Moved off screen").applied).toBe(true);
+    s.undo();
+    s.setRuleEnabled("stays-on-screen", true);
+    const res = s.proposeEdit(setBox(s.applied.spec, "balance", { x: 400 }), "move", "Moved off screen");
+    expect(res.applied).toBe(false);
+    expect(res.failing.map(v => v.ruleId)).toEqual(["stays-on-screen"]);
+  });
+
+  it("an overlapping or off-grid move is refused and names the rule", () => {
+    const s = Session.start(finance());
+    expect(s.proposeEdit(setBox(s.applied.spec, "spending", { y: 240 }), "move", "Overlap").failing.map(v => v.ruleId)).toContain("no-overlap");
+    expect(s.proposeEdit(setBox(s.applied.spec, "spending", { x: 18 }), "move", "Off grid").failing.map(v => v.ruleId)).toEqual(["on-the-grid"]);
+    expect(s.applied.spec.elements.spending!.props).toMatchObject({ x: 16, y: 320 });
   });
 });
 

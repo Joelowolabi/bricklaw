@@ -9,8 +9,9 @@ import { Suggester } from "../src/suggest";
 import { EXAMPLES } from "../src/examples";
 import { applyPatch, type LayoutPatch } from "../src/patch";
 
-const sample = () => parseProject(readFileSync(fileURLToPath(new URL("../public/samples/mama-titi.json", import.meta.url)), "utf8"));
-const empty = (summary = "x"): LayoutPatch => ({ summary, containers: [], variants: [], gaps: [], removed: [] });
+const sample = () => parseProject(readFileSync(fileURLToPath(new URL("./fixtures/mama-titi.json", import.meta.url)), "utf8"));
+const empty = (summary = "x"): LayoutPatch => ({ summary, boxes: [], containers: [], variants: [], gaps: [], removed: [] });
+const finance = () => parseProject(readFileSync(fileURLToPath(new URL("../public/samples/finance.json", import.meta.url)), "utf8"));
 const CHEAPEST: LayoutPatch = { ...empty("Cheapest dishes first."), containers: [{ id: "dishes", children: ["dish-3", "dish-2", "dish-1"] }] };
 const OFF_SCALE: LayoutPatch = { ...CHEAPEST, gaps: [{ id: "dishes", gap: 18 }] };
 
@@ -196,12 +197,19 @@ describe("patch merge and prepared examples", () => {
     expect(ignored).toEqual(['#pay is not inside #dishes', '#ghost is not inside #dishes', '#head has no variant "neon"', '#dish-1 cannot take gap 8', '#screen cannot be hidden']);
   });
 
+  it("moves and resizes boxes, and ignores boxes it cannot place", () => {
+    const p = finance();
+    const { spec, ignored } = applyPatch(p.spec, p.catalog, { ...empty(), boxes: [{ id: "insight", x: 16, y: 488, w: 328, h: 80 }, { id: "send", x: 0, y: 0, w: 80, h: 40 }, { id: "screen", x: 0, y: 0, w: 10, h: 10 }, { id: "nav", x: 0, y: 0, w: 4, h: 4 }] });
+    expect(spec.elements.insight!.props).toMatchObject({ x: 16, y: 488, w: 328, h: 80 });
+    expect(ignored).toEqual(["#send has no position to change", "#screen has no position to change", "#nav cannot take that box"]);
+  });
+
   it("each prepared example applies or is rejected exactly as the rules say", () => {
     const results = EXAMPLES.map(x => {
-      const s = Session.start(sample());
+      const s = Session.start(finance());
       const { spec } = applyPatch(s.applied.spec, s.project.catalog, x.build(s.applied.spec));
       return [x.id, s.applySuggestion(spec, "x", "example", false).applied];
     });
-    expect(results).toEqual([["cheapest-first", true], ["calmer", true], ["tighter", true], ["squeeze", false]]);
+    expect(results).toEqual([["chart-first", true], ["calmer", true], ["tighter", true], ["squeeze", false]]);
   });
 });

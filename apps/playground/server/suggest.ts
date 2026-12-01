@@ -41,6 +41,7 @@ export interface SuggestEnv {
 
 const PatchZ = z.object({
   summary: z.string().max(400),
+  boxes: z.array(z.object({ id: z.string(), x: z.number().int(), y: z.number().int(), w: z.number().int(), h: z.number().int() })).default([]),
   containers: z.array(z.object({ id: z.string(), children: z.array(z.string()) })),
   variants: z.array(z.object({ id: z.string(), variant: z.string() })),
   gaps: z.array(z.object({ id: z.string(), gap: z.number().int() })),
@@ -129,7 +130,8 @@ export function systemPrompt(catalog: Catalog, rules: Rule[], ctx: Context, spec
   const tree: string[] = [];
   const line = (id: string, depth: number) => {
     const el = spec.elements[id]!; const pr = el.props ?? {};
-    const facts = [pr.variant !== undefined ? `variant ${pr.variant}` : "", pr.gap !== undefined ? `gap ${pr.gap}` : "", pr.title ? `"${String(pr.title).slice(0, 40)}"` : pr.label ? `"${String(pr.label).slice(0, 40)}"` : ""].filter(Boolean).join(", ");
+    const box = ["x", "y", "w", "h"].every(k => typeof pr[k] === "number") ? `box x ${pr.x} y ${pr.y} w ${pr.w} h ${pr.h}` : id === spec.root && typeof pr.w === "number" ? `screen ${pr.w} × ${pr.h}` : "";
+    const facts = [box, pr.variant !== undefined ? `variant ${pr.variant}` : "", pr.gap !== undefined ? `gap ${pr.gap}` : "", pr.title ? `"${String(pr.title).slice(0, 40)}"` : pr.label ? `"${String(pr.label).slice(0, 40)}"` : ""].filter(Boolean).join(", ");
     tree.push(`${"  ".repeat(depth)}- #${id} ${el.type}${facts ? ` (${facts})` : ""}`);
     for (const c of el.children ?? []) line(c, depth + 1);
   };
@@ -138,6 +140,7 @@ export function systemPrompt(catalog: Catalog, rules: Rule[], ctx: Context, spec
   return `You arrange an existing screen to meet a designer's intent. You never invent content or components.
 
 You return a patch with these parts. Leave a list empty when you do not need it.
+- boxes: a new position and size (x, y, w, h in pixels, measured from the screen's top-left) for an element that already has a box. Elements are placed freely, not stacked, so moving one never moves another: if you move a card, move the others to keep the gaps even and stop overlaps.
 - containers: for a container, its children's ids in the new order. Only reorder children it already has.
 - variants: a variant for an element, using only the variants its component lists.
 - gaps: a spacing value in pixels for an element that already has a gap.
@@ -180,5 +183,12 @@ function ruleText(r: Rule, catalog: Catalog): string {
     case "allowed-values": return r.values ? `${r.prop} of ${d(r.match, true)} is one of ${r.values.join(", ")}` : `${r.prop} of ${d(r.match, true)} is ${r.min !== undefined ? `at least ${r.min}` : ""}${r.max !== undefined ? ` at most ${r.max}` : ""}`;
     case "context-condition": return `when ${Object.entries(r.when).map(([k, v]) => `${k} is ${v}`).join(" and ")}, ${r.effect === "forbid" ? "no" : "at least one"} ${d(r.match, r.effect === "forbid")}`;
     case "ordering": return r.relation === "inside" ? `every ${d(r.then)} sits inside a ${d(r.first)}` : `every ${d(r.first)} comes before every ${d(r.then)}`;
+    case "placement":
+      switch (r.check) {
+        case "grid": return `x, y, w and h of every box are multiples of ${r.step ?? 8}`;
+        case "inside": return "every box lies fully inside the screen";
+        case "no-overlap": return "no two boxes overlap (touching edges is fine)";
+        case "above": return `every ${d(r.match)} ends at or above the top of every ${d(r.other ?? {})}`;
+      }
   }
 }

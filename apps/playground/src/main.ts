@@ -1,6 +1,6 @@
 import "../../../design-system/tokens.css";
 import "../../../design-system/components.css";
-import "../../../design-system/catalog.css";
+import "./sample-finance.css";
 import "./playground.css";
 import "../../../design-system/system.js";
 import { parseProject, type Audience, type Network, type Rule, type Issue } from "@bricklaw/core";
@@ -42,10 +42,10 @@ const foldOpen: { pass: boolean | null; off: boolean | null } = { pass: null, of
 
 async function load() {
   const stage = $("stage");
-  stage.innerHTML = `<div class="bl-stage pg-state"><div class="bl-state"><div data-ill="loading"></div><b>Loading the sample project</b><p>A delivery app menu and 8 rules.</p></div></div>`;
+  stage.innerHTML = `<div class="bl-stage pg-state"><div class="bl-state"><div data-ill="loading"></div><b>Loading the sample project</b><p>A finance app home screen and 11 rules.</p></div></div>`;
   BL.paint(stage);
   setLstate("loading");
-  const name = new URLSearchParams(location.search).get("sample") ?? "mama-titi";
+  const name = new URLSearchParams(location.search).get("sample") ?? "finance";
   try {
     const res = await fetch(`${import.meta.env.BASE_URL}samples/${encodeURIComponent(name)}.json`, { cache: "no-cache" });
     const type = res.headers.get("content-type") ?? "";
@@ -180,6 +180,9 @@ function render() {
   renderSuggest();
 }
 
+/** True when the latest error message already offers the key button, so the hint is not shown twice. */
+const keyAsked = (o: typeof lastOutcome) => o?.kind === "error" && (o.detail === "own_key_rejected" || o.code === "cap_reached" || o.detail === "own_key_required");
+
 function renderSuggest() {
   const host = $("suggest-status");
   const go = $<HTMLButtonElement>("suggest-go");
@@ -206,7 +209,10 @@ function renderSuggest() {
       <span class="bl-field__help">Kept in this tab only. Sent with your suggestion requests and never stored or logged.</span>
       <div class="pg-note__actions"><button class="bl-btn bl-btn--primary bl-btn--sm" type="submit">Use this key</button><button class="bl-btn bl-btn--quiet bl-btn--sm" type="button" data-act="own-key-cancel">Cancel</button></div></form>`;
   } else if (suggester?.usingOwnKey) {
-    html += `<p class="pg-help">Using your own key for this tab. <button class="bl-btn bl-btn--quiet bl-btn--sm" type="button" data-act="own-key-clear">Forget key</button></p>`;
+    html += `<p class="pg-help">${icon("key")} Live AI is on, using your key for this tab. <button class="bl-btn bl-btn--quiet bl-btn--sm" type="button" data-act="own-key-clear">Forget key</button></p>`;
+  } else if (!keyAsked(o)) {
+    // Always visible, so nobody has to fail a request to find out how live AI works here.
+    html += `<p class="pg-help pg-keyhint">${icon("key")} Live AI needs your own Anthropic key (kept in this tab only). The four examples above work without one. <button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-act="own-key">Add my key</button></p>`;
   }
   host.innerHTML = html;
 }

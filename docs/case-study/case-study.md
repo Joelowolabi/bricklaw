@@ -19,7 +19,7 @@ Those are design rules. They usually live in a designer's head or a Figma file, 
 
 ## The idea: rules as plain data, and one gate every layout must pass
 
-A rule is a small piece of data a designer can read, not code. There are five types: count limits, required parts, allowed values, context conditions and ordering. Every layout gets one verdict per rule, naming the element and the reason. It's applied only if every rule passes.
+A rule is a small piece of data a designer can read, not code. There are six types: count limits, required parts, allowed values, context conditions, ordering, and placement for free canvases (on the grid, no overlaps, what sits above what). Every layout gets one verdict per rule, naming the element and the reason. It's applied only if every rule passes.
 
 ```json
 { "name": "Spacing scale only", "type": "allowed-values",

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { parseProject } from "@bricklaw/core";
 import { Session, STORE_KEY, UNDO_LIMIT, type StorageLike } from "../src/session";
 
-const sampleText = readFileSync(fileURLToPath(new URL("../public/samples/mama-titi.json", import.meta.url)), "utf8");
+const sampleText = readFileSync(fileURLToPath(new URL("./fixtures/mama-titi.json", import.meta.url)), "utf8");
 const sample = () => parseProject(sampleText, "mama-titi.json");
 
 class MemoryStorage implements StorageLike {

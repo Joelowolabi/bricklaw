@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { parseProject } from "@bricklaw/core";
 import { POST } from "../../../api/suggest";
 
-const sample = () => parseProject(readFileSync(fileURLToPath(new URL("../public/samples/mama-titi.json", import.meta.url)), "utf8"), "mama-titi.json");
+const sample = () => parseProject(readFileSync(fileURLToPath(new URL("./fixtures/mama-titi.json", import.meta.url)), "utf8"), "mama-titi.json");
 const body = () => { const p = sample(); return JSON.stringify({ requestId: "r1", intent: "Put the cheapest dishes first", project: { catalog: p.catalog, rules: p.rules, context: p.context, spec: p.spec } }); };
 const req = () => new Request("http://x/api/suggest", { method: "POST", headers: { "content-type": "application/json" }, body: body() });
 

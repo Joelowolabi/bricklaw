@@ -14,11 +14,11 @@ export interface GestureSurface {
   toScreen(p: Pt): Pt;
   /** What is under a screen point. */
   hit(x: number, y: number): { id: string; handle: boolean } | null;
-  /** Start dragging; false when the element cannot be dragged. */
-  begin(id: string, handle: boolean, y: number): boolean;
-  move(y: number): void;
-  /** Drop at height y and commit through validation. */
-  end(y: number): void;
+  /** Start dragging at screen point (x, y); false when the element cannot be dragged. */
+  begin(id: string, handle: boolean, x: number, y: number): boolean;
+  move(x: number, y: number): void;
+  /** Drop at (x, y) and commit through validation. */
+  end(x: number, y: number): void;
   /** Abandon the drag; the element returns. Says whether it had moved. */
   cancel(): { kind: "move" | "resize"; moved: boolean } | null;
   /** Open palm held: ask for a suggestion. */
@@ -58,13 +58,13 @@ export class GestureController {
       // Test where the pinch began closing first: closing the fingers moves the pinch point (S-1).
       const back = this.trail.at(t - GRAB_LOOKBACK_MS) ?? cur;
       const h = this.surface.hit(back.x, back.y) ?? this.surface.hit(cur.x, cur.y);
-      if (h && this.surface.begin(h.id, h.handle, cur.y)) this.dragging = h.handle ? "resize" : "move";
+      if (h && this.surface.begin(h.id, h.handle, cur.x, cur.y)) this.dragging = h.handle ? "resize" : "move";
     }
-    if (this.dragging && lm && cur && this.machine.state === "grabbing") this.surface.move(cur.y);
+    if (this.dragging && lm && cur && this.machine.state === "grabbing") this.surface.move(cur.x, cur.y);
     if (ev === "release" && this.dragging) {
       // Land where the hand was before the fingers started opening.
       const at = this.trail.at(t - RELEASE_ROLLBACK_MS) ?? cur;
-      this.surface.end(at ? at.y : 0);
+      this.surface.end(at ? at.x : 0, at ? at.y : 0);
       this.dragging = null;
     }
     if (ev === "cancel" && this.dragging) {

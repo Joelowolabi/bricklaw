@@ -5,9 +5,9 @@
    milliseconds. AI lane: anything else is handed to the suggestion flow, which
    also applies a result only if every rule passes.
    ========================================================================== */
-import { walk, type Spec } from "@bricklaw/core";
+import { boxOf, walk, type Spec } from "@bricklaw/core";
 import type { Session, EditResult } from "../session";
-import { indexOf, reorder, resizeProp, resizeSteps, setProp, siblingsOf, stepValue, type EditKind } from "../edit";
+import { column, columnGap, gridStep, hasBox, indexOf, reorder, resizeProp, resizeSteps, respace, setBox, setProp, siblingsOf, stepValue, swapInColumn, type EditKind } from "../edit";
 import { actionName, parseCommand, type Target, type VoiceAction } from "./commands";
 
 export interface VoiceHost {
@@ -62,13 +62,21 @@ function apply(a: VoiceAction, host: VoiceHost): { ok: boolean; message: string 
     if (id && id !== spec.root && id !== host.selected()) host.select(id);
     return id && id !== spec.root ? id : null;
   };
-  const noTarget = { ok: false, message: "Point at an element, select it, or name it (\"the checkout\")." };
+  const noTarget = { ok: false, message: "Point at an element, select it, or name it (\"the chart\")." };
   const result = (res: EditResult, okMsg: string) =>
     res.applied ? { ok: true, message: okMsg } : { ok: false, message: `Refused: it would break ${res.failing.map(v => v.ruleName).join(", ")}.` };
 
   switch (a.kind) {
     case "resize": {
       const id = targetOf(a.target); if (!id) return noTarget;
+      const box = hasBox(spec, id) ? boxOf(spec, id)! : null;
+      if (box) {
+        // A free box grows taller by two grid steps per "bigger"; widths stay, so the column keeps its edges.
+        const step = gridStep(spec, s.rules, id) * 2 * a.steps * a.dir;
+        const h = Math.max(24, box.h + step);
+        if (h === box.h) return { ok: false, message: `${label(s, spec, id)} is already as small as it gets.` };
+        return result(host.edit(setBox(spec, id, { h }), "resize", `Resized ${label(s, spec, id)} to ${box.w} × ${h}`), `${label(s, spec, id)}: height ${box.h} → ${h} px`);
+      }
       const prop = resizeProp(spec, id);
       if (!prop) return { ok: false, message: `${label(s, spec, id)} has no size to change. Try its button.` };
       const from = Number(spec.elements[id]!.props![prop]);
@@ -78,6 +86,18 @@ function apply(a: VoiceAction, host: VoiceHost): { ok: boolean; message: string 
     }
     case "move": {
       const id = targetOf(a.target); if (!id) return noTarget;
+      if (hasBox(spec, id)) {
+        // On the free canvas, "up" and "down" swap places with the neighbouring card in the screen's column.
+        const col = column(spec), i = col.indexOf(id);
+        if (i < 0) return { ok: false, message: `${label(s, spec, id)} is off the screen. Drag it back first.` };
+        const dir = a.to === "up" || a.to === "top" ? -1 : 1;
+        const times = a.to === "top" ? i : a.to === "bottom" ? col.length - 1 - i : 1;
+        let next: Spec | null = spec, moved = 0;
+        for (let k = 0; k < times && next; k++) { const n = swapInColumn(next, id, dir); if (!n) break; next = n; moved++; }
+        if (!moved || !next) return { ok: false, message: `${label(s, spec, id)} is already at the ${dir < 0 ? "top" : "bottom"}.` };
+        const b = boxOf(next, id)!;
+        return result(host.edit(next, "move", `Moved ${label(s, spec, id)} ${dir < 0 ? "up" : "down"} to ${b.x}, ${b.y}`), `${label(s, spec, id)} moved ${dir < 0 ? "up" : "down"} ${moved === 1 ? "one place" : `${moved} places`}`);
+      }
       const sibs = siblingsOf(spec, id), i = indexOf(spec, id);
       if (sibs.length < 2) return { ok: false, message: `${label(s, spec, id)} has nothing to move past.` };
       const to = a.to === "up" ? i - 1 : a.to === "down" ? i + 1 : a.to === "top" ? 0 : sibs.length - 1;
@@ -86,6 +106,12 @@ function apply(a: VoiceAction, host: VoiceHost): { ok: boolean; message: string 
     }
     case "spacing": {
       let next = spec; const changes: string[] = [];
+      // The column of cards: one grid step closer or further apart, between 8 and 32 px.
+      const gap = columnGap(spec);
+      if (gap !== null) {
+        const to = Math.max(8, Math.min(32, gap + 8 * a.dir));
+        if (to !== gap) { next = respace(next, to); changes.push(`cards ${gap}→${to}`); }
+      }
       for (const [id, el] of Object.entries(spec.elements)) {
         if (typeof el.props?.gap !== "number") continue;
         const to = stepValue(resizeSteps(spec, s.rules, id, "gap"), el.props.gap, a.dir);

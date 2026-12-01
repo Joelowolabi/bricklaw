@@ -45,7 +45,7 @@ export function snapAllowedValues(spec: Spec, rules: Rule[], context: Context, c
   return { spec: next, fixes };
 }
 
-/** "Gap on #screen, #dishes and #total snapped from 10 to 12 px." */
+/** "Gap on #actions snapped from 10 to 12 px." */
 export function describeFixes(fixes: ValueFix[]): string {
   const groups = new Map<string, string[]>();
   for (const f of fixes) { const k = `${f.prop}|${f.from}|${f.to}`; groups.set(k, [...(groups.get(k) ?? []), `#${f.id}`]); }

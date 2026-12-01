@@ -1,12 +1,16 @@
 /* ==========================================================================
-   Canvas editing (PR-06): select, move and resize by pointer and keyboard.
-   Every change is a proposal until commit (pointer release, or Enter).
-   Commit goes through session.proposeEdit(); a rejected edit snaps back
-   with a spring and the frame names the rule that said no.
+   Canvas editing: select, move and resize by pointer, keyboard, hand and voice.
+   The canvas is free: any element with a box (x, y, w, h) can be dragged
+   anywhere, including off the phone screen, and resized from its corner.
+   Positions snap to the grid while dragging. Every change is a proposal until
+   commit (pointer release, or Enter). Commit goes through session.proposeEdit();
+   a rejected edit springs back and the frame names the rule that said no.
+   Elements without a box (the buttons inside the actions row) keep their
+   height control: drag the corner, or Shift with up or down.
    ========================================================================== */
-import type { Spec } from "@bricklaw/core";
+import { boxOf, type Spec } from "@bricklaw/core";
 import type { Session } from "./session";
-import { canMove, indexOf, reorder, resizeProp, resizeSteps, setProp, siblingsOf, stepValue, type EditKind } from "./edit";
+import { MIN_BOX, canMove, gridStep, hasBox, resizeProp, resizeSteps, setBox, setProp, snap, stepValue, type EditKind } from "./edit";
 
 declare const BL: any;
 
@@ -18,7 +22,15 @@ export interface CanvasHost {
   draw: (spec: Spec, state: "applied" | "proposed") => void;
 }
 
-interface Drop { id: string; kind: EditKind; dy: number; at: number }
+interface Drop { id: string; kind: EditKind; dx: number; dy: number; at: number }
+
+type Drag = {
+  id: string; mode: EditKind; boxed: boolean; x0: number; y0: number; started: boolean; slop: number; target: HTMLElement;
+  // free boxes
+  bx: number; by: number; bw: number; bh: number; step: number; nx?: number; ny?: number; nw?: number; nh?: number; lim?: { minX: number; maxX: number; minY: number; maxY: number };
+  // height of a boxless control (buttons)
+  prop: "gap" | "size" | null; v0: number; steps: number[]; value?: number;
+};
 
 export function initCanvas(host: CanvasHost) {
   const { board, hint } = host;
@@ -32,11 +44,12 @@ export function initCanvas(host: CanvasHost) {
   const el = (id: string) => board.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`);
   const order = () => [...board.querySelectorAll<HTMLElement>("[data-id]")].map(e => e.dataset.id!).filter(id => id !== spec().root);
   const name = (id: string) => `${s().project.catalog.components[spec().elements[id]?.type ?? ""]?.label ?? spec().elements[id]?.type ?? "element"} #${id}`;
+  const canResize = (id: string) => hasBox(spec(), id) || !!resizeProp(spec(), id);
 
   board.tabIndex = 0;
   board.setAttribute("role", "application");
   board.setAttribute("aria-roledescription", "layout canvas");
-  board.setAttribute("aria-label", "Layout canvas. Arrow keys select an element. Alt with up or down moves it. Shift with up or down resizes it. Enter applies, Escape cancels.");
+  board.setAttribute("aria-label", "Layout canvas. Up and down arrows select an element. Alt with an arrow moves it one grid step. Shift with an arrow resizes it. Enter applies, Escape cancels.");
 
   /* ---------- after every render: frame, snap-back, hint ---------- */
   function decorate() {
@@ -51,12 +64,12 @@ export function initCanvas(host: CanvasHost) {
         frame.className = `bl-sel${rejected ? " bl-sel--reverting" : ""}${document.body.classList.contains("pg-gesture-on") ? " bl-sel--gesture" : ""}${board.matches(":focus-visible") || board.contains(document.activeElement) ? " bl-sel--kbd" : ""}`;
         frame.setAttribute("aria-hidden", "true");
         const rule = rejected ? s().note!.body.replace(/^It broke ([^:]+):.*$/s, "$1") : "";
-        const prop = resizeProp(spec(), selected);
+        const corner = canResize(selected) ? `<i class="pg-resize${hasBox(spec(), selected) ? " pg-resize--box" : ""}" title="Drag to resize"></i>` : "<i></i>";
         frame.innerHTML = rejected ? `<span class="bl-sel__chip">Reverted · ${esc(rule)}</span>`
-          : `<i></i><i></i><i></i>${prop ? `<i class="pg-resize" title="Drag to change ${prop}"></i>` : "<i></i>"}<span class="bl-sel__chip">${esc(chip())}</span>`;
+          : `<i></i><i></i><i></i>${corner}<span class="bl-sel__chip">${esc(chip())}</span>`;
         target.appendChild(frame);
-        if (rejected && drop && drop.kind === "move" && drop.dy && !reduced()) snapBack(target, drop.dy);
-        if (rejected && drop) setTimeout(() => { if (lastDrop === drop) { lastDrop = null; decorate(); } }, 1600);   // back to a normal frame with handles
+        if (rejected && drop && drop.kind === "move" && (drop.dx || drop.dy) && !reduced()) snapBack(target, drop.dx, drop.dy);
+        if (rejected && drop) setTimeout(() => { if (lastDrop === drop) { lastDrop = null; decorate(); } }, 1600);
       }
     }
     lastDrop = lastDrop && Date.now() - lastDrop.at < 1500 ? lastDrop : null;
@@ -65,14 +78,15 @@ export function initCanvas(host: CanvasHost) {
 
   function chip() {
     if (!selected) return "";
+    const b = boxOf(spec(), selected);
     const v = resizeProp(spec(), selected);
-    const val = v ? ` · ${v} ${spec().elements[selected]!.props![v]}` : "";
+    const val = b ? ` · ${b.w} × ${b.h} at ${b.x}, ${b.y}` : v ? ` · ${v} ${spec().elements[selected]!.props![v]}` : "";
     return `${pending ? "Proposed · " : ""}${name(selected)}${val}`;
   }
 
-  function snapBack(target: HTMLElement, dy: number) {
+  function snapBack(target: HTMLElement, dx: number, dy: number) {
     target.style.transition = "none";
-    target.style.transform = `translateY(${dy}px)`;
+    target.style.transform = `translate(${dx}px, ${dy}px)`;
     target.style.zIndex = "5";
     void target.offsetHeight;
     target.style.transition = "transform var(--dur-snap) var(--ease-spring)";
@@ -85,27 +99,27 @@ export function initCanvas(host: CanvasHost) {
     hint.hidden = false;
     const k = (t: string) => `<span class="bl-kbd">${t}</span>`;
     hint.innerHTML = !selected
-      ? `<span>Click an element to select it, or focus the canvas and press ${k("↓")}</span>`
+      ? `<span>Click an element to select it, then drag it anywhere. Or focus the canvas and press ${k("↓")}</span>`
       : pending
         ? `<b>${esc(pending.label)}</b><span>${k("Enter")} apply</span><span>${k("Esc")} cancel</span>`
-        : `<b>${esc(name(selected))}</b>${canMove(spec(), selected) ? `<span>Drag or ${k("Alt")}${k("↑↓")} move</span>` : ""}${resizeProp(spec(), selected) ? `<span>Corner or ${k("Shift")}${k("↑↓")} resize</span>` : ""}<span>${k("Esc")} deselect</span>`;
+        : `<b>${esc(name(selected))}</b>${canMove(spec(), selected) ? `<span>Drag anywhere or ${k("Alt")}${k("←↑↓→")} nudge</span>` : ""}${canResize(selected) ? `<span>Corner or ${k("Shift")}${k("↑↓")} resize</span>` : ""}<span>${k("Esc")} deselect</span>`;
   }
 
   function select(id: string | null, announce = true) {
     if (pending) cancel();
     selected = id;
     decorate();
-    if (id) el(id)?.scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
+    if (id) el(id)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduced() ? "auto" : "smooth" });
     if (id && announce) {
-      const sib = siblingsOf(spec(), id);
-      BL.say(`${name(id)} selected${sib.length > 1 ? `, position ${sib.indexOf(id) + 1} of ${sib.length}` : ""}.`);
+      const b = boxOf(spec(), id);
+      BL.say(`${name(id)} selected${b ? `, ${b.w} by ${b.h} at ${b.x}, ${b.y}` : ""}.`);
     }
   }
 
   /* ---------- commit and cancel ---------- */
-  function commit(next: Spec, kind: EditKind, label: string, dy = 0, origin: "manual" | "gesture" | "voice" = "manual") {
+  function commit(next: Spec, kind: EditKind, label: string, dx = 0, dy = 0, origin: "manual" | "gesture" | "voice" = "manual") {
     pending = null;
-    lastDrop = { id: selected!, kind, dy, at: Date.now() };
+    lastDrop = { id: selected!, kind, dx, dy, at: Date.now() };
     const res = s().proposeEdit(next, kind, label, origin);
     if (!res.applied) BL.say(`${kind === "move" ? "Move" : "Resize"} reverted. It broke ${res.failing.map(v => v.ruleName).join(", ")}.`);
     else BL.say(`${label}. All rules pass.`);
@@ -127,80 +141,112 @@ export function initCanvas(host: CanvasHost) {
     BL.say(`${label}. Press Enter to apply or Escape to cancel.`);
   }
 
-  /* ---------- drag: shared by pointer and hand (MS-5) ---------- */
-  let drag: null | { id: string; mode: EditKind; y0: number; started: boolean; slop: number; v0: number; prop: "gap" | "size" | null; steps: number[]; mids: number[]; from: number; target: HTMLElement; value?: number; to?: number } = null;
+  /* ---------- drag: shared by pointer and hand ---------- */
+  let drag: Drag | null = null;
 
-  /** Start a drag on `id` at screen height y. Selects the element first, like a click. Returns false when nothing can be dragged. */
-  function beginDrag(id: string, handle: boolean, y: number, slop: number): boolean {
+  /** How far a box may travel: it stays within the visible canvas, so it can never be lost off the edge. */
+  function limits(b: { x: number; y: number; w: number; h: number }) {
+    const area = (board.closest(".bl-canvas") as HTMLElement | null) ?? board.parentElement ?? board;
+    const a = area.getBoundingClientRect(), screen = el(spec().root)?.getBoundingClientRect() ?? board.getBoundingClientRect();
+    const keep = 24;   // always leave a grab-able strip in view
+    return { minX: Math.floor(a.left - screen.left - b.w + keep), maxX: Math.ceil(a.right - screen.left - keep), minY: Math.floor(a.top - screen.top), maxY: Math.ceil(a.bottom - screen.top - keep) };
+  }
+
+  /** Start a drag on `id` at screen point (x, y). Selects the element first, like a click. Returns false when nothing can be dragged. */
+  function beginDrag(id: string, handle: boolean, x: number, y: number, slop: number): boolean {
     if (id === spec().root) { select(null, false); return false; }
     if (id !== selected) select(id);
     if (pending) return false;
     const target = el(id);
     if (!target) return false;
-    const prop = resizeProp(spec(), id);
-    const sibs = siblingsOf(spec(), id).filter(x => x !== id).map(x => el(x)!.getBoundingClientRect()).map(r => r.top + r.height / 2);
-    drag = { id, mode: handle && prop ? "resize" : "move", y0: y, started: false, slop, v0: prop ? Number(spec().elements[id]!.props![prop]) : 0, prop,
-      steps: prop ? resizeSteps(spec(), s().rules, id, prop) : [], mids: sibs, from: indexOf(spec(), id), target };
+    const b = boxOf(spec(), id);
+    const prop = b ? null : resizeProp(spec(), id);
+    if (!b && !(handle && prop)) return false;   // boxless elements only resize
+    drag = {
+      id, mode: handle ? "resize" : "move", boxed: !!b, x0: x, y0: y, started: false, slop, target,
+      bx: b?.x ?? 0, by: b?.y ?? 0, bw: b?.w ?? 0, bh: b?.h ?? 0, step: gridStep(spec(), s().rules, id),
+      prop, v0: prop ? Number(spec().elements[id]!.props![prop]) : 0, steps: prop ? resizeSteps(spec(), s().rules, id, prop) : [],
+    };
+    if (b) drag.lim = limits(b);
     return true;
   }
 
-  function moveDrag(y: number) {
+  function moveDrag(x: number, y: number) {
     if (!drag) return;
-    const dy = y - drag.y0;
-    if (!drag.started && Math.abs(dy) < drag.slop) return;
+    const dx = x - drag.x0, dy = y - drag.y0;
+    if (!drag.started && Math.hypot(dx, dy) < drag.slop) return;
     drag.started = true;
-    if (drag.mode === "move") {
-      if (!canMove(spec(), drag.id)) return;
-      drag.target.style.transform = `translateY(${dy}px)`;
-      drag.target.style.zIndex = "5";
-      drag.target.classList.add("pg-dragging");
-      drag.to = drag.mids.filter(m => m < y).length;
-      setChip(`Move to position ${drag.to + 1} of ${drag.mids.length + 1}`);
-    } else if (drag.prop) {
-      // UT-2: one allowed step per stretch of movement (longer for the hand, which is less precise). Down is bigger.
-      const per = drag.slop > 8 ? 36 : 20;
-      drag.value = stepValue(drag.steps, drag.v0, Math.trunc(dy / per));
-      drag.target.style[drag.prop === "gap" ? "gap" : "height"] = `${drag.value}px`;
-      const top = drag.value === drag.steps.at(-1), bottom = drag.value === drag.steps[0];
-      setChip(`${drag.prop} ${drag.value}px · ${top ? "largest allowed" : bottom ? "smallest allowed" : "down: bigger, up: smaller"}`);
+    const d = drag;
+    if (d.boxed && d.mode === "move") {
+      const lim = d.lim!;
+      d.nx = Math.max(lim.minX, Math.min(lim.maxX, snap(d.bx + dx, d.step)));
+      d.ny = Math.max(lim.minY, Math.min(lim.maxY, snap(d.by + dy, d.step)));
+      d.target.style.transform = `translate(${d.nx - d.bx}px, ${d.ny - d.by}px)`;
+      d.target.style.zIndex = "5";
+      d.target.classList.add("pg-dragging");
+      setChip(`x ${d.nx} · y ${d.ny}`);
+    } else if (d.boxed) {
+      d.nw = Math.max(MIN_BOX, snap(d.bw + dx, d.step));
+      d.nh = Math.max(MIN_BOX, snap(d.bh + dy, d.step));
+      d.target.style.width = `${d.nw}px`;
+      d.target.style.height = `${d.nh}px`;
+      d.target.classList.add("pg-dragging");
+      setChip(`${d.nw} × ${d.nh}`);
+    } else if (d.prop) {
+      // One allowed step per stretch of movement (longer for the hand, which is less precise). Down is bigger.
+      const per = d.slop > 8 ? 36 : 20;
+      d.value = stepValue(d.steps, d.v0, Math.trunc(dy / per));
+      d.target.style[d.prop === "gap" ? "gap" : "height"] = `${d.value}px`;
+      const top = d.value === d.steps.at(-1), bottom = d.value === d.steps[0];
+      setChip(`${d.prop} ${d.value}px · ${top ? "largest allowed" : bottom ? "smallest allowed" : "down: bigger, up: smaller"}`);
     }
+  }
+
+  function clearDragStyle(d: Drag) {
+    d.target.style.transform = ""; d.target.style.zIndex = ""; d.target.classList.remove("pg-dragging");
+    if (d.boxed && d.mode === "resize") { d.target.style.width = ""; d.target.style.height = ""; }
   }
 
   function endDrag(origin: "manual" | "gesture") {
     if (!drag) return;
     const d = drag; drag = null;
     if (!d.started) return;
-    const dy = parseFloat(d.target.style.transform.replace(/[^-\d.]/g, "")) || 0;
-    d.target.style.transform = ""; d.target.style.zIndex = ""; d.target.classList.remove("pg-dragging");
-    if (d.mode === "move") {
-      if (d.to === undefined || d.to === d.from) { lastDrop = { id: d.id, kind: "move", dy, at: Date.now() }; host.draw(s().applied.spec, "applied"); decorate(); if (dy && !reduced()) snapBack(el(d.id)!, dy); return; }
-      commit(reorder(s().applied.spec, d.id, d.to), "move", `Moved ${name(d.id)} to position ${d.to + 1}`, dy, origin);
+    clearDragStyle(d);
+    const base = s().applied.spec;
+    if (d.boxed && d.mode === "move") {
+      const nx = d.nx ?? d.bx, ny = d.ny ?? d.by;
+      if (nx === d.bx && ny === d.by) { host.draw(base, "applied"); decorate(); return; }
+      commit(setBox(base, d.id, { x: nx, y: ny }), "move", `Moved ${name(d.id)} to ${nx}, ${ny}`, nx - d.bx, ny - d.by, origin);
+    } else if (d.boxed) {
+      const nw = d.nw ?? d.bw, nh = d.nh ?? d.bh;
+      if (nw === d.bw && nh === d.bh) { host.draw(base, "applied"); decorate(); return; }
+      commit(setBox(base, d.id, { w: nw, h: nh }), "resize", `Resized ${name(d.id)} to ${nw} × ${nh}`, 0, 0, origin);
     } else if (d.prop && d.value !== undefined && d.value !== d.v0) {
-      commit(setProp(s().applied.spec, d.id, d.prop, d.value), "resize", `Set ${d.prop} of ${name(d.id)} to ${d.value}px`, 0, origin);
-    } else { host.draw(s().applied.spec, "applied"); decorate(); }
+      commit(setProp(base, d.id, d.prop, d.value), "resize", `Set ${d.prop} of ${name(d.id)} to ${d.value}px`, 0, 0, origin);
+    } else { host.draw(base, "applied"); decorate(); }
   }
 
   /** Drop the drag without committing; the element springs back. Says whether anything had moved. */
   function cancelDrag(): { kind: EditKind; moved: boolean } | null {
     if (!drag) return null;
     const d = drag; drag = null;
-    const dy = parseFloat(d.target.style.transform.replace(/[^-\d.]/g, "")) || 0;
-    d.target.style.transform = ""; d.target.style.zIndex = ""; d.target.classList.remove("pg-dragging");
+    const dx = (d.nx ?? d.bx) - d.bx, dy = (d.ny ?? d.by) - d.by;
+    clearDragStyle(d);
     host.draw(s().applied.spec, "applied"); decorate();
-    if (dy && !reduced()) { const back = el(d.id); if (back) snapBack(back, dy); }
+    if ((dx || dy) && !reduced()) { const back = el(d.id); if (back) snapBack(back, dx, dy); }
     return { kind: d.mode, moved: d.started };
   }
 
   board.addEventListener("pointerdown", e => {
     if (phone() || e.button !== 0) return;
-    const hit = (e.target as HTMLElement).closest<HTMLElement>("[data-id]");
+    const hitEl = (e.target as HTMLElement).closest<HTMLElement>("[data-id]");
     const handle = (e.target as HTMLElement).closest(".pg-resize");
-    if (!hit && !handle) { select(null, false); return; }
-    if (!beginDrag(handle ? selected! : hit!.dataset.id!, !!handle, e.clientY, 4)) return;
-    try { board.setPointerCapture(e.pointerId); } catch { /* pens and synthetic pointers may refuse capture; dragging still works inside the board */ }
+    if (!hitEl && !handle) { select(null, false); return; }
+    if (!beginDrag(handle ? selected! : hitEl!.dataset.id!, !!handle, e.clientX, e.clientY, 4)) return;
+    try { board.setPointerCapture(e.pointerId); } catch { /* pens and synthetic pointers may refuse capture */ }
     e.preventDefault();
   });
-  board.addEventListener("pointermove", e => moveDrag(e.clientY));
+  board.addEventListener("pointermove", e => moveDrag(e.clientX, e.clientY));
   board.addEventListener("pointerup", () => endDrag("manual"));
   board.addEventListener("pointercancel", () => { cancelDrag(); });
 
@@ -208,7 +254,7 @@ export function initCanvas(host: CanvasHost) {
   function hit(x: number, y: number): { id: string; handle: boolean } | null {
     const corner = selected ? board.querySelector<HTMLElement>(".pg-resize") : null;
     if (corner) {
-      const r = corner.getBoundingClientRect(), slack = 28;   // UT-2: a hand needs a bigger target than a mouse
+      const r = corner.getBoundingClientRect(), slack = 28;   // a hand needs a bigger target than a mouse
       if (x >= r.left - slack && x <= r.right + slack && y >= r.top - slack && y <= r.bottom + slack) return { id: selected!, handle: true };
     }
     const under = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-id]");
@@ -216,12 +262,12 @@ export function initCanvas(host: CanvasHost) {
     return { id: under.dataset.id!, handle: false };
   }
 
-  /* Hand input moves about 5 px when held still (S-1), so a gesture drag waits for a clearer 12 px move before it starts. */
+  /* Hand input moves about 5 px when held still, so a gesture drag waits for a clearer 12 px move before it starts. */
   const gesture = {
     hit,
-    begin: (id: string, handle: boolean, y: number) => beginDrag(id, handle, y, 12),
+    begin: (id: string, handle: boolean, x: number, y: number) => beginDrag(id, handle, x, y, 12),
     move: moveDrag,
-    end: (y: number) => { moveDrag(y); endDrag("gesture"); },
+    end: (x: number, y: number) => { moveDrag(x, y); endDrag("gesture"); },
     cancel: cancelDrag,
     get dragging() { return drag?.started ? drag.mode : null; },
   };
@@ -229,35 +275,46 @@ export function initCanvas(host: CanvasHost) {
   function setChip(t: string) { const c = board.querySelector(".bl-sel__chip"); if (c) c.textContent = t; }
 
   /* ---------- keyboard ---------- */
+  const ARROWS: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
   board.addEventListener("keydown", e => {
     if (phone()) return;
     const ids = order();
     if (!ids.length) return;
-    const up = e.key === "ArrowUp", down = e.key === "ArrowDown";
-    if ((up || down) && !e.altKey && !e.shiftKey) {
+    const dir = ARROWS[e.key];
+    if (dir && !e.altKey && !e.shiftKey) {
+      if (!dir[1]) return;   // left and right without a modifier do nothing
       e.preventDefault();
       const i = selected ? ids.indexOf(selected) : -1;
-      select(ids[Math.max(0, Math.min(ids.length - 1, i + (down ? 1 : -1)))] ?? ids[0]!);
+      select(ids[Math.max(0, Math.min(ids.length - 1, i + dir[1]))] ?? ids[0]!);
       return;
     }
     if (!selected) return;
-    if ((up || down) && e.altKey) {
+    const cur = spec();
+    if (dir && e.altKey) {
       e.preventDefault();
-      if (!canMove(spec(), selected)) return BL.say(`${name(selected)} cannot move: it has no siblings.`);
-      const i = indexOf(spec(), selected), n = siblingsOf(spec(), selected).length;
-      const to = Math.max(0, Math.min(n - 1, i + (down ? 1 : -1)));
-      if (to !== i) propose(reorder(spec(), selected, to), "move", `Move ${name(selected)} to position ${to + 1} of ${n}`);
+      const b = boxOf(cur, selected);
+      if (!b || !hasBox(cur, selected)) return BL.say(`${name(selected)} sits inside its row and does not move on its own.`);
+      const step = gridStep(cur, s().rules, selected);
+      const x = b.x + dir[0] * step, y = b.y + dir[1] * step;
+      propose(setBox(cur, selected, { x, y }), "move", `Move ${name(selected)} to ${x}, ${y}`);
       return;
     }
-    if ((up || down) && e.shiftKey) {
+    if (dir && e.shiftKey) {
       e.preventDefault();
-      const prop = resizeProp(spec(), selected);
-      if (!prop) return BL.say(`${name(selected)} has no size to change.`);
-      const v = stepValue(resizeSteps(spec(), s().rules, selected, prop), Number(spec().elements[selected]!.props![prop]), up ? 1 : -1);
-      propose(setProp(spec(), selected, prop, v), "resize", `Set ${prop} of ${name(selected)} to ${v}px`);
+      const b = boxOf(cur, selected);
+      if (b && hasBox(cur, selected)) {
+        const step = gridStep(cur, s().rules, selected);
+        const w = Math.max(MIN_BOX, b.w + dir[0] * step), h = Math.max(MIN_BOX, b.h + dir[1] * step);
+        propose(setBox(cur, selected, { w, h }), "resize", `Resize ${name(selected)} to ${w} × ${h}`);
+        return;
+      }
+      const prop = resizeProp(cur, selected);
+      if (!prop || !dir[1]) return BL.say(`${name(selected)} has no size to change that way.`);
+      const v = stepValue(resizeSteps(cur, s().rules, selected, prop), Number(cur.elements[selected]!.props![prop]), -dir[1]);
+      propose(setProp(cur, selected, prop, v), "resize", `Set ${prop} of ${name(selected)} to ${v}px`);
       return;
     }
-    if (e.key === "Enter" && pending) { e.preventDefault(); commit(pending.spec, pending.kind, pending.label.replace(/^Move/, "Moved").replace(/^Set/, "Set")); return; }
+    if (e.key === "Enter" && pending) { e.preventDefault(); commit(pending.spec, pending.kind, pending.label.replace(/^Move/, "Moved").replace(/^Resize/, "Resized")); return; }
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (pending) cancel(); else select(null, false); }
   });
   board.addEventListener("focus", () => decorate());
@@ -267,7 +324,7 @@ export function initCanvas(host: CanvasHost) {
   const voice = {
     selected: () => selected,
     select: (id: string | null) => select(id, false),
-    edit: (next: Spec, kind: EditKind, label: string) => { if (pending) cancel(); return commit(next, kind, label, 0, "voice"); },
+    edit: (next: Spec, kind: EditKind, label: string) => { if (pending) cancel(); return commit(next, kind, label, 0, 0, "voice"); },
     hit,
   };
 

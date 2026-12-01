@@ -20,8 +20,8 @@
 | 3 | 0:12–0:20 | Network switch | Click **Slow**. The photos switch to the light version and the page-weight bar drops | **Change the context, and the layout adapts. Every rule still passes.** |
 | 4 | 0:20–0:28 | Rules panel | Click **Squeeze to 10 px**. "Example rejected", with the reason | **A suggestion that breaks a rule never reaches the screen.** |
 | 5 | 0:28–0:32 | Top bar | Press the hand button. The camera dot appears | **Now with your hands.** |
-| 6 | 0:32–0:45 | Canvas, with the webcam window of your hand | Pinch a dish card, move it up, open your fingers. It lands; "All 10 active rules pass" | **Pinch to move.** |
-| 7 | 0:45–0:55 | Canvas | Pinch the checkout bar and drag it above the dishes. It springs back with "It broke Checkout at the bottom" | **Break a rule, and it springs back and tells you why.** |
+| 6 | 0:32–0:45 | Canvas, with the webcam window of your hand | Pinch the spending chart and carry it off the phone to the side, open your fingers. It lands; "All 10 active rules pass" | **Pinch to move.** |
+| 7 | 0:45–0:55 | Canvas | Pinch the chart and drop it on the buttons. It springs back with "It broke No overlaps" | **Break a rule, and it springs back and tells you why.** |
 | 8 | 0:55–1:05 | Canvas | Select an Add button, pinch its corner, and move down slowly. The label steps 32 → 36 → 40 → 48 | **Imprecise hands, precise result: it snaps to your system.** |
 | 9 | 1:05–1:12 | End card: the Bricklaw mark and the URL | — | **Edit loosely. Land precisely.** Live demo and case study: *[link]* |
 
@@ -32,7 +32,7 @@ If a shot keeps failing on camera, it's fine to do it with the mouse and say so 
 | # | On screen | You do | Caption |
 |---|---|---|---|
 | 8a | Canvas, with your hand pointing at an Add button | Hold **V**, point, say "bigger". It grows straight away; the bar shows "size 32 → 36 px · 6 ms" | **Point and say it. Instant, and still on the system.** |
-| 8b | Canvas | Hold V: "move the checkout up". The bar says "Refused: it would break Total before checkout" | **Even your voice can't break the rules.** |
+| 8b | Canvas | Hold V: "move the nav bar up". The bar says "Refused: it would break Nav at the bottom" | **Even your voice can't break the rules.** |
 | 8c | Canvas | Hold V: "slow network", then "tighter spacing" | **Context and spacing, hands-free.** |
 
 Record these live, without cuts, and say so in the caption ("no cuts"). It's the honest contrast with edited "talk to the AI" videos: the instant lane really is instant.
