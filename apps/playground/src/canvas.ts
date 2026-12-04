@@ -10,7 +10,7 @@
    ========================================================================== */
 import { boxOf, type Spec } from "@bricklaw/core";
 import { EDIT_WORD, type Session } from "./session";
-import { MIN_BOX, alignSnap, canMove, gridStep, hasBox, removeCard, resizeProp, resizeSteps, setBox, setProp, snap, stepValue, type EditKind, type Guide } from "./edit";
+import { MIN_BOX, alignSnap, canMove, duplicateCard, gridStep, hasBox, moveBoxes, removeCards, resizeProp, resizeSteps, setBox, setProp, snap, stepValue, type EditKind, type Guide } from "./edit";
 
 declare const BL: any;
 
@@ -32,6 +32,8 @@ type Drag = {
   bx: number; by: number; bw: number; bh: number; step: number; nx?: number; ny?: number; nw?: number; nh?: number; lim?: { minX: number; maxX: number; minY: number; maxY: number };
   // height of a boxless control (buttons)
   prop: "gap" | "size" | null; v0: number; steps: number[]; value?: number;
+  // the rest of a multi-selection, moved by the same amount
+  others: { id: string; target: HTMLElement }[];
 };
 
 export function initCanvas(host: CanvasHost) {
@@ -47,11 +49,14 @@ export function initCanvas(host: CanvasHost) {
   const order = () => [...board.querySelectorAll<HTMLElement>("[data-id]")].map(e => e.dataset.id!).filter(id => id !== spec().root);
   const name = (id: string) => `${s().project.catalog.components[spec().elements[id]?.type ?? ""]?.label ?? spec().elements[id]?.type ?? "element"} #${id}`;
   const canResize = (id: string) => hasBox(spec(), id) || !!resizeProp(spec(), id);
+  /** Extra cards selected with Shift-click; they move and delete with the primary one. */
+  const group = new Set<string>();
+  const members = () => (selected && hasBox(spec(), selected) ? [selected, ...[...group].filter(id => id !== selected && hasBox(spec(), id))] : selected ? [selected] : []);
 
   board.tabIndex = 0;
   board.setAttribute("role", "application");
   board.setAttribute("aria-roledescription", "layout canvas");
-  board.setAttribute("aria-label", "Layout canvas. Up and down arrows select an element. Alt with an arrow moves it one grid step. Shift with an arrow resizes it. Enter applies, Escape cancels.");
+  board.setAttribute("aria-label", "Layout canvas. Up and down arrows select an element. Alt with an arrow moves it one grid step. Shift with an arrow resizes it. Shift-click adds a card to the selection. Control D duplicates, Delete removes. Enter applies, Escape cancels.");
 
   /* ---------- after every render: frame, snap-back, hint ---------- */
   function decorate() {
@@ -74,6 +79,24 @@ export function initCanvas(host: CanvasHost) {
         if (rejected && drop) setTimeout(() => { if (lastDrop === drop) { lastDrop = null; decorate(); } }, 1600);
       }
     }
+    for (const id of [...group]) if (!spec().elements[id] || id === selected) group.delete(id);
+    for (const id of group) {
+      const f = document.createElement("span");
+      f.className = "bl-sel bl-sel--group";
+      f.setAttribute("aria-hidden", "true");
+      el(id)?.appendChild(f);
+    }
+    // Screen readers: every element has a name with its size and place; the canvas points at the selected one.
+    for (const n of board.querySelectorAll<HTMLElement>("[data-id]")) {
+      const id = n.dataset.id!;
+      if (id === spec().root) continue;
+      const b = boxOf(spec(), id);
+      n.id = `bl-el-${id}`;
+      n.setAttribute("role", "group");
+      n.setAttribute("aria-label", `${name(id)}${b ? `, ${b.w} by ${b.h} at ${b.x}, ${b.y}` : ""}${group.has(id) ? ", also selected" : ""}`);
+    }
+    if (selected && el(selected)) board.setAttribute("aria-activedescendant", `bl-el-${selected}`);
+    else board.removeAttribute("aria-activedescendant");
     lastDrop = lastDrop && Date.now() - lastDrop.at < 1500 ? lastDrop : null;
     renderHint();
   }
@@ -104,11 +127,12 @@ export function initCanvas(host: CanvasHost) {
       ? `<span>Click an element to select it, then drag it anywhere. Or focus the canvas and press ${k("↓")}</span>`
       : pending
         ? `<b>${esc(pending.label)}</b><span>${k("Enter")} apply</span><span>${k("Esc")} cancel</span>`
-        : `<b>${esc(name(selected))}</b>${canMove(spec(), selected) ? `<span>Drag anywhere or ${k("Alt")}${k("←↑↓→")} nudge</span>` : ""}${canResize(selected) ? `<span>Corner or ${k("Shift")}${k("↑↓")} resize</span>` : ""}${hasBox(spec(), selected) ? `<span>${k("Del")} remove</span>` : ""}<span>${k("Esc")} deselect</span>`;
+        : `<b>${esc(group.size ? `${group.size + 1} cards` : name(selected))}</b>${canMove(spec(), selected) ? `<span>Drag anywhere or ${k("Alt")}${k("←↑↓→")} nudge</span>` : ""}${canResize(selected) && !group.size ? `<span>Corner or ${k("Shift")}${k("↑↓")} resize</span>` : ""}${hasBox(spec(), selected) ? `<span>${k("Shift")}click add · ${k("Ctrl")}${k("D")} duplicate · ${k("Del")} remove</span>` : ""}<span>${k("Esc")} deselect</span>`;
   }
 
-  function select(id: string | null, announce = true) {
+  function select(id: string | null, announce = true, keepGroup = false) {
     if (pending) cancel();
+    if (!keepGroup) group.clear();
     selected = id;
     decorate();
     if (id) el(id)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduced() ? "auto" : "smooth" });
@@ -165,12 +189,14 @@ export function initCanvas(host: CanvasHost) {
     const failing = report.verdicts.filter(v => v.status === "fail" && !d.before.has(v.ruleId));
     clearWarn();
     warnedIds = [...new Set(failing.flatMap(v => v.elements))];
-    for (const id of warnedIds) el(id)?.classList.add("pg-warn");
-    d.warn = failing.length ? `Breaks ${failing.map(v => v.ruleName).join(", ")}` : "";
+    for (const id of warnedIds) el(id)?.classList.add("bl-el--warn");
+    const warn = failing.length ? `Breaks ${failing.map(v => v.ruleName).join(", ")}` : "";
+    if (warn !== (d.warn ?? "")) BL.say(warn ? `Dropping here ${warn.toLowerCase().replace(/^breaks/, "breaks")}.` : "Dropping here is allowed.");
+    d.warn = warn;
     board.classList.toggle("pg-will-fail", !!failing.length);
   }
   function clearWarn() {
-    for (const id of warnedIds) el(id)?.classList.remove("pg-warn");
+    for (const id of warnedIds) el(id)?.classList.remove("bl-el--warn");
     warnedIds = [];
     board.classList.remove("pg-will-fail");
   }
@@ -178,11 +204,11 @@ export function initCanvas(host: CanvasHost) {
   /* ---------- alignment guides, drawn in screen coordinates inside the phone ---------- */
   function drawGuides(guides: Guide[]) {
     const root = el(spec().root);
-    root?.querySelectorAll(".pg-guide").forEach(g => g.remove());
+    root?.querySelectorAll(".bl-guide").forEach(g => g.remove());
     if (!root) return;
     for (const g of guides) {
       const i = document.createElement("i");
-      i.className = `pg-guide pg-guide--${g.axis}`;
+      i.className = `bl-guide bl-guide--${g.axis}`;
       i.setAttribute("aria-hidden", "true");
       i.style.cssText = g.axis === "x" ? `left:${g.at}px;top:${g.from - 8}px;height:${g.to - g.from + 16}px` : `top:${g.at}px;left:${g.from - 8}px;width:${g.to - g.from + 16}px`;
       root.appendChild(i);
@@ -204,6 +230,7 @@ export function initCanvas(host: CanvasHost) {
       before: new Set(s().report.verdicts.filter(v => v.status === "fail").map(v => v.ruleId)),
       bx: b?.x ?? 0, by: b?.y ?? 0, bw: b?.w ?? 0, bh: b?.h ?? 0, step: gridStep(spec(), s().rules, id),
       prop, v0: prop ? Number(spec().elements[id]!.props![prop]) : 0, steps: prop ? resizeSteps(spec(), s().rules, id, prop) : [],
+      others: !handle && b ? members().filter(m => m !== id).map(m => ({ id: m, target: el(m)! })).filter(o => o.target) : [],
     };
     if (b) drag.lim = limits(b);
     return true;
@@ -224,10 +251,9 @@ export function initCanvas(host: CanvasHost) {
       d.nx = Math.max(lim.minX, Math.min(lim.maxX, a.x ?? snap(d.bx + dx, d.step)));
       d.ny = Math.max(lim.minY, Math.min(lim.maxY, a.y ?? snap(d.by + dy, d.step)));
       drawGuides(a.guides.filter(g => (g.axis === "x" ? a.x === d.nx : a.y === d.ny)));
-      d.target.style.transform = `translate(${d.nx - d.bx}px, ${d.ny - d.by}px)`;
-      d.target.style.zIndex = "5";
-      d.target.classList.add("pg-dragging");
-      preview(d, setBox(base, d.id, { x: d.nx, y: d.ny }));
+      const ddx = d.nx - d.bx, ddy = d.ny - d.by;
+      for (const t of [d.target, ...d.others.map(o => o.target)]) { t.style.transform = `translate(${ddx}px, ${ddy}px)`; t.style.zIndex = "5"; t.classList.add("pg-dragging"); }
+      preview(d, moveBoxes(base, [d.id, ...d.others.map(o => o.id)], ddx, ddy));
       setChip(d.warn || `x ${d.nx} · y ${d.ny}`, !!d.warn);
     } else if (d.boxed) {
       d.nw = Math.max(MIN_BOX, snap(d.bw + dx, d.step));
@@ -249,7 +275,7 @@ export function initCanvas(host: CanvasHost) {
 
   function clearDragStyle(d: Drag) {
     clearWarn(); drawGuides([]); previewKey = "";
-    d.target.style.transform = ""; d.target.style.zIndex = ""; d.target.classList.remove("pg-dragging");
+    for (const t of [d.target, ...d.others.map(o => o.target)]) { t.style.transform = ""; t.style.zIndex = ""; t.classList.remove("pg-dragging"); }
     if (d.boxed && d.mode === "resize") { d.target.style.width = ""; d.target.style.height = ""; }
   }
 
@@ -262,7 +288,8 @@ export function initCanvas(host: CanvasHost) {
     if (d.boxed && d.mode === "move") {
       const nx = d.nx ?? d.bx, ny = d.ny ?? d.by;
       if (nx === d.bx && ny === d.by) { host.draw(base, "applied"); decorate(); return; }
-      commit(setBox(base, d.id, { x: nx, y: ny }), "move", `Moved ${name(d.id)} to ${nx}, ${ny}`, nx - d.bx, ny - d.by, origin);
+      if (d.others.length) commit(moveBoxes(base, [d.id, ...d.others.map(o => o.id)], nx - d.bx, ny - d.by), "move", `Moved ${d.others.length + 1} cards by ${nx - d.bx}, ${ny - d.by}`, nx - d.bx, ny - d.by, origin);
+      else commit(setBox(base, d.id, { x: nx, y: ny }), "move", `Moved ${name(d.id)} to ${nx}, ${ny}`, nx - d.bx, ny - d.by, origin);
     } else if (d.boxed) {
       const nw = d.nw ?? d.bw, nh = d.nh ?? d.bh;
       if (nw === d.bw && nh === d.bh) { host.draw(base, "applied"); decorate(); return; }
@@ -288,6 +315,15 @@ export function initCanvas(host: CanvasHost) {
     const hitEl = (e.target as HTMLElement).closest<HTMLElement>("[data-id]");
     const handle = (e.target as HTMLElement).closest(".pg-resize");
     if (!hitEl && !handle) { select(null, false); return; }
+    // Shift-click: add a card to the selection, or take it out. No drag starts.
+    if (e.shiftKey && hitEl && !handle && selected && hitEl.dataset.id !== selected && hasBox(spec(), hitEl.dataset.id!) && hasBox(spec(), selected)) {
+      e.preventDefault();
+      const id = hitEl.dataset.id!;
+      if (group.has(id)) group.delete(id); else group.add(id);
+      decorate();
+      BL.say(`${name(id)} ${group.has(id) ? "added to" : "removed from"} the selection. ${group.size + 1} cards selected.`);
+      return;
+    }
     if (!beginDrag(handle ? selected! : hitEl!.dataset.id!, !!handle, e.clientX, e.clientY, 4)) return;
     try { board.setPointerCapture(e.pointerId); } catch { /* pens and synthetic pointers may refuse capture */ }
     e.preventDefault();
@@ -318,7 +354,7 @@ export function initCanvas(host: CanvasHost) {
     get dragging() { return drag?.started ? drag.mode : null; },
   };
 
-  function setChip(t: string, warn = false) { const c = board.querySelector(".bl-sel__chip"); if (c) { c.textContent = t; c.classList.toggle("pg-chip-warn", warn); } }
+  function setChip(t: string, warn = false) { const c = board.querySelector(".bl-sel__chip"); if (c) { c.textContent = t; c.classList.toggle("bl-sel__chip--warn", warn); } }
 
   /* ---------- keyboard ---------- */
   const ARROWS: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
@@ -341,6 +377,7 @@ export function initCanvas(host: CanvasHost) {
       const b = boxOf(cur, selected);
       if (!b || !hasBox(cur, selected)) return BL.say(`${name(selected)} sits inside its row and does not move on its own.`);
       const step = gridStep(cur, s().rules, selected);
+      if (group.size) { propose(moveBoxes(cur, members(), dir[0] * step, dir[1] * step), "move", `Move ${members().length} cards by ${dir[0] * step}, ${dir[1] * step}`); return; }
       const x = b.x + dir[0] * step, y = b.y + dir[1] * step;
       propose(setBox(cur, selected, { x, y }), "move", `Move ${name(selected)} to ${x}, ${y}`);
       return;
@@ -362,13 +399,22 @@ export function initCanvas(host: CanvasHost) {
     }
     if ((e.key === "Delete" || e.key === "Backspace") && hasBox(cur, selected)) {
       e.preventDefault();
-      const gone = selected;
-      commit(removeCard(cur, gone), "remove", `Removed ${name(gone)}`);
-      if (!s().applied.spec.elements[gone]) select(null, false);
+      const gone = members();
+      commit(removeCards(cur, gone), "remove", gone.length > 1 ? `Removed ${gone.length} cards` : `Removed ${name(gone[0]!)}`);
+      if (!s().applied.spec.elements[gone[0]!]) select(null, false);
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "d" && hasBox(cur, selected)) {
+      e.preventDefault();
+      let next = cur; const made: string[] = [];
+      for (const id of members()) { const r = duplicateCard(next, id); if (r) { next = r.spec; made.push(r.id); } }
+      if (!made.length) return;
+      const res = commit(next, "add", made.length > 1 ? `Duplicated ${made.length} cards` : `Duplicated ${name(selected)}`);
+      if (res.applied) { select(made[0]!, false); for (const id of made.slice(1)) group.add(id); decorate(); }
       return;
     }
     if (e.key === "Enter" && pending) { e.preventDefault(); commit(pending.spec, pending.kind, pending.label.replace(/^Move/, "Moved").replace(/^Resize/, "Resized")); return; }
-    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (pending) cancel(); else select(null, false); }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (pending) cancel(); else if (group.size) { group.clear(); decorate(); BL.say("Back to one card selected."); } else select(null, false); }
   });
   board.addEventListener("focus", () => decorate());
   board.addEventListener("blur", () => decorate());

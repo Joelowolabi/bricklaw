@@ -74,10 +74,21 @@ export function editor(r: Rule, p: Project, issues: Issue[] = []): string {
       body = `<ol class="bl-order" data-field="order"><li data-side="first"><span>${esc(cap(describe(r.first, p.catalog)))}</span></li><li data-side="then"><span>${esc(cap(describe(r.then, p.catalog)))}</span></li></ol>
         <button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-swap>${icon("order")}Swap order</button>`;
       break;
-    case "placement":
-      body = r.check === "grid" ? num("step", "Grid step (px)", r.step ?? 8, 64)
-        : `<div class="bl-ed__row"><span>Checks</span><span>${esc(summarize(r, p))}</span></div>`;
+    case "placement": {
+      // Which kinds of card the rule covers; for "above", also what must sit below them.
+      const kinds = placeableTypes(p);
+      const chips = (field: string, label: string, on: string[]) =>
+        `<div class="bl-ed__row pg-ed__kinds"><span id="ed-${r.id}-${field}">${label}</span><div class="bl-chips" role="group" aria-labelledby="ed-${r.id}-${field}" data-kinds="${field}"${invalid(field === "match" ? "match" : "other")}>${kinds.map(t =>
+          `<button class="bl-chip bl-chip--toggle" type="button" data-v="${esc(t)}" aria-pressed="${on.includes(t)}">${esc(describe({ type: t }, p.catalog))}</button>`).join("")}</div></div>`;
+      const typesOf = (m?: { type?: string | string[] }) => (m?.type === undefined ? [] : Array.isArray(m.type) ? m.type : [m.type]);
+      if (r.check === "above") {
+        body = chips("match", "These", typesOf(r.match)) + chips("other", "Sit above", typesOf(r.other))
+          + `<button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-swap-kinds>${icon("order")}Swap</button>`;
+      } else {
+        body = (r.check === "grid" ? num("step", "Grid step (px)", r.step ?? 8, 64) : "") + chips("match", "Applies to", typesOf(r.match));
+      }
       break;
+    }
   }
   return `<div class="bl-ed pg-ed" id="ed-${esc(r.id)}" data-editor="${esc(r.id)}" role="group" aria-label="Edit ${esc(r.name ?? r.id)}">
     <div class="bl-ed__head"><span class="bl-ritem__icon">${icon(ruleIcon[r.type])}</span><div><b>${esc(r.name ?? r.id)}</b><small>${TYPE_NAME[r.type]}</small></div></div>
@@ -103,6 +114,13 @@ export function readEditor(el: HTMLElement, r: Rule): Rule {
   if (scale) next.values = [...scale.querySelectorAll<HTMLButtonElement>('button[aria-pressed="true"]')].map(b => Number(b.dataset.v));
   const order = el.querySelector<HTMLElement>("[data-field=order]");
   if (order?.dataset.swapped === "true") { const f = next.first; next.first = next.then; next.then = f; }
+  // Placement: the pressed toggle chips become the rule's types (one type is stored as a plain string).
+  for (const row of el.querySelectorAll<HTMLElement>("[data-kinds]")) {
+    const on = [...row.querySelectorAll<HTMLButtonElement>('button[aria-pressed="true"]')].map(b => b.dataset.v!);
+    const key = row.dataset.kinds as "match" | "other";
+    next[key] = { ...(next[key] ?? {}), type: on.length === 1 ? on[0] : on };
+    if (!on.length) next[key] = { ...(next[key] ?? {}), type: undefined };
+  }
   return next as Rule;
 }
 
@@ -114,3 +132,9 @@ function propsOf(p: Project, type: string | string[] | undefined): string[] {
 }
 
 const cap = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
+
+/** Component types that can carry a box on the free canvas: every catalog type except the screen and the buttons inside rows. */
+export function placeableTypes(p: Project): string[] {
+  const rootType = p.spec.elements[p.spec.root]?.type;
+  return Object.keys(p.catalog.components).filter(t => t !== rootType && t !== "Button");
+}

@@ -1,6 +1,6 @@
 import "../../../design-system/tokens.css";
 import "../../../design-system/components.css";
-import "./sample-finance.css";
+import "../../../design-system/catalog-pocket.css";
 import "./playground.css";
 import "../../../design-system/system.js";
 import { parseProject, type Audience, type Network, type Rule, type Issue } from "@bricklaw/core";
@@ -8,6 +8,7 @@ import { Session, describeCtx } from "./session";
 import { renderLayout } from "./render-layout";
 import { initView } from "./view";
 import { initTour } from "./tour";
+import { SHARE_PREFIX, decodeState, encodeState } from "./share";
 import { CARD_TEMPLATES, addCard } from "./edit";
 import { ruleRow, editor, readEditor } from "./editors";
 import { track, loadBucket } from "./analytics";
@@ -55,6 +56,7 @@ async function load() {
     if (!res.ok || !type.includes("json")) throw new Error("The sample file was not found.");
     const project = parseProject(await res.text(), `${name}.json`);
     session = Session.start(project, { storage: safeStorage(), track });
+    void openSharedLink();
     session.subscribe(render);
     suggester = new Suggester({ session: () => session, track, onState: st => { suggestState = st; renderSuggest(); } });
     $("tray").innerHTML = CARD_TEMPLATES.map((t, i) => `<button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-add="${i}">${icon("plus")}${esc(t.label)}</button>`).join("");
@@ -353,6 +355,17 @@ document.addEventListener("click", e => {
     if (t.closest("[data-cancel]")) { openRule = null; editorIssues = []; render(); focusRow(id); return; }
     if (t.closest("[data-reset]")) { openRule = null; editorIssues = []; session.resetRule(id); focusRow(id); return; }
     if (t.closest("[data-swap]")) { const o = ed.querySelector<HTMLElement>("[data-field=order]")!; const sw = o.dataset.swapped !== "true"; o.dataset.swapped = String(sw); o.prepend(o.lastElementChild!); return; }
+    const chip = t.closest<HTMLButtonElement>(".bl-chip--toggle");
+    if (chip) { chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true")); return; }
+    if (t.closest("[data-swap-kinds]")) {
+      // Swap which cards sit above and which sit below: exchange the pressed states of the two rows.
+      const [a, b] = [...ed.querySelectorAll<HTMLElement>("[data-kinds]")];
+      if (a && b) for (const ba of a.querySelectorAll<HTMLButtonElement>("button")) {
+        const bb = b.querySelector<HTMLButtonElement>(`button[data-v="${CSS.escape(ba.dataset.v!)}"]`)!;
+        const x = ba.getAttribute("aria-pressed")!; ba.setAttribute("aria-pressed", bb.getAttribute("aria-pressed")!); bb.setAttribute("aria-pressed", x);
+      }
+      return;
+    }
     if (t.closest("[data-apply]")) {
       const next: Rule = readEditor(ed, rule);
       openRule = null; editorIssues = [];           // close first, so the re-render after the update shows the list
@@ -444,6 +457,30 @@ function addFromTray(i: number) {
 }
 
 const tour = initTour(() => session);
+
+/* Shareable layouts (share.ts): "Copy link" puts the layout in the URL fragment; opening such a link loads it. */
+async function openSharedLink() {
+  if (!location.hash.startsWith(SHARE_PREFIX) || !session) return;
+  const code = location.hash.slice(SHARE_PREFIX.length);
+  history.replaceState(null, "", location.pathname + location.search);
+  try { session.loadShared(await decodeState(code, session.project.catalog)); track("shared_link_opened", {}); }
+  catch (e) { toast("error", "This link couldn't be opened", esc((e as Error).message)); }
+}
+async function copyShareLink() {
+  if (!session) return;
+  const btn = $<HTMLButtonElement>("share");
+  try {
+    const url = `${location.origin}${location.pathname}${SHARE_PREFIX}${await encodeState({ spec: session.applied.spec, rules: session.rules, context: session.context })}`;
+    await navigator.clipboard.writeText(url);
+    toast("success", "Link copied", "Anyone with the link sees this layout, these rules and this context. Nothing is stored on a server.");
+    BL.say("Link to this layout copied.");
+    track("shared_link_copied", { length: url.length });
+  } catch {
+    toast("error", "Couldn't copy the link", "Your browser blocked the clipboard. Try again, or use Export instead.");
+  }
+  btn.blur();
+}
+$("share").addEventListener("click", () => void copyShareLink());
 
 /* Canvas view: zoom and pan (view.ts). */
 let fitSoon = false;

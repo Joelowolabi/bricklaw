@@ -105,7 +105,7 @@ function allowedValues(r: AllowedValuesRule, spec: Spec, tree: Tree, { catalog }
     const what = bad.length === 1 ? `${r.prop} of ${first} on ${ref(bad)}` : `${bad.length} ${r.prop} values (${ref(bad)})`;
     return fail(`${what[0]!.toUpperCase()}${what.slice(1)} ${bad.length === 1 ? "is" : "are"} not allowed. ${allowed}.`, bad);
   }
-  return pass(`All ${checked.length} ${r.prop} values are allowed.`, checked);
+  return pass(checked.length === 1 ? `The ${r.prop} value is allowed.` : `All ${checked.length} ${r.prop} values are allowed.`, checked);
 }
 
 function contextCondition(r: ContextConditionRule, spec: Spec, tree: Tree, { context, catalog }: ValidateOptions): Outcome {
@@ -184,14 +184,17 @@ function placement(r: PlacementRule, spec: Spec, tree: Tree, { catalog }: Valida
     }
     case "above": {
       const others = r.other ? select(spec, tree, r.other).filter(id => id !== spec.root && boxOf(spec, id) && !ids.includes(id)) : [];
-      const nA = describe(r.match, catalog), nB = r.other ? describe(r.other, catalog) : "anything";
-      if (!others.length) return pass(`Nothing to compare: needs both a ${nA} and a ${nB}.`);
+      // Long type lists read badly in a verdict, so more than two kinds become "every card" / "the other cards".
+      const kinds = (m?: Match) => (m?.type === undefined ? 0 : Array.isArray(m.type) ? m.type.length : 1);
+      const nA = kinds(r.match) > 2 ? "every card" : describe(r.match, catalog);
+      const nB = !r.other ? "anything" : kinds(r.other) > 2 ? "the other cards" : describe(r.other, catalog);
+      const one = (id: string) => `${describe({ type: spec.elements[id]!.type }, catalog)} #${id}`;
+      if (!others.length) return pass(`Nothing to compare: needs both a ${nA.replace(/^every /, "")} and ${nB.replace(/^the /, "")}.`);
       for (const a of ids) {
         const bottom = boxOf(spec, a)!.y + boxOf(spec, a)!.h;
         const below = others.filter(o => boxOf(spec, o)!.y < bottom);
-        if (below.length) return fail(`${cap(nB)} #${below[0]} starts above the bottom of ${nA} #${a}.`, [a, ...below]);
+        if (below.length) return fail(`${cap(one(below[0]!))} starts above the bottom of ${one(a)}.`, [a, ...below]);
       }
       return pass(`${cap(nA)} sits above ${nB}.`, [...ids, ...others]);
-    }
-  }
+    }  }
 }

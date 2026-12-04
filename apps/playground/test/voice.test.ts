@@ -131,7 +131,7 @@ describe("runCommand: instant lane", () => {
     const r = rig();
     expect(runCommand("slow network", r.host)).toMatchObject({ ok: true });
     expect(r.s.context.network).toBe("slow");
-    expect(r.s.applied.spec.elements.spending!.props!.variant).toBe("summary");   // no heavy chart on a slow network
+    expect(r.s.applied.spec.elements.spending!.props!.variant).toBe("light");   // no heavy chart on a slow network
     expect(runCommand("undo", r.host)).toMatchObject({ ok: true });
     expect(r.s.context.network).toBe("fast");
   });

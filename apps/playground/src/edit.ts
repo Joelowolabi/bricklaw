@@ -250,3 +250,36 @@ export function removeCard(spec: Spec, id: string): Spec {
   drop(id);
   return next;
 }
+
+/* ---------------- duplicate and multi-selection ---------------- */
+
+/** Copy a card and everything inside it, with new ids, parked beside the screen. */
+export function duplicateCard(spec: Spec, id: string): { spec: Spec; id: string } | null {
+  const src = spec.elements[id];
+  const b = boxOf(spec, id);
+  if (!src || !b || id === spec.root) return null;
+  const next = structuredClone(spec);
+  const copy = (x: string): string => {
+    const el = spec.elements[x]!;
+    const nid = newId(next, el.type);
+    next.elements[nid] = { type: el.type, props: { ...el.props }, children: [] };
+    next.elements[nid]!.children = (el.children ?? []).map(copy);
+    return nid;
+  };
+  const nid = copy(id);
+  const at = freeSpot(spec, b.w, b.h);
+  next.elements[nid]!.props = { ...next.elements[nid]!.props, ...at };
+  next.elements[next.root]!.children = [...(next.elements[next.root]!.children ?? []), nid];
+  return { spec: next, id: nid };
+}
+
+/** Move several boxes by the same amount. */
+export function moveBoxes(spec: Spec, ids: string[], dx: number, dy: number): Spec {
+  let next = spec;
+  for (const id of ids) { const b = boxOf(next, id); if (b) next = setBox(next, id, { x: b.x + dx, y: b.y + dy }); }
+  return next;
+}
+
+export function removeCards(spec: Spec, ids: string[]): Spec {
+  return ids.reduce((s, id) => removeCard(s, id), spec);
+}

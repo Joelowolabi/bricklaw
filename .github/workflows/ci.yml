@@ -1,0 +1,42 @@
+# Runs every test on every push and pull request: the rule engine, the
+# playground logic, and the browser tests against the production build with
+# production's security headers. Vercel also runs the unit tests before it
+# builds (vercel.json), so a failing test never reaches the live site.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Unit tests (core and playground)
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests
+        run: npm run test:e2e -w @bricklaw/playground
+        env:
+          PW_CHANNEL: chromium
+          CI: "1"
+      - name: Keep the browser test report when something fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: apps/playground/test-results
+          retention-days: 7

@@ -71,25 +71,16 @@ button.bl-ref{font:var(--text-value-sm)}
 .pg-resize--box{cursor:nwse-resize}
 #board .bl-sel{pointer-events:none}
 /* Free canvas: the phone is the root; cards may sit anywhere around it. */
-#board.bl-artboard{background:transparent;outline:0;border-radius:36px;margin:var(--space-6) 560px 320px}
-/* Live check while dragging: what the drop would break, before you let go */
-#board .pg-warn{outline:2px solid var(--color-fail)!important;outline-offset:3px;box-shadow:0 0 0 6px color-mix(in srgb,var(--color-fail) 22%,transparent)}
+#board.bl-artboard{background:transparent;outline:0;margin:var(--space-6) calc(var(--space-24) * 6) calc(var(--space-24) * 3)}
 #board.pg-will-fail .pg-dragging{opacity:.85}
-.bl-sel__chip.pg-chip-warn{background:var(--color-fail);color:var(--color-on-fail)}
-/* Alignment guides */
-.pg-guide{position:absolute;z-index:6;pointer-events:none;background:#FF3D7F}
-.pg-guide--x{width:1px}
-.pg-guide--y{height:1px}
 /* Pan and zoom */
 .pg-note{position:sticky;top:var(--space-3);z-index:7}
 .bl-canvas.pg-can-pan,.bl-canvas.pg-can-pan *{cursor:grab!important}
 .bl-canvas.pg-panning,.bl-canvas.pg-panning *{cursor:grabbing!important;user-select:none}
-.pg-zoom .bl-tile{font:500 15px/1 var(--font-ui);min-width:36px}
-.pg-zoom .pg-zoom__pct{font-size:12px;min-width:52px;font-variant-numeric:tabular-nums}
-#board.bl-artboard[data-state=proposed] .fd{outline:2px dashed var(--color-ai);outline-offset:14px}
-#board.bl-artboard[data-state=rejected] .fd{outline:2px dashed var(--color-fail);outline-offset:14px}
-#board .fd-block.pg-bad{outline:2px dashed var(--color-fail);outline-offset:3px}
-#board .fd-block:hover:not(:has(> .bl-sel)){outline:1.5px solid var(--color-select-edge);outline-offset:2px}
+#board.bl-artboard[data-state=proposed] .fd{outline:var(--focus-width) dashed var(--color-ai);outline-offset:var(--space-3)}
+#board.bl-artboard[data-state=rejected] .fd{outline:var(--focus-width) dashed var(--color-fail);outline-offset:var(--space-3)}
+#board .fd-block.pg-bad{outline:var(--focus-width) dashed var(--color-fail);outline-offset:var(--space-0-5)}
+#board .fd-block:hover:not(:has(> .bl-sel)){outline:var(--border-strong) solid var(--color-select-edge);outline-offset:var(--space-0-5)}
 .pg-hint{gap:var(--space-4);padding:0 var(--space-4);font:var(--text-small);color:var(--color-text-muted);max-width:calc(100% - var(--space-8))}
 .pg-hint b{font-weight:500;color:var(--color-text)}
 .pg-hint span{display:inline-flex;align-items:center;gap:var(--space-1);white-space:nowrap}
@@ -103,7 +94,7 @@ button.bl-ref{font:var(--text-value-sm)}
 .pg-examples{display:flex;flex-wrap:wrap;gap:var(--space-1)}
 .pg-keyhint{display:block}
 .pg-keyhint .bl-btn{display:flex;margin-top:var(--space-2)}
-.pg-keyhint .bl-icon,.pg-help .bl-icon{width:14px;height:14px;vertical-align:-2px}
+.pg-keyhint .bl-icon,.pg-help .bl-icon{width:var(--size-icon);height:var(--size-icon);vertical-align:-3px}
 .pg-keyform{display:grid;gap:var(--space-2);padding:var(--space-3);border-radius:var(--radius-in);background:var(--color-surface-raised)}
 .pg-ai{margin-left:var(--space-1)}
 #suggest-status:empty{display:none}
@@ -171,18 +162,6 @@ body:has(.pg-dragging) .pg-hint{opacity:0;pointer-events:none}
 .pg-voice.is-fail .pg-voice__icon,.pg-voice.is-fail b{color:var(--color-fail)}
 .pg-voice.is-ai .pg-voice__icon{color:var(--color-accent)}
 @media (prefers-reduced-motion:reduce){.pg-voice__dot,.pg-voice-on #voice::after{animation:none}}
-
-/* First-visit tour */
-.pg-tour{position:fixed;z-index:calc(var(--z-float) + 5);width:288px;padding:var(--space-4);border-radius:calc(var(--radius-control) + 6px);background:var(--color-accent);color:var(--color-on-accent,#14120A);box-shadow:var(--shadow-float);font:var(--text-small);transition:left var(--dur-base) var(--ease-out),top var(--dur-base) var(--ease-out)}
-.pg-tour b{display:block;font:600 16px/1.3 var(--font-ui);margin-bottom:var(--space-1)}
-.pg-tour p{margin:0}
-.pg-tour .pg-tour__count{font:600 11px/1 var(--font-ui);letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:var(--space-2)}
-.pg-tour__foot{display:flex;justify-content:space-between;align-items:center;margin-top:var(--space-3)}
-.pg-tour .bl-btn--quiet{color:inherit}
-.pg-tour .bl-btn--primary{background:#14120A;color:#FFF}
-.pg-tour-target{outline:2px solid var(--color-accent)!important;outline-offset:4px;animation:pg-pulse 1.6s var(--ease-out) infinite}
-@keyframes pg-pulse{0%,100%{outline-offset:4px}50%{outline-offset:8px}}
-@media (prefers-reduced-motion:reduce){.pg-tour-target{animation:none}.pg-tour{transition:none}}
 .pg-startover__btns{display:flex;gap:var(--space-2);flex-wrap:wrap}
 
 /* Phones: view-only, so no parking room around the phone; keep it centred and

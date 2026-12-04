@@ -41,12 +41,12 @@
       "SpendingChart": {
         "label": "spending chart",
         "variants": {
-          "chart": {
+          "full": {
             "weight": "heavy",
             "detail": "detailed",
             "kb": 120
           },
-          "summary": {
+          "light": {
             "weight": "light",
             "detail": "simple",
             "kb": 2
@@ -258,7 +258,7 @@
       "match": {
         "type": "SpendingChart",
         "props": {
-          "variant": "chart"
+          "variant": "full"
         }
       },
       "effect": "forbid"
@@ -409,7 +409,7 @@
           "h": 152,
           "total": 2340,
           "radius": 16,
-          "variant": "chart"
+          "variant": "full"
         },
         "children": []
       },

@@ -1,6 +1,8 @@
 /* ==========================================================================
-   Sample app: "Pocket", a finance home screen. This is the thing being
-   checked, not the tool, so it looks clearly different from it on purpose:
+   Sample catalog (current): "Pocket", a finance home screen. Part of the
+   design system, used by the playground. It is the thing being checked, not
+   the tool, so it looks clearly different from it on purpose. (catalog.css,
+   the earlier delivery app, stays for the two examples in examples/.)
 
                  Tool (Bricklaw)                 Sample app (Pocket)
      hue         dark, warm, yellow accent       light, cool, indigo accent
@@ -82,7 +84,7 @@
 
 /* nav */
 .fd-nav{display:flex;align-items:center;justify-content:space-around;background:var(--fd-card);border-top:1px solid var(--fd-line);border-radius:0 0 36px 36px;padding:0 12px 6px}
-.fd-nav__item{display:grid;justify-items:center;gap:2px;color:#9A9DB2}
+.fd-nav__item{display:grid;justify-items:center;gap:2px;color:#62667C}
 .fd-nav__item small{color:inherit;font-size:10.5px;font-weight:600}
 .fd-nav__item.is-on{color:var(--fd-accent)}
 

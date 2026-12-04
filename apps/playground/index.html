@@ -24,9 +24,9 @@
     </div>
     <span class="bl-bar__sp"></span>
     <div class="bl-tilegroup bl-hide-phone pg-zoom" role="group" aria-label="Zoom">
-      <button class="bl-tile" type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out (Ctrl + scroll)"><span aria-hidden="true">−</span></button>
-      <button class="bl-tile pg-zoom__pct" type="button" id="zoom-fit" aria-label="Zoom 100%. Fit the phone to the canvas." title="Fit to canvas">100%</button>
-      <button class="bl-tile" type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in (Ctrl + scroll)"><span aria-hidden="true">+</span></button>
+      <button class="bl-tile bl-tile--glyph" type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out (Ctrl + scroll)"><span aria-hidden="true">−</span></button>
+      <button class="bl-tile bl-tile--value" type="button" id="zoom-fit" aria-label="Zoom 100%. Fit the phone to the canvas." title="Fit to canvas">100%</button>
+      <button class="bl-tile bl-tile--glyph" type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in (Ctrl + scroll)"><span aria-hidden="true">+</span></button>
     </div>
     <div class="bl-tilegroup">
       <button class="bl-tile" type="button" data-theme-toggle aria-label="Switch light or dark"><svg class="bl-icon"><use href="#i-sun"/></svg></button>
@@ -35,6 +35,7 @@
       <button class="bl-tile bl-hide-phone" type="button" id="gesture" aria-pressed="false" aria-label="Gesture mode, experimental. Uses your webcam; video stays on this device." title="Gesture mode (experimental)"><svg class="bl-icon"><use href="#i-hand"/></svg></button>
       <button class="bl-tile bl-hide-phone" type="button" id="voice" aria-pressed="false" aria-label="Voice commands: click or hold V and speak"><svg class="bl-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     </div>
+    <button class="bl-tile bl-hide-phone" type="button" id="share" aria-label="Copy a link to this layout" title="Copy a link to this layout"><svg class="bl-icon"><use href="#i-link"/></svg></button>
     <button class="bl-tile bl-tile--emph bl-hide-phone" type="button" id="export" aria-label="Export project file"><svg class="bl-icon"><use href="#i-export"/></svg></button>
   </header>
 
@@ -53,7 +54,7 @@
     </section>
     <section class="pg-tray" aria-label="Add a card">
       <h2 class="bl-label">Add a card</h2>
-      <div class="pg-examples" role="group" aria-label="Cards you can add" id="tray"></div>
+      <div class="bl-tray" role="group" aria-label="Cards you can add" id="tray"></div>
       <p class="pg-help">New cards park beside the phone; drag them in. To remove one, select it and press Delete.</p>
     </section>
     <section aria-label="Rule list">

@@ -69,7 +69,7 @@ function node(spec: Spec, id: string): string {
       return `<span class="fd-btn${v === "primary" ? "" : " fd-btn--soft"} bl-el" data-id="${esc(id)}" style="height:${num(p.size, 40)}px">${v === "primary" ? icon("swap") : icon("arrowIn")}${esc(p.label)}</span>`;
 
     case "SpendingChart": {
-      if (v === "summary") return block("fd-card fd-spend fd-spend--summary",
+      if (v === "light") return block("fd-card fd-spend fd-spend--summary",
         `<div class="fd-row"><small>Spending this month</small><small>Budget $3,000</small></div><strong>${money(p.total)}</strong><div class="fd-meter"><i style="width:78%"></i></div><small class="fd-muted">78% of budget · 9 days left</small>`);
       const bars = [42, 64, 38, 80, 56, 92, 30];
       const days = ["M", "T", "W", "T", "F", "S", "S"];

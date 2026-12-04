@@ -9,6 +9,8 @@
    ========================================================================== */
 import type { Session } from "./session";
 
+declare const BL: { say(t: string): void } | undefined;
+
 export const TOUR_KEY = "bricklaw:tour-done";
 
 interface Step { target: string; title: string; body: string; done?: (s: Session) => boolean; place?: "left" | "right" | "below" }
@@ -43,10 +45,10 @@ export function initTour(session: () => Session | null, opts: { storage?: Storag
     stop(false);
     i = 0;
     el = document.createElement("div");
-    el.className = "pg-tour";
+    el.className = "bl-coach";
     el.setAttribute("role", "dialog");
     el.setAttribute("aria-live", "polite");
-    el.setAttribute("aria-label", "Tour");
+    el.setAttribute("aria-labelledby", "coach-title");
     document.body.appendChild(el);
     el.addEventListener("click", e => {
       const act = (e.target as HTMLElement).closest<HTMLElement>("[data-tour]")?.dataset.tour;
@@ -63,11 +65,13 @@ export function initTour(session: () => Session | null, opts: { storage?: Storag
     const st = STEPS[i];
     if (!el || !st) return;
     const last = i === STEPS.length - 1;
-    el.innerHTML = `<p class="pg-tour__count">${i + 1} of ${STEPS.length}</p><b>${st.title}</b><p>${st.body}</p>
-      <div class="pg-tour__foot"><button class="bl-btn bl-btn--quiet bl-btn--sm" type="button" data-tour="skip">${last ? "Close" : "Skip tour"}</button><button class="bl-btn bl-btn--primary bl-btn--sm" type="button" data-tour="${last ? "skip" : "next"}">${last ? "Done" : "Next"}</button></div>`;
-    document.querySelectorAll(".pg-tour-target").forEach(n => n.classList.remove("pg-tour-target"));
-    document.querySelector(st.target)?.classList.add("pg-tour-target");
+    el.innerHTML = `<p class="bl-coach__count">${i + 1} of ${STEPS.length}</p><h2 class="bl-coach__title" id="coach-title">${st.title}</h2><p>${st.body}</p>
+      <div class="bl-coach__foot"><button class="bl-btn bl-btn--quiet bl-btn--sm" type="button" data-tour="skip">${last ? "Close" : "Skip tour"}</button><button class="bl-btn bl-btn--primary bl-btn--sm" type="button" data-tour="${last ? "skip" : "next"}">${last ? "Done" : "Next"}</button></div>`;
+    document.querySelectorAll(".bl-coach-target").forEach(n => n.classList.remove("bl-coach-target"));
+    document.querySelector(st.target)?.classList.add("bl-coach-target");
     place();
+    // Screen readers hear each step without the tour taking focus away from the canvas.
+    try { BL?.say(`Tour, step ${i + 1} of ${STEPS.length}: ${st.title}. ${st.body}${last ? "" : " Press Escape to close the tour."}`); } catch { /* no announcer */ }
   }
 
   function place() {
@@ -97,7 +101,7 @@ export function initTour(session: () => Session | null, opts: { storage?: Storag
     if (finished) markSeen();
     clearInterval(timer);
     unsub?.(); unsub = null;
-    document.querySelectorAll(".pg-tour-target").forEach(n => n.classList.remove("pg-tour-target"));
+    document.querySelectorAll(".bl-coach-target").forEach(n => n.classList.remove("bl-coach-target"));
     el?.remove(); el = null; i = -1;
   }
 

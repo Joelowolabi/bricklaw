@@ -1,0 +1,453 @@
+{
+  "schemaVersion": 1,
+  "name": "Pocket, a finance app home screen",
+  "catalog": {
+    "components": {
+      "Screen": {
+        "label": "screen"
+      },
+      "Header": {
+        "label": "header",
+        "variants": {
+          "detailed": {
+            "detail": "detailed",
+            "kb": 2
+          },
+          "simple": {
+            "detail": "simple",
+            "kb": 1
+          }
+        }
+      },
+      "BalanceCard": {
+        "label": "balance card",
+        "variants": {
+          "detailed": {
+            "detail": "detailed",
+            "kb": 3
+          },
+          "simple": {
+            "detail": "simple",
+            "kb": 1
+          }
+        }
+      },
+      "QuickActions": {
+        "label": "quick actions"
+      },
+      "Button": {
+        "label": "button"
+      },
+      "SpendingChart": {
+        "label": "spending chart",
+        "variants": {
+          "full": {
+            "weight": "heavy",
+            "detail": "detailed",
+            "kb": 120
+          },
+          "light": {
+            "weight": "light",
+            "detail": "simple",
+            "kb": 2
+          }
+        }
+      },
+      "Insight": {
+        "label": "insight card",
+        "variants": {
+          "media": {
+            "weight": "heavy",
+            "kb": 48
+          },
+          "light": {
+            "weight": "light",
+            "kb": 1
+          }
+        }
+      },
+      "Transactions": {
+        "label": "transactions list",
+        "variants": {
+          "detailed": {
+            "detail": "detailed",
+            "kb": 4
+          },
+          "simple": {
+            "detail": "simple",
+            "kb": 2
+          }
+        }
+      },
+      "NavBar": {
+        "label": "nav bar"
+      },
+      "SavingsGoal": {
+        "label": "savings goal"
+      },
+      "Promo": {
+        "label": "promo banner",
+        "variants": {
+          "media": {
+            "weight": "heavy",
+            "kb": 64
+          },
+          "light": {
+            "weight": "light",
+            "kb": 1
+          }
+        }
+      }
+    }
+  },
+  "rules": [
+    {
+      "id": "one-primary-action",
+      "name": "One primary action",
+      "type": "count-limit",
+      "match": {
+        "type": "Button",
+        "props": {
+          "variant": "primary"
+        }
+      },
+      "max": 1
+    },
+    {
+      "id": "balance-has-currency",
+      "name": "Balance shows its currency",
+      "type": "required-part",
+      "match": {
+        "type": "BalanceCard"
+      },
+      "prop": "currency"
+    },
+    {
+      "id": "on-the-grid",
+      "name": "On the 8 px grid",
+      "type": "placement",
+      "match": {
+        "type": [
+          "Header",
+          "BalanceCard",
+          "QuickActions",
+          "SpendingChart",
+          "Insight",
+          "Transactions",
+          "SavingsGoal",
+          "Promo",
+          "NavBar"
+        ]
+      },
+      "check": "grid",
+      "step": 8
+    },
+    {
+      "id": "no-overlap",
+      "name": "No overlaps",
+      "type": "placement",
+      "match": {
+        "type": [
+          "Header",
+          "BalanceCard",
+          "QuickActions",
+          "SpendingChart",
+          "Insight",
+          "Transactions",
+          "SavingsGoal",
+          "Promo",
+          "NavBar"
+        ]
+      },
+      "check": "no-overlap"
+    },
+    {
+      "id": "header-on-top",
+      "name": "Header on top",
+      "type": "placement",
+      "match": {
+        "type": "Header"
+      },
+      "check": "above",
+      "other": {
+        "type": [
+          "BalanceCard",
+          "QuickActions",
+          "SpendingChart",
+          "Insight",
+          "Transactions",
+          "SavingsGoal",
+          "Promo",
+          "NavBar"
+        ]
+      }
+    },
+    {
+      "id": "nav-at-bottom",
+      "name": "Nav at the bottom",
+      "type": "placement",
+      "match": {
+        "type": [
+          "Header",
+          "BalanceCard",
+          "QuickActions",
+          "SpendingChart",
+          "Insight",
+          "Transactions",
+          "SavingsGoal",
+          "Promo"
+        ]
+      },
+      "check": "above",
+      "other": {
+        "type": "NavBar"
+      }
+    },
+    {
+      "id": "big-enough-to-tap",
+      "name": "Big enough to tap",
+      "type": "allowed-values",
+      "match": {
+        "type": "Button"
+      },
+      "prop": "size",
+      "min": 40
+    },
+    {
+      "id": "card-corners",
+      "name": "Card corners on the scale",
+      "type": "allowed-values",
+      "match": {
+        "type": [
+          "BalanceCard",
+          "SpendingChart",
+          "Insight",
+          "Transactions",
+          "SavingsGoal",
+          "Promo"
+        ]
+      },
+      "prop": "radius",
+      "values": [
+        12,
+        16,
+        24
+      ]
+    },
+    {
+      "id": "button-spacing",
+      "name": "Button spacing on the scale",
+      "type": "allowed-values",
+      "match": {
+        "type": "QuickActions"
+      },
+      "prop": "gap",
+      "values": [
+        8,
+        12,
+        16
+      ]
+    },
+    {
+      "id": "no-heavy-chart",
+      "name": "No heavy chart on slow networks",
+      "type": "context-condition",
+      "when": {
+        "network": "slow"
+      },
+      "match": {
+        "type": "SpendingChart",
+        "props": {
+          "variant": "full"
+        }
+      },
+      "effect": "forbid"
+    },
+    {
+      "id": "no-heavy-promo",
+      "name": "No heavy promo on slow networks",
+      "type": "context-condition",
+      "when": {
+        "network": "slow"
+      },
+      "match": {
+        "type": "Promo",
+        "props": {
+          "variant": "media"
+        }
+      },
+      "effect": "forbid"
+    },
+    {
+      "id": "one-promo",
+      "name": "One promo at most",
+      "type": "count-limit",
+      "match": {
+        "type": "Promo"
+      },
+      "max": 1
+    },
+    {
+      "id": "stays-on-screen",
+      "name": "Stays on the screen",
+      "type": "placement",
+      "match": {
+        "type": [
+          "Header",
+          "BalanceCard",
+          "QuickActions",
+          "SpendingChart",
+          "Insight",
+          "Transactions",
+          "SavingsGoal",
+          "Promo",
+          "NavBar"
+        ]
+      },
+      "check": "inside",
+      "enabled": false
+    }
+  ],
+  "context": {
+    "audience": "regular",
+    "network": "fast",
+    "networkSource": "manual"
+  },
+  "spec": {
+    "root": "screen",
+    "elements": {
+      "screen": {
+        "type": "Screen",
+        "props": {
+          "w": 360,
+          "h": 760
+        },
+        "children": [
+          "head",
+          "balance",
+          "actions",
+          "spending",
+          "insight",
+          "activity",
+          "nav"
+        ]
+      },
+      "head": {
+        "type": "Header",
+        "props": {
+          "x": 16,
+          "y": 16,
+          "w": 328,
+          "h": 48,
+          "title": "Good morning, Ada",
+          "variant": "detailed"
+        },
+        "children": []
+      },
+      "balance": {
+        "type": "BalanceCard",
+        "props": {
+          "x": 16,
+          "y": 80,
+          "w": 328,
+          "h": 136,
+          "amount": 12480.5,
+          "currency": "USD",
+          "radius": 16,
+          "variant": "detailed"
+        },
+        "children": []
+      },
+      "actions": {
+        "type": "QuickActions",
+        "props": {
+          "x": 16,
+          "y": 232,
+          "w": 328,
+          "h": 72,
+          "gap": 12
+        },
+        "children": [
+          "send",
+          "request",
+          "topup"
+        ]
+      },
+      "send": {
+        "type": "Button",
+        "props": {
+          "label": "Send",
+          "variant": "primary",
+          "size": 48
+        },
+        "children": []
+      },
+      "request": {
+        "type": "Button",
+        "props": {
+          "label": "Request",
+          "variant": "secondary",
+          "size": 48
+        },
+        "children": []
+      },
+      "topup": {
+        "type": "Button",
+        "props": {
+          "label": "Top up",
+          "variant": "secondary",
+          "size": 48
+        },
+        "children": []
+      },
+      "spending": {
+        "type": "SpendingChart",
+        "props": {
+          "x": 16,
+          "y": 320,
+          "w": 328,
+          "h": 152,
+          "total": 2340,
+          "radius": 16,
+          "variant": "full"
+        },
+        "children": []
+      },
+      "insight": {
+        "type": "Insight",
+        "props": {
+          "x": 16,
+          "y": 488,
+          "w": 328,
+          "h": 64,
+          "title": "You spent 12% less on food",
+          "radius": 12,
+          "variant": "media"
+        },
+        "children": []
+      },
+      "activity": {
+        "type": "Transactions",
+        "props": {
+          "x": 16,
+          "y": 568,
+          "w": 328,
+          "h": 120,
+          "radius": 16,
+          "variant": "detailed"
+        },
+        "children": []
+      },
+      "nav": {
+        "type": "NavBar",
+        "props": {
+          "x": 0,
+          "y": 704,
+          "w": 360,
+          "h": 56
+        },
+        "children": []
+      }
+    }
+  }
+}

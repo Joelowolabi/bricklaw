@@ -44,7 +44,7 @@ npm run build
 Check a project from the command line (after `npm run build`):
 
 ```bash
-node packages/core/dist/cli.js validate packages/core/fixtures/mama-titi.json --network slow
+node packages/core/dist/cli.js validate packages/core/fixtures/finance.json --network slow
 ```
 
 It exits with `0` if every rule passes, `1` if a rule fails (so it can gate a build), and `2` if the file can't be read.

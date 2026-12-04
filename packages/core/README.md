@@ -13,12 +13,14 @@ npx bricklaw validate project.json
 ```
 
 ```
-Bricklaw · Mama Titi's Kitchen · network slow, audience regular
+Bricklaw · Pocket, a finance app home screen · network slow, audience regular
 
-PASS  one-primary-action     1 primary button in view, limit 1.
-FAIL  no-heavy-media         4 media dish cards or promo banners shown while network is slow. Not allowed.  [#promo #dish-1 #dish-2 #dish-3]
+PASS  one-primary-action    1 primary button in view, limit 1.
+PASS  on-the-grid           All 7 elements sit on the 8 px grid.
+PASS  header-on-top         Header sits above the other cards.
+FAIL  no-heavy-chart        1 full spending chart shown while network is slow. Not allowed.  [#spending]
 ...
-10 rules: 9 pass, 1 fail.
+13 rules: 11 pass, 1 fail, 1 off.
 ```
 
 | Option | Does |
@@ -57,7 +59,7 @@ const result = apply(current, next.spec, next.report, "resolve");          // th
 | `ordering` | One kind comes before, or sits inside, another | Order summary before checkout |
 | `placement` | Free layouts: boxes (x, y, w, h) sit on a grid, stay on the screen, never overlap, or sit above other boxes | Header above everything; no overlapping cards |
 
-See `fixtures/mama-titi.json` for a complete project.
+See `fixtures/finance.json` for a complete free-canvas project (placement rules, boxes), and `fixtures/mama-titi.json` for a stacked layout (ordering rules).
 
 ## Develop
 

@@ -143,6 +143,7 @@
   --color-focus:#111111;
   --color-canvas:#EAEAEA; --color-canvas-dot:#CFCFCF;                 /* A: dotted canvas */
   --color-select:var(--color-accent); --color-select-edge:var(--color-ink);
+  --color-guide:#0A7EA8;              /* alignment guides on the free canvas: kept apart from fail pink and selection yellow */
   --color-drag:rgba(255,209,46,.24);
   --color-scrim:rgba(0,0,0,.5);
 }
@@ -163,6 +164,7 @@
     --color-ai:#B9A6FF;   --color-ai-bg:#1C1733;
     --color-focus:#FFD12E;
     --color-canvas:#0A0A0A; --color-canvas-dot:#262626;
+    --color-guide:#4CC9F0;
     --color-scrim:rgba(0,0,0,.6);
     --shadow-float:0 12px 32px rgba(0,0,0,.5),0 0 0 1px #333333;
   }
@@ -181,6 +183,7 @@
   --color-ai:#B9A6FF;   --color-ai-bg:#1C1733;
   --color-focus:#FFD12E;
   --color-canvas:#0A0A0A; --color-canvas-dot:#262626;
+  --color-guide:#4CC9F0;
   --color-scrim:rgba(0,0,0,.6);
   --shadow-float:0 12px 32px rgba(0,0,0,.5),0 0 0 1px #333333;
 }

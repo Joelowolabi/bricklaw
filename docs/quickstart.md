@@ -32,12 +32,15 @@ npx bricklaw validate bricklaw-project.json
 You should see the same verdicts as the playground's right panel:
 
 ```
-Bricklaw · Mama Titi's Kitchen · network fast, audience regular
+Bricklaw · Pocket, a finance app home screen · network fast, audience regular
 
-PASS  one-primary-action     1 primary button in view, limit 1.
-PASS  dish-has-price         All 3 dish cards have a price.
+PASS  one-primary-action    1 primary button in view, limit 1.
+PASS  balance-has-currency  The balance card has a currency.
+PASS  on-the-grid           All 7 elements sit on the 8 px grid.
+PASS  no-overlap            None of the 7 elements overlap.
+PASS  header-on-top         Header sits above the other cards.
 ...
-10 rules: 10 pass, 0 fail.
+13 rules: 12 pass, 0 fail, 1 off.
 ```
 
 Try a different context without editing the file:
@@ -46,7 +49,7 @@ Try a different context without editing the file:
 npx bricklaw validate bricklaw-project.json --network slow
 ```
 
-On the sample project this fails "No heavy media", because the media cards are still shown. Add `--resolve` to let Bricklaw choose the light variants first, as the playground does when you switch to Slow:
+On the sample project this fails "No heavy chart on slow networks", because the full spending chart is still shown. Add `--resolve` to let Bricklaw choose the light variants first, as the playground does when you switch to Slow:
 
 ```bash
 npx bricklaw validate bricklaw-project.json --network slow --resolve

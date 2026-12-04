@@ -164,6 +164,23 @@ export class Session {
     this.commit();
   }
 
+  /** Open a layout someone shared as a link (already checked by share.ts). One undo step back to your own work. */
+  loadShared(state: { spec: Spec; rules: Rule[]; context: Context }) {
+    this.checkpoint();
+    this.rules = structuredClone(state.rules);
+    this.context = { ...state.context };
+    this.base = structuredClone(state.spec);
+    this.suggestedBy = null;
+    const report = validate(state.spec, this.rules, { context: this.context, catalog: this.project.catalog });
+    const res = apply(null, state.spec, report, "resolve");
+    this.applied = res.applied ? res.state : { spec: structuredClone(state.spec), report, origin: "resolve" };
+    this.flagged = res.applied ? null : report;
+    this.note = { kind: "info", title: "Opened a shared layout",
+      body: res.applied ? `All ${report.counts.pass} active rules pass. Undo to go back to your own work.` : "Some rules fail on this layout, so it is shown flagged. Undo to go back to your own work.", refs: [] };
+    this.log("resolve", "Opened a shared layout", res.applied);
+    this.commit();
+  }
+
   resetRule(id: string) {
     const original = this.project.rules.find(r => r.id === id);
     if (original) this.updateRule(structuredClone(original));
