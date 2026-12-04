@@ -184,3 +184,11 @@ body:has(.pg-dragging) .pg-hint{opacity:0;pointer-events:none}
 @keyframes pg-pulse{0%,100%{outline-offset:4px}50%{outline-offset:8px}}
 @media (prefers-reduced-motion:reduce){.pg-tour-target{animation:none}.pg-tour{transition:none}}
 .pg-startover__btns{display:flex;gap:var(--space-2);flex-wrap:wrap}
+
+/* Phones: view-only, so no parking room around the phone; keep it centred and
+   don't let parked cards push the canvas sideways. */
+@media (max-width:699px){
+  #board.bl-artboard{margin:var(--space-4) auto var(--space-12);zoom:1!important}
+  .bl-shell>.bl-canvas{overflow-x:hidden}
+  .pg-zoom{display:none}
+}

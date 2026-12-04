@@ -1,5 +1,6 @@
 import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
 import type { Plugin } from "vite";
 
 const core = fileURLToPath(new URL("../../packages/core/src/index.ts", import.meta.url));
@@ -32,10 +33,18 @@ function suggestDev(): Plugin {
   };
 }
 
+/* `vite preview` sends the same security headers as production (vercel.json), so the browser tests catch anything the policy would block. */
+function productionHeaders(): Record<string, string> {
+  const cfg = JSON.parse(readFileSync(fileURLToPath(new URL("../../vercel.json", import.meta.url)), "utf8"));
+  const all = (cfg.headers ?? []).find((h: { source: string }) => h.source === "/(.*)");
+  return Object.fromEntries((all?.headers ?? []).map((h: { key: string; value: string }) => [h.key, h.value]));
+}
+
 export default defineConfig({
   plugins: [suggestDev()],
   resolve: { alias: { "@bricklaw/core": core } },
   server: { port: 5173, strictPort: true },
+  preview: { port: 4175, strictPort: true, headers: productionHeaders() },
   build: { target: "es2022", sourcemap: true },
   test: { environment: "node", include: ["test/**/*.test.ts"] },
 });

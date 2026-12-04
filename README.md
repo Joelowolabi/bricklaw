@@ -36,7 +36,8 @@ Needs Node 20 or newer.
 ```bash
 npm install
 npm run dev          # playground at http://localhost:5173
-npm test             # 150 tests: 41 core, 109 playground
+npm test             # 184 tests: 56 core, 128 playground
+npm run test:e2e -w @bricklaw/playground   # 7 browser tests in your installed Chrome (real mouse, production headers)
 npm run build
 ```
 
