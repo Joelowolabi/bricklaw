@@ -112,12 +112,16 @@ test.describe("on a phone", () => {
 });
 
 test("Copy link puts the layout in a link that opens it again", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  // Headless Linux browsers (the GitHub check) return an empty system clipboard, so capture what the app writes.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t: string) => { (window as unknown as { __copied: string }).__copied = t; } } });
+  });
   await open(page);
   await drag(page, "balance", 420, 0);
   await expect(note(page)).toContainText("Moved balance card");
   await page.locator("#share").click();
-  const link = await page.evaluate(() => navigator.clipboard.readText());
+  await expect(page.locator(".bl-toasts")).toContainText("Link copied");
+  const link = await page.evaluate(() => (window as unknown as { __copied: string }).__copied);
   expect(link).toMatch(/#s=[A-Za-z0-9_-]+$/);
   const other = await context.newPage();
   await other.addInitScript(() => { localStorage.removeItem("bricklaw:session"); localStorage.setItem("bricklaw:tour-done", "1"); });
