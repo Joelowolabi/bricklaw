@@ -85,3 +85,14 @@
 .fd-nav__item{display:grid;justify-items:center;gap:2px;color:#9A9DB2}
 .fd-nav__item small{color:inherit;font-size:10.5px;font-weight:600}
 .fd-nav__item.is-on{color:var(--fd-accent)}
+
+/* savings goal */
+.fd-goal{gap:8px}
+.fd-goal .fd-meter i{background:linear-gradient(90deg,#34C38F,#0E8A5F)}
+
+/* promo banner: media | light */
+.fd-promo{flex-direction:row;align-items:center;gap:12px;padding:10px 14px;background:linear-gradient(120deg,#FFF4E5,#FFE3EC)}
+.fd-promo b{display:block;font-size:13px}
+.fd-promo>span:nth-child(2){flex:1;min-width:0}
+.fd-promo__art{width:44px;height:44px;border-radius:12px;flex:none;background:radial-gradient(circle at 30% 30%,#FFD36E,#FF8A5B 60%,#E5486F)}
+.fd-promo--light{background:var(--fd-card);border:1px dashed #F2B8C6;box-shadow:none}

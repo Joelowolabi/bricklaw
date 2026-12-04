@@ -13,6 +13,7 @@ import { describeFixes, snapAllowedValues } from "./repair";
 export const STORE_KEY = "bricklaw:session";
 export const STORE_VERSION = 1;
 export const UNDO_LIMIT = 20;
+export const EDIT_WORD: Record<EditKind, string> = { move: "Move", resize: "Resize", add: "Add", remove: "Removal" };
 
 export interface StorageLike { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 
@@ -232,7 +233,7 @@ export class Session {
       this.commit();
     } else {
       const blame = added.length ? added : failing;
-      this.note = { kind: "reverted", title: `${kind === "move" ? "Move" : "Resize"} reverted`,
+      this.note = { kind: "reverted", title: `${EDIT_WORD[kind]} reverted`,
         body: `It broke ${blame.map(v => v.ruleName).join(", ")}: ${blame[0]?.reason ?? report.structure[0] ?? ""} The layout is unchanged.${this.alreadyFailing(failing, added)}`, refs: blame.flatMap(v => v.elements) };
       this.log(origin, `${label}: reverted`, false);
       this.emit();

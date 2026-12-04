@@ -20,6 +20,7 @@ export type VoiceAction =
   | { kind: "select"; type: string; nth: number }
   | { kind: "select-step"; dir: 1 | -1 }
   | { kind: "deselect" }
+  | { kind: "remove"; target?: Target }
   | { kind: "undo" }
   | { kind: "redo" }
   | { kind: "reresolve" };
@@ -30,7 +31,9 @@ const NOUNS: [RegExp, string][] = [
   [/\b(balance( card)?|total balance|wallet|money card)\b/, "BalanceCard"],
   [/\b(spending( chart)?|chart|graph|budget)\b/, "SpendingChart"],
   [/\b(transactions?( list)?|activity|recent|history|payments list)\b/, "Transactions"],
-  [/\b(insight( card)?|tip|banner|promo)\b/, "Insight"],
+  [/\b(savings( goal)?|goal)\b/, "SavingsGoal"],
+  [/\b(promo( banner)?|offer)\b/, "Promo"],
+  [/\b(insight( card)?|tip|banner)\b/, "Insight"],
   [/\b(nav( bar)?|navigation|tab bar|tabs|bottom bar)\b/, "NavBar"],
   [/\b(header|greeting|title|top bar)\b/, "Header"],
   [/\b(send( button)?|request( button)?|top up( button)?|button)\b/, "Button"],
@@ -85,6 +88,7 @@ export function parseCommand(text: string): VoiceAction | null {
   // Resize the target
   const much = has(/\b(much|a lot|way|lots|really)\b/) ? 2 : 1;
   const target = findTarget(t);
+  if (has(/^(remove|delete|get rid of|take away|drop)\b/)) return { kind: "remove", target };
   if (has(/\b(bigger|larger|grow|increase|taller|enlarge|scale up)\b/)) return { kind: "resize", dir: 1, steps: much, target };
   if (has(/\b(smaller|shrink|decrease|shorter|reduce|scale down)\b/)) return { kind: "resize", dir: -1, steps: much, target };
 

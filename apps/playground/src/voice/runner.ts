@@ -7,7 +7,7 @@
    ========================================================================== */
 import { boxOf, walk, type Spec } from "@bricklaw/core";
 import type { Session, EditResult } from "../session";
-import { column, columnGap, gridStep, hasBox, indexOf, reorder, resizeProp, resizeSteps, respace, setBox, setProp, siblingsOf, stepValue, swapInColumn, type EditKind } from "../edit";
+import { column, columnGap, gridStep, hasBox, indexOf, removeCard, reorder, resizeProp, resizeSteps, respace, setBox, setProp, siblingsOf, stepValue, swapInColumn, type EditKind } from "../edit";
 import { actionName, parseCommand, type Target, type VoiceAction } from "./commands";
 
 export interface VoiceHost {
@@ -141,6 +141,14 @@ function apply(a: VoiceAction, host: VoiceHost): { ok: boolean; message: string 
       host.select(id); return { ok: true, message: `Selected ${label(s, spec, id)}` };
     }
     case "deselect": host.select(null); return { ok: true, message: "Selection cleared" };
+    case "remove": {
+      const id = targetOf(a.target); if (!id) return noTarget;
+      if (!hasBox(spec, id)) return { ok: false, message: `${label(s, spec, id)} sits inside its row. Remove the row instead.` };
+      const name = label(s, spec, id);
+      const res = host.edit(removeCard(spec, id), "remove", `Removed ${name}`);
+      if (res.applied) host.select(null);
+      return result(res, `${name} removed`);
+    }
     case "undo": if (!s.canUndo) return { ok: false, message: "Nothing to undo." }; s.undo(); return { ok: true, message: "Undone" };
     case "redo": if (!s.canRedo) return { ok: false, message: "Nothing to redo." }; s.redo(); return { ok: true, message: "Redone" };
     case "reresolve": return s.reResolve() ? { ok: true, message: "Re-resolved: every rule passes" } : { ok: false, message: s.note?.body ?? "No layout passes every rule." };

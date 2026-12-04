@@ -54,6 +54,8 @@ describe("parseCommand", () => {
     ["next", { kind: "select-step", dir: 1 }],
     ["undo", { kind: "undo" }],
     ["fix it", { kind: "reresolve" }],
+    ["remove it", { kind: "remove" }],
+    ["delete the insight card", { kind: "remove", target: { type: "Insight", nth: 0 } }],
   ])("%s", (text, expected) => {
     expect(parseCommand(text)).toEqual(expected);
   });
@@ -152,6 +154,16 @@ describe("runCommand: instant lane", () => {
     for (let i = 0; i < 12; i++) runCommand("much bigger", r.host);
     expect(r.s.applied.spec.elements.send!.props!.size).toBe(96);
     expect(runCommand("bigger", r.host)).toMatchObject({ ok: false, message: expect.stringMatching(/largest allowed/) });
+  });
+});
+
+describe("runCommand: remove", () => {
+  it("removes a named card through the rules, and says when a button is not a card", () => {
+    const r = rig();
+    expect(runCommand("delete the insight card", r.host)).toMatchObject({ ok: true });
+    expect(r.s.applied.spec.elements.insight).toBeUndefined();
+    r.host.select("send");
+    expect(runCommand("remove it", r.host)).toMatchObject({ ok: false, message: expect.stringMatching(/inside its row/) });
   });
 });
 

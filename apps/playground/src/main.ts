@@ -6,6 +6,9 @@ import "../../../design-system/system.js";
 import { parseProject, type Audience, type Network, type Rule, type Issue } from "@bricklaw/core";
 import { Session, describeCtx } from "./session";
 import { renderLayout } from "./render-layout";
+import { initView } from "./view";
+import { initTour } from "./tour";
+import { CARD_TEMPLATES, addCard } from "./edit";
 import { ruleRow, editor, readEditor } from "./editors";
 import { track, loadBucket } from "./analytics";
 import { initCanvas } from "./canvas";
@@ -54,6 +57,7 @@ async function load() {
     session = Session.start(project, { storage: safeStorage(), track });
     session.subscribe(render);
     suggester = new Suggester({ session: () => session, track, onState: st => { suggestState = st; renderSuggest(); } });
+    $("tray").innerHTML = CARD_TEMPLATES.map((t, i) => `<button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-add="${i}">${icon("plus")}${esc(t.label)}</button>`).join("");
     $("examples").innerHTML = EXAMPLES.map(x => `<button class="bl-btn bl-btn--secondary bl-btn--sm" type="button" data-example="${x.id}" title="${esc(x.intent)}">${esc(x.label)}</button>`).join("");
     render();
     gestures ??= initGestures({
@@ -101,10 +105,12 @@ function render() {
   const stage = $("stage");
   if (!stage.querySelector(".bl-artboard")) {
     stage.innerHTML = `<div class="bl-artboard" id="board"></div>`;
-    canvas = initCanvas({ board: $("board"), hint: $("edit-hint"), session: () => session, draw: drawBoard });
+    canvas = initCanvas({ board: $("board"), hint: $("edit-hint"), session: () => session, draw: drawBoard, zoom: () => view.zoom() });
+    fitSoon = true;
   }
   if (canvas?.hasPending()) canvas.cancel();
   drawBoard(s.applied.spec, "applied");
+  if (fitSoon) { fitSoon = false; view.fit(); setTimeout(() => tour.start(), 700); }
 
   // top bar
   setLstate(s.layoutState);
@@ -322,6 +328,9 @@ document.addEventListener("click", e => {
   if (act === "own-key") { showKeyForm = true; renderSuggest(); $("own-key").focus(); return; }
   if (act === "own-key-cancel") { showKeyForm = false; renderSuggest(); $("intent").focus(); return; }
   if (act === "own-key-clear") { suggester?.setOwnKey(null); renderSuggest(); BL.say("Key forgotten."); return; }
+  if (t.closest("[data-act=tour]")) { if (session.context.network !== "fast") session.setContext({ network: "fast", networkSource: "manual" }); return tour.start(true); }
+  const add = t.closest<HTMLElement>("[data-add]");
+  if (add) return addFromTray(Number(add.dataset.add));
   const ex = t.closest<HTMLElement>("[data-example]");
   if (ex) return runExample(ex.dataset.example!);
 
@@ -423,6 +432,25 @@ function toast(kind: "success" | "error", title: string, html: string) {
   if (!host) { host = document.createElement("div"); host.className = "bl-toasts"; document.body.appendChild(host); }
   host.insertAdjacentHTML("beforeend", `<div class="bl-msg bl-toast" role="${kind === "error" ? "alert" : "status"}">${icon(kind === "error" ? "fail" : "pass")}<div><b>${esc(title)}</b><p>${html}</p></div><button class="bl-iconbtn" type="button" aria-label="Dismiss" data-dismiss>${icon("x")}</button></div>`);
 }
+/** Add a card from the tray: parked beside the phone, checked like any other edit, then selected. */
+function addFromTray(i: number) {
+  const t = CARD_TEMPLATES[i];
+  if (!t || !session) return;
+  if (canvas?.hasPending()) canvas.cancel();
+  const { spec, id } = addCard(session.applied.spec, t);
+  const res = session.proposeEdit(spec, "add", `Added ${t.label.toLowerCase()} #${id}`);
+  if (res.applied) { canvas?.voice.select(id); BL.say(`Added ${t.label}. It is parked beside the phone; drag it in.`); }
+  else BL.say(`Not added. It would break ${res.failing.map(v => v.ruleName).join(", ")}.`);
+}
+
+const tour = initTour(() => session);
+
+/* Canvas view: zoom and pan (view.ts). */
+let fitSoon = false;
+const view = initView({ area: document.querySelector<HTMLElement>(".bl-canvas")!, board: () => document.getElementById("board"), pct: $("zoom-fit"), onChange: () => canvas?.decorate() });
+$("zoom-in").addEventListener("click", () => view.step(1));
+$("zoom-out").addEventListener("click", () => view.step(-1));
+$("zoom-fit").addEventListener("click", () => view.fit());
 $("undo").addEventListener("click", () => session?.undo());
 $("redo").addEventListener("click", () => session?.redo());
 document.addEventListener("keydown", e => {

@@ -21,9 +21,9 @@ class BrokenStorage implements StorageLike {
 const tracked = () => { const ev: { name: string; props?: Record<string, unknown> }[] = []; return { ev, track: (name: string, props?: Record<string, unknown>) => ev.push({ name, props }) }; };
 
 describe("sample project", () => {
-  it("is the same file as the core fixture, so the playground and the CLI agree", () => {
+  it("is the same project as the core fixture, so the playground tests and the CLI agree", () => {
     const core = readFileSync(fileURLToPath(new URL("../../../packages/core/fixtures/mama-titi.json", import.meta.url)), "utf8");
-    expect(sampleText).toBe(core);
+    expect(JSON.parse(sampleText)).toEqual(JSON.parse(core));   // line endings may differ on Windows checkouts
   });
 });
 

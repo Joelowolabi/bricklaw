@@ -81,6 +81,22 @@
       },
       "NavBar": {
         "label": "nav bar"
+      },
+      "SavingsGoal": {
+        "label": "savings goal"
+      },
+      "Promo": {
+        "label": "promo banner",
+        "variants": {
+          "media": {
+            "weight": "heavy",
+            "kb": 64
+          },
+          "light": {
+            "weight": "light",
+            "kb": 1
+          }
+        }
       }
     }
   },
@@ -118,6 +134,8 @@
           "SpendingChart",
           "Insight",
           "Transactions",
+          "SavingsGoal",
+          "Promo",
           "NavBar"
         ]
       },
@@ -136,6 +154,8 @@
           "SpendingChart",
           "Insight",
           "Transactions",
+          "SavingsGoal",
+          "Promo",
           "NavBar"
         ]
       },
@@ -156,6 +176,8 @@
           "SpendingChart",
           "Insight",
           "Transactions",
+          "SavingsGoal",
+          "Promo",
           "NavBar"
         ]
       }
@@ -171,7 +193,9 @@
           "QuickActions",
           "SpendingChart",
           "Insight",
-          "Transactions"
+          "Transactions",
+          "SavingsGoal",
+          "Promo"
         ]
       },
       "check": "above",
@@ -198,7 +222,9 @@
           "BalanceCard",
           "SpendingChart",
           "Insight",
-          "Transactions"
+          "Transactions",
+          "SavingsGoal",
+          "Promo"
         ]
       },
       "prop": "radius",
@@ -238,6 +264,30 @@
       "effect": "forbid"
     },
     {
+      "id": "no-heavy-promo",
+      "name": "No heavy promo on slow networks",
+      "type": "context-condition",
+      "when": {
+        "network": "slow"
+      },
+      "match": {
+        "type": "Promo",
+        "props": {
+          "variant": "media"
+        }
+      },
+      "effect": "forbid"
+    },
+    {
+      "id": "one-promo",
+      "name": "One promo at most",
+      "type": "count-limit",
+      "match": {
+        "type": "Promo"
+      },
+      "max": 1
+    },
+    {
       "id": "stays-on-screen",
       "name": "Stays on the screen",
       "type": "placement",
@@ -249,6 +299,8 @@
           "SpendingChart",
           "Insight",
           "Transactions",
+          "SavingsGoal",
+          "Promo",
           "NavBar"
         ]
       },

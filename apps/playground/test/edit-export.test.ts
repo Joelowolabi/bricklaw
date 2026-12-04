@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { parseProject, validate } from "@bricklaw/core";
 import { run } from "../../../packages/core/src/cli";
 import { Session } from "../src/session";
-import { canMove, column, columnGap, gridStep, indexOf, reorder, resizeProp, respace, setBox, setProp, siblingsOf, snap, swapInColumn } from "../src/edit";
+import { CARD_TEMPLATES, addCard, alignSnap, canMove, column, columnGap, freeSpot, gridStep, indexOf, removeCard, reorder, resizeProp, respace, setBox, setProp, siblingsOf, snap, swapInColumn } from "../src/edit";
 
 const sample = () => parseProject(readFileSync(fileURLToPath(new URL("./fixtures/mama-titi.json", import.meta.url)), "utf8"));
 const finance = () => parseProject(readFileSync(fileURLToPath(new URL("../public/samples/finance.json", import.meta.url)), "utf8"));
@@ -169,5 +169,59 @@ describe("PR-08 / T-08 export round trip", () => {
     const r = cli("validate", f);
     expect(r.code).toBe(1);
     expect(r.out).toMatch(/FAIL\s+spacing-scale-only/);
+  });
+});
+
+describe("alignment guides", () => {
+  it("snaps a card's edge to a nearby card edge or screen margin, and reports the guide", () => {
+    const f = finance();
+    const a = alignSnap(f.spec, "insight", { x: 19, y: 300, w: 328, h: 64 }, 6);   // left edge 3 px from the 16 px margin
+    expect(a.x).toBe(16);
+    expect(a.guides.some(g => g.axis === "x" && g.at === 16)).toBe(true);
+    const b = alignSnap(f.spec, "insight", { x: 420, y: 233, w: 120, h: 64 }, 6);   // top 1 px from the actions row's top
+    expect(b.y).toBe(232);
+  });
+  it("leaves an axis alone when nothing is close", () => {
+    const f = finance();
+    expect(alignSnap(f.spec, "insight", { x: 600, y: 2000, w: 40, h: 40 }, 6)).toMatchObject({ x: null, y: null, guides: [] });
+  });
+});
+
+describe("adding and removing cards", () => {
+  it("parks a new card beside the screen, on the grid, overlapping nothing", () => {
+    const f = finance();
+    const { spec, id } = addCard(f.spec, CARD_TEMPLATES[0]!);
+    expect(id).toBe("savings-goal-2");
+    expect(spec.elements[spec.root]!.children).toContain(id);
+    const s = Session.start(f);
+    const res = s.proposeEdit(spec, "add", "Added");
+    expect(res.applied).toBe(true);
+    expect(spec.elements[id]!.props).toMatchObject({ x: 400, y: 80 });
+    expect(freeSpot(spec, 328, 72)).toEqual({ x: 400, y: 184 });            // the next one goes below it, 16 px apart
+  });
+  it("refuses a second actions row, because it brings a second primary button", () => {
+    const s = Session.start(finance());
+    const row = CARD_TEMPLATES.find(t => t.type === "QuickActions")!;
+    const res = s.proposeEdit(addCard(s.applied.spec, row).spec, "add", "Added actions row");
+    expect(res.applied).toBe(false);
+    expect(res.failing.map(v => v.ruleId)).toEqual(["one-primary-action"]);
+    expect(s.note).toMatchObject({ kind: "reverted", title: "Add reverted" });
+  });
+  it("a second promo is refused by the one-promo rule", () => {
+    const s = Session.start(finance());
+    const promo = CARD_TEMPLATES.find(t => t.type === "Promo")!;
+    expect(s.proposeEdit(addCard(s.applied.spec, promo).spec, "add", "Added").applied).toBe(true);
+    const res = s.proposeEdit(addCard(s.applied.spec, promo).spec, "add", "Added again");
+    expect(res.failing.map(v => v.ruleId)).toEqual(["one-promo"]);
+  });
+  it("removes a card and everything inside it, never the root, and undo brings it back", () => {
+    const s = Session.start(finance());
+    const next = removeCard(s.applied.spec, "actions");
+    expect(next.elements.actions).toBeUndefined();
+    expect(next.elements.send).toBeUndefined();
+    expect(removeCard(next, "screen")).toBe(next);
+    expect(s.proposeEdit(next, "remove", "Removed").applied).toBe(true);
+    s.undo();
+    expect(s.applied.spec.elements.send).toBeDefined();
   });
 });

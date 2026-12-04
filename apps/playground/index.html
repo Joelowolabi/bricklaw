@@ -22,6 +22,11 @@
       <span class="bl-lstate" id="lstate" role="status">Loading</span>
     </div>
     <span class="bl-bar__sp"></span>
+    <div class="bl-tilegroup bl-hide-phone pg-zoom" role="group" aria-label="Zoom">
+      <button class="bl-tile" type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out (Ctrl + scroll)"><span aria-hidden="true">−</span></button>
+      <button class="bl-tile pg-zoom__pct" type="button" id="zoom-fit" aria-label="Zoom 100%. Fit the phone to the canvas." title="Fit to canvas">100%</button>
+      <button class="bl-tile" type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in (Ctrl + scroll)"><span aria-hidden="true">+</span></button>
+    </div>
     <div class="bl-tilegroup">
       <button class="bl-tile" type="button" data-theme-toggle aria-label="Switch light or dark"><svg class="bl-icon"><use href="#i-sun"/></svg></button>
       <button class="bl-tile bl-hide-phone" type="button" id="undo" aria-label="Undo (Ctrl+Z)" disabled><svg class="bl-icon"><use href="#i-undo"/></svg></button>
@@ -45,13 +50,18 @@
       <div class="pg-examples" role="group" aria-label="Prepared examples" id="examples"></div>
       <p class="pg-help">Applied only if every rule passes. Prepared examples work offline.</p>
     </section>
+    <section class="pg-tray" aria-label="Add a card">
+      <h2 class="bl-label">Add a card</h2>
+      <div class="pg-examples" role="group" aria-label="Cards you can add" id="tray"></div>
+      <p class="pg-help">New cards park beside the phone; drag them in. To remove one, select it and press Delete.</p>
+    </section>
     <section aria-label="Rule list">
       <div class="pg-rules-head"><p class="pg-help">Turn a rule off, or open it to change it. Every change re-checks the layout.</p>
         <span class="pg-allrules" role="group" aria-label="All rules"><button class="bl-btn bl-btn--quiet bl-btn--sm" type="button" id="rules-all-on" data-act="rules-all-on">All on</button><button class="bl-btn bl-btn--quiet bl-btn--sm" type="button" id="rules-all-off" data-act="rules-all-off">All off</button></span></div>
       <ul class="bl-rlist" id="rules"></ul>
     </section>
     <section class="pg-startover" aria-label="Start over">
-      <button class="bl-btn bl-btn--quiet bl-btn--sm" type="button" data-act="start-over">Start over</button>
+      <span class="pg-startover__btns"><button class="bl-btn bl-btn--quiet bl-btn--sm" type="button" data-act="start-over">Start over</button><button class="bl-btn bl-btn--quiet bl-btn--sm" type="button" data-act="tour">Take the tour</button></span>
       <p class="pg-help">Back to the sample project: its rules, context and layout. You can undo it.</p>
     </section>
   </aside>

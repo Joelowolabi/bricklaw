@@ -94,6 +94,16 @@ function node(spec: Spec, id: string): string {
           `<div class="fd-tx__row">${v === "simple" ? "" : `<span class="fd-tx__ic">${icon(r.i)}</span>`}<span class="fd-tx__name">${r.n}${v === "simple" ? "" : `<small class="fd-muted">${r.c}</small>`}</span><b>${r.a}</b></div>`).join("")}`);
     }
 
+    case "SavingsGoal": {
+      const saved = num(p.saved), goal = Math.max(1, num(p.goal, 1)), pct = Math.min(100, Math.round(saved / goal * 100));
+      return block("fd-card fd-goal",
+        `<div class="fd-row"><b>${esc(p.title)}</b><small>${pct}%</small></div><div class="fd-meter"><i style="width:${pct}%"></i></div><small class="fd-muted">${money(saved)} of ${money(goal)}</small>`);
+    }
+
+    case "Promo":
+      return block(`fd-card fd-promo${v === "light" ? " fd-promo--light" : ""}`,
+        `${v === "light" ? "" : `<span class="fd-promo__art" aria-hidden="true"></span>`}<span><b>${esc(p.title)}</b><small class="fd-muted">With your Pocket card</small></span><span class="fd-chip">Get it</span>`);
+
     case "NavBar":
       return block("fd-nav", [["home", "Home"], ["card", "Cards"], ["swap", "Payments"], ["user", "Profile"]]
         .map(([k, l], i) => `<span class="fd-nav__item${i === 0 ? " is-on" : ""}">${icon(k!)}<small>${l}</small></span>`).join(""));

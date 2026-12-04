@@ -9,8 +9,8 @@
    height control: drag the corner, or Shift with up or down.
    ========================================================================== */
 import { boxOf, type Spec } from "@bricklaw/core";
-import type { Session } from "./session";
-import { MIN_BOX, canMove, gridStep, hasBox, resizeProp, resizeSteps, setBox, setProp, snap, stepValue, type EditKind } from "./edit";
+import { EDIT_WORD, type Session } from "./session";
+import { MIN_BOX, alignSnap, canMove, gridStep, hasBox, removeCard, resizeProp, resizeSteps, setBox, setProp, snap, stepValue, type EditKind, type Guide } from "./edit";
 
 declare const BL: any;
 
@@ -20,12 +20,14 @@ export interface CanvasHost {
   session: () => Session;
   /** Draw a spec on the board. "proposed" is shown dashed and dimmed, never as applied. */
   draw: (spec: Spec, state: "applied" | "proposed") => void;
+  /** Current canvas zoom (1 = 100%). Pointer deltas are divided by it. */
+  zoom?: () => number;
 }
 
 interface Drop { id: string; kind: EditKind; dx: number; dy: number; at: number }
 
 type Drag = {
-  id: string; mode: EditKind; boxed: boolean; x0: number; y0: number; started: boolean; slop: number; target: HTMLElement;
+  id: string; mode: "move" | "resize"; boxed: boolean; before: Set<string>; warn?: string; x0: number; y0: number; started: boolean; slop: number; target: HTMLElement;
   // free boxes
   bx: number; by: number; bw: number; bh: number; step: number; nx?: number; ny?: number; nw?: number; nh?: number; lim?: { minX: number; maxX: number; minY: number; maxY: number };
   // height of a boxless control (buttons)
@@ -102,7 +104,7 @@ export function initCanvas(host: CanvasHost) {
       ? `<span>Click an element to select it, then drag it anywhere. Or focus the canvas and press ${k("↓")}</span>`
       : pending
         ? `<b>${esc(pending.label)}</b><span>${k("Enter")} apply</span><span>${k("Esc")} cancel</span>`
-        : `<b>${esc(name(selected))}</b>${canMove(spec(), selected) ? `<span>Drag anywhere or ${k("Alt")}${k("←↑↓→")} nudge</span>` : ""}${canResize(selected) ? `<span>Corner or ${k("Shift")}${k("↑↓")} resize</span>` : ""}<span>${k("Esc")} deselect</span>`;
+        : `<b>${esc(name(selected))}</b>${canMove(spec(), selected) ? `<span>Drag anywhere or ${k("Alt")}${k("←↑↓→")} nudge</span>` : ""}${canResize(selected) ? `<span>Corner or ${k("Shift")}${k("↑↓")} resize</span>` : ""}${hasBox(spec(), selected) ? `<span>${k("Del")} remove</span>` : ""}<span>${k("Esc")} deselect</span>`;
   }
 
   function select(id: string | null, announce = true) {
@@ -121,7 +123,7 @@ export function initCanvas(host: CanvasHost) {
     pending = null;
     lastDrop = { id: selected!, kind, dx, dy, at: Date.now() };
     const res = s().proposeEdit(next, kind, label, origin);
-    if (!res.applied) BL.say(`${kind === "move" ? "Move" : "Resize"} reverted. It broke ${res.failing.map(v => v.ruleName).join(", ")}.`);
+    if (!res.applied) BL.say(`${EDIT_WORD[kind]} reverted. It broke ${res.failing.map(v => v.ruleName).join(", ")}.`);
     else BL.say(`${label}. All rules pass.`);
     return res;
   }
@@ -148,8 +150,43 @@ export function initCanvas(host: CanvasHost) {
   function limits(b: { x: number; y: number; w: number; h: number }) {
     const area = (board.closest(".bl-canvas") as HTMLElement | null) ?? board.parentElement ?? board;
     const a = area.getBoundingClientRect(), screen = el(spec().root)?.getBoundingClientRect() ?? board.getBoundingClientRect();
-    const keep = 24;   // always leave a grab-able strip in view
-    return { minX: Math.floor(a.left - screen.left - b.w + keep), maxX: Math.ceil(a.right - screen.left - keep), minY: Math.floor(a.top - screen.top), maxY: Math.ceil(a.bottom - screen.top - keep) };
+    const z = zoom(), keep = 24;   // always leave a grab-able strip in view
+    return { minX: Math.floor((a.left - screen.left) / z - b.w + keep), maxX: Math.ceil((a.right - screen.left) / z - keep), minY: Math.floor((a.top - screen.top) / z), maxY: Math.ceil((a.bottom - screen.top) / z - keep) };
+  }
+  const zoom = () => host.zoom?.() ?? 1;
+
+  /* ---------- live check while dragging: what the drop would break, before you let go ---------- */
+  let previewKey = "", warnedIds: string[] = [];
+  function preview(d: Drag, candidate: Spec) {
+    const key = JSON.stringify(boxOf(candidate, d.id));
+    if (key === previewKey) return;
+    previewKey = key;
+    const report = s().check(candidate);
+    const failing = report.verdicts.filter(v => v.status === "fail" && !d.before.has(v.ruleId));
+    clearWarn();
+    warnedIds = [...new Set(failing.flatMap(v => v.elements))];
+    for (const id of warnedIds) el(id)?.classList.add("pg-warn");
+    d.warn = failing.length ? `Breaks ${failing.map(v => v.ruleName).join(", ")}` : "";
+    board.classList.toggle("pg-will-fail", !!failing.length);
+  }
+  function clearWarn() {
+    for (const id of warnedIds) el(id)?.classList.remove("pg-warn");
+    warnedIds = [];
+    board.classList.remove("pg-will-fail");
+  }
+
+  /* ---------- alignment guides, drawn in screen coordinates inside the phone ---------- */
+  function drawGuides(guides: Guide[]) {
+    const root = el(spec().root);
+    root?.querySelectorAll(".pg-guide").forEach(g => g.remove());
+    if (!root) return;
+    for (const g of guides) {
+      const i = document.createElement("i");
+      i.className = `pg-guide pg-guide--${g.axis}`;
+      i.setAttribute("aria-hidden", "true");
+      i.style.cssText = g.axis === "x" ? `left:${g.at}px;top:${g.from - 8}px;height:${g.to - g.from + 16}px` : `top:${g.at}px;left:${g.from - 8}px;width:${g.to - g.from + 16}px`;
+      root.appendChild(i);
+    }
   }
 
   /** Start a drag on `id` at screen point (x, y). Selects the element first, like a click. Returns false when nothing can be dragged. */
@@ -164,6 +201,7 @@ export function initCanvas(host: CanvasHost) {
     if (!b && !(handle && prop)) return false;   // boxless elements only resize
     drag = {
       id, mode: handle ? "resize" : "move", boxed: !!b, x0: x, y0: y, started: false, slop, target,
+      before: new Set(s().report.verdicts.filter(v => v.status === "fail").map(v => v.ruleId)),
       bx: b?.x ?? 0, by: b?.y ?? 0, bw: b?.w ?? 0, bh: b?.h ?? 0, step: gridStep(spec(), s().rules, id),
       prop, v0: prop ? Number(spec().elements[id]!.props![prop]) : 0, steps: prop ? resizeSteps(spec(), s().rules, id, prop) : [],
     };
@@ -173,25 +211,32 @@ export function initCanvas(host: CanvasHost) {
 
   function moveDrag(x: number, y: number) {
     if (!drag) return;
-    const dx = x - drag.x0, dy = y - drag.y0;
-    if (!drag.started && Math.hypot(dx, dy) < drag.slop) return;
+    const z = zoom();
+    const dx = (x - drag.x0) / z, dy = (y - drag.y0) / z;
+    if (!drag.started && Math.hypot(dx, dy) * z < drag.slop) return;
     drag.started = true;
     const d = drag;
+    const base = s().applied.spec;
     if (d.boxed && d.mode === "move") {
       const lim = d.lim!;
-      d.nx = Math.max(lim.minX, Math.min(lim.maxX, snap(d.bx + dx, d.step)));
-      d.ny = Math.max(lim.minY, Math.min(lim.maxY, snap(d.by + dy, d.step)));
+      // Edges of other cards and the screen's margins win over the plain grid when close.
+      const a = alignSnap(base, d.id, { x: d.bx + dx, y: d.by + dy, w: d.bw, h: d.bh }, 6 / z);
+      d.nx = Math.max(lim.minX, Math.min(lim.maxX, a.x ?? snap(d.bx + dx, d.step)));
+      d.ny = Math.max(lim.minY, Math.min(lim.maxY, a.y ?? snap(d.by + dy, d.step)));
+      drawGuides(a.guides.filter(g => (g.axis === "x" ? a.x === d.nx : a.y === d.ny)));
       d.target.style.transform = `translate(${d.nx - d.bx}px, ${d.ny - d.by}px)`;
       d.target.style.zIndex = "5";
       d.target.classList.add("pg-dragging");
-      setChip(`x ${d.nx} · y ${d.ny}`);
+      preview(d, setBox(base, d.id, { x: d.nx, y: d.ny }));
+      setChip(d.warn || `x ${d.nx} · y ${d.ny}`, !!d.warn);
     } else if (d.boxed) {
       d.nw = Math.max(MIN_BOX, snap(d.bw + dx, d.step));
       d.nh = Math.max(MIN_BOX, snap(d.bh + dy, d.step));
       d.target.style.width = `${d.nw}px`;
       d.target.style.height = `${d.nh}px`;
       d.target.classList.add("pg-dragging");
-      setChip(`${d.nw} × ${d.nh}`);
+      preview(d, setBox(base, d.id, { w: d.nw, h: d.nh }));
+      setChip(d.warn || `${d.nw} × ${d.nh}`, !!d.warn);
     } else if (d.prop) {
       // One allowed step per stretch of movement (longer for the hand, which is less precise). Down is bigger.
       const per = d.slop > 8 ? 36 : 20;
@@ -203,6 +248,7 @@ export function initCanvas(host: CanvasHost) {
   }
 
   function clearDragStyle(d: Drag) {
+    clearWarn(); drawGuides([]); previewKey = "";
     d.target.style.transform = ""; d.target.style.zIndex = ""; d.target.classList.remove("pg-dragging");
     if (d.boxed && d.mode === "resize") { d.target.style.width = ""; d.target.style.height = ""; }
   }
@@ -227,7 +273,7 @@ export function initCanvas(host: CanvasHost) {
   }
 
   /** Drop the drag without committing; the element springs back. Says whether anything had moved. */
-  function cancelDrag(): { kind: EditKind; moved: boolean } | null {
+  function cancelDrag(): { kind: "move" | "resize"; moved: boolean } | null {
     if (!drag) return null;
     const d = drag; drag = null;
     const dx = (d.nx ?? d.bx) - d.bx, dy = (d.ny ?? d.by) - d.by;
@@ -272,7 +318,7 @@ export function initCanvas(host: CanvasHost) {
     get dragging() { return drag?.started ? drag.mode : null; },
   };
 
-  function setChip(t: string) { const c = board.querySelector(".bl-sel__chip"); if (c) c.textContent = t; }
+  function setChip(t: string, warn = false) { const c = board.querySelector(".bl-sel__chip"); if (c) { c.textContent = t; c.classList.toggle("pg-chip-warn", warn); } }
 
   /* ---------- keyboard ---------- */
   const ARROWS: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
@@ -312,6 +358,13 @@ export function initCanvas(host: CanvasHost) {
       if (!prop || !dir[1]) return BL.say(`${name(selected)} has no size to change that way.`);
       const v = stepValue(resizeSteps(cur, s().rules, selected, prop), Number(cur.elements[selected]!.props![prop]), -dir[1]);
       propose(setProp(cur, selected, prop, v), "resize", `Set ${prop} of ${name(selected)} to ${v}px`);
+      return;
+    }
+    if ((e.key === "Delete" || e.key === "Backspace") && hasBox(cur, selected)) {
+      e.preventDefault();
+      const gone = selected;
+      commit(removeCard(cur, gone), "remove", `Removed ${name(gone)}`);
+      if (!s().applied.spec.elements[gone]) select(null, false);
       return;
     }
     if (e.key === "Enter" && pending) { e.preventDefault(); commit(pending.spec, pending.kind, pending.label.replace(/^Move/, "Moved").replace(/^Resize/, "Resized")); return; }
